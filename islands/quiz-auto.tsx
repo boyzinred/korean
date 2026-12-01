@@ -53,7 +53,8 @@ function missed(feedback: HTMLElement) {
 }
 
 function armThrow(card: HTMLElement | null) {
-  if (!card) return;
+  /* A popped-out quiz fills the screen: no deck there, the card just changes. */
+  if (!card || card.closest(".is-popout")) return;
   const feedback = card.querySelector<HTMLElement>(".feedback");
   if (!feedback || !(feedback.textContent || "").trim()) return;
   const dir = missed(feedback) ? -1 : 1;
