@@ -235,17 +235,20 @@
     if (typeof document === "undefined") return null;
     const bank = options.bank;
     const host = typeof options.host === "string" ? document.querySelector(options.host) : options.host;
-    if (!host || !signedIn()) return null;
+    /* Signed out, the link still shows while this browser holds changes
+       (made when the pages edited in place), so they can be reverted. */
+    const n = host ? Object.keys(read(bank)).length : 0;
+    if (!host || (!signedIn() && !n)) return null;
     if (!document.getElementById("bank-edit-style")) {
       const style = document.createElement("style");
       style.id = "bank-edit-style";
       style.textContent = STYLE;
       document.head.appendChild(style);
     }
-    const n = Object.keys(read(bank)).length;
     const bar = document.createElement("div");
     bar.className = "bank-edit-bar";
-    bar.innerHTML = '<a class="btn secondary small" href="./manage-entries.html?bank=' + encodeURIComponent(bank) + '">Edit entries</a>'
+    bar.innerHTML = '<a class="btn secondary small" href="./manage-entries.html?bank=' + encodeURIComponent(bank) + '">'
+      + (signedIn() ? "Edit entries" : "Your changes") + "</a>"
       + '<span class="bank-edit-count">' + (n ? n + (n === 1 ? " change" : " changes") + " of yours in this bank" : "") + "</span>";
     host.parentNode.insertBefore(bar, host);
     return { setMode() {} };

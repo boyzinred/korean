@@ -786,6 +786,13 @@ test("by default the review is one straight pass, then a spaced part, in the fro
   assert.deepStrictEqual(part2.slice().sort(), order.slice().sort(), "all right: Part 2 asks every word exactly once");
 });
 
+test("a review with no words left (all removed since) is done at once", () => {
+  const run = StudyPlan.engine.create("review", [], CONFIG, seeded(1), { policy: "adaptiveReview" });
+  assert.strictEqual(run.done, true);
+  assert.strictEqual(StudyPlan.engine.current(run), null);
+  assert.strictEqual(StudyPlan.engine.progress(run), 1);
+});
+
 test("a Part 1 miss steps back four words and the pass carries on", () => {
   const run = StudyPlan.engine.create("review", ids(20), CONFIG, seeded(1), { policy: "adaptiveReview" });
   for (let i = 0; i < 9; i += 1) StudyPlan.engine.answer(run, CONFIG, "s");

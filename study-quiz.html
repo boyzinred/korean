@@ -2154,11 +2154,17 @@ html.has-quiz-popout .utility-controls { display: none; }
       if (window.KoreanStudy) window.KoreanStudy.start(state.logRun);
       $("menu").classList.add("hidden");
       $("live").classList.remove("hidden");
+      /* A review whose words have all been removed since has nothing to ask. */
+      if (state.run.done) { finish(); return; }
       showQuestion();
     }
 
     /* ---- asking -------------------------------------------------------------- */
     function wordOf(id) { return state.collection.byId.get(id); }
+
+    /* The review's Part 1: one group that is the whole run. A comprehensive
+       unit small enough to be one group is still a group that restarts. */
+    const straightPass = now => Boolean(isReview() && now.group && now.group.count === 1 && !now.group.ofPool);
 
     function describeGroup(now) {
       if (!now.group) {
@@ -2167,7 +2173,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       }
       const g = now.group;
       /* One group that is the whole run: a straight pass. */
-      if (g.count === 1 && !g.ofPool) return "Word " + g.position + " of " + g.size + (g.attempt > 1 ? " · after " + plural(g.attempt - 1, "miss", "misses") : "");
+      if (straightPass(now)) return "Word " + g.position + " of " + g.size + (g.attempt > 1 ? " · after " + plural(g.attempt - 1, "miss", "misses") : "");
       const range = g.ofPool ? plural(g.size, "word", "words") + " of your " + g.pool + " to practise"
         : "words " + g.from + "–" + g.to;
       return "Group " + (g.index + 1) + " of " + g.count + " · " + range
@@ -2201,7 +2207,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       $("count").textContent = state.retryId ? "Try again · attempt " + (state.retryCount + 1)
         : now.phase === "srs"
         ? "Question " + now.srs.asked + " · " + plural(now.srs.live, "word", "words") + " still in play"
-        : now.group && now.group.count === 1 ? "One pass through" : now.group ? "Group " + (now.group.index + 1) + " of " + now.group.count : "Word " + now.position + " of " + now.length;
+        : straightPass(now) ? "One pass through" : now.group ? "Group " + (now.group.index + 1) + " of " + now.group.count : "Word " + now.position + " of " + now.length;
       $("groupNote").textContent = state.retryId
         ? "You missed this one, so it stays until you get it right. It still comes back later in the quiz."
         : describeGroup(now);

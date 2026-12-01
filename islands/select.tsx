@@ -26,6 +26,20 @@ type Listener = () => void;
 const valueDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!;
 const indexDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "selectedIndex")!;
 
+/* Setting an option's .selected fires nothing on its select either: once,
+   for every page, it tells the select so a watched one can repaint. */
+const OPTION_SYNC = "ui-select-sync";
+const selectedDesc = Object.getOwnPropertyDescriptor(HTMLOptionElement.prototype, "selected")!;
+Object.defineProperty(HTMLOptionElement.prototype, "selected", {
+  configurable: true,
+  enumerable: selectedDesc.enumerable,
+  get() { return selectedDesc.get!.call(this); },
+  set(v) {
+    selectedDesc.set!.call(this, v);
+    (this as HTMLOptionElement).closest("select")?.dispatchEvent(new Event(OPTION_SYNC));
+  },
+});
+
 function watch(select: HTMLSelectElement) {
   const listeners = new Set<Listener>();
   let version = 0;
@@ -46,6 +60,9 @@ function watch(select: HTMLSelectElement) {
   });
   select.addEventListener("change", bump);
   select.addEventListener("input", bump);
+  /* option.selected = … and a form reset change the value silently too. */
+  select.addEventListener(OPTION_SYNC, bump);
+  select.form?.addEventListener("reset", () => setTimeout(bump, 0));
   const observer = new MutationObserver(bump);
   observer.observe(select, { childList: true, subtree: true, attributes: true, characterData: true });
   /* The page hiding a parent shows up as a class or style change above it. */
@@ -249,7 +266,7 @@ function hostLook(select: HTMLSelectElement) {
   const parent = select.parentElement;
   const full = parent ? select.offsetWidth >= parent.clientWidth - parseFloat(getComputedStyle(parent).paddingLeft) - parseFloat(getComputedStyle(parent).paddingRight) - 2 : false;
   return {
-    display: cs.display === "inline" || cs.display === "inline-block" ? (full ? "d-block" : "inline-block") : "d-block",
+    display: cs.display === "inline" || cs.display === "inline-block" ? (full ? "block" : "inline-block") : "block",
     width: full ? "100%" : `${select.offsetWidth}px`,
     maxWidth: "100%",
     marginTop: cs.marginTop,

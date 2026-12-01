@@ -477,11 +477,16 @@
       family = LEGACY_IDS[saved][0];
       mode = mode || LEGACY_IDS[saved][1];
     }
-    if (!family) {
-      const legacy = read(LEGACY_KEY);
-      family = DEFAULT_FAMILY;
-      if (!mode && (legacy === "dark" || legacy === "light")) mode = legacy;
+    const legacy = read(LEGACY_KEY);
+    if (!family) family = DEFAULT_FAMILY;
+    /* No mode saved yet but a theme was: a choice from before modes, when
+       picking a theme also picked its light or dark half. Keep that half
+       rather than switching the reader to Auto. */
+    if (!mode && saved) {
+      if (legacy === "dark" || legacy === "light") mode = legacy;
+      else if (BY_ID.has(saved)) mode = BY_ID.get(saved).mode;
     }
+    if (!mode && (legacy === "dark" || legacy === "light")) mode = legacy;
     return { family, mode: mode || "auto" };
   }
 

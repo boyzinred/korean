@@ -176,6 +176,52 @@ function EntryDrawer({ bank, editing, onClose, onSave, onRemove }: {
   );
 }
 
+/* ---- signed out: changes made before editing needed a sign-in ---------------
+   The bank pages used to edit in place, signed out too. Those changes still
+   apply wherever the bank is read, so they are listed here to revert. */
+function LeftoverChanges() {
+  const read = () => editableBanks()
+    .map((b) => ({ bank: b, edits: readEdits(b.id) }))
+    .filter((entry) => Object.keys(entry.edits).length);
+  const [list, setList] = useState(read);
+  if (!list.length) return null;
+  const revert = (bank: string, id: string) => {
+    const next = { ...readEdits(bank) };
+    delete next[id];
+    writeEdits(bank, next);
+    setList(read());
+  };
+  return (
+    <section className="rounded-2xl border border-border p-4">
+      <h2 className="m-0 font-bold text-lg">Changes on this browser</h2>
+      <p className="m-0 mt-1 text-sm text-muted-foreground">Made before editing needed a sign-in. They still apply wherever the bank is quizzed; revert any you don't want.</p>
+      {list.map(({ bank, edits }) => (
+        <div className="mt-4" key={bank.id}>
+          <h3 className="m-0 mb-2 font-semibold text-sm">{bank.title}</h3>
+          <ul className="space-y-2">
+            {Object.entries(edits).map(([id, change]) => {
+              const what = change.op === "add" ? "Added" : change.op === "remove" ? "Removed" : "Edited";
+              const title = change.op !== "remove" ? Object.values(change.data)[0] || id : id;
+              return (
+                <li className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/50 px-3 py-2" key={id}>
+                  <span className="min-w-0"><strong lang="ko">{title}</strong> <span className="text-muted-foreground text-sm">· {what}</span></span>
+                  <UndoButton
+                    doneLabel={change.op === "add" ? "Deleted" : "Reverted"}
+                    duration={4000}
+                    icon={change.op === "add" ? Trash2 : Undo2}
+                    label={change.op === "add" ? "Delete" : change.op === "remove" ? "Bring back" : "Revert"}
+                    onCommit={() => revert(bank.id, id)}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 /* ---- the page -------------------------------------------------------------- */
 export function ManageApp() {
   const signedIn = Boolean(window.KoreanCloud?.configured && window.KoreanCloud.hasSavedSession());
@@ -255,9 +301,11 @@ export function ManageApp() {
     return (bank?.groups ?? []).filter((g) => map.has(g.id)).map((g) => ({ group: g, rows: map.get(g.id)! }));
   }, [visible, bank]);
 
-  /* Every write goes through here: saved, toasted, undoable. */
-  const commit = useCallback((next: Record<string, BankChange>, words: { loading: string; success: string; title: string }) => {
-    const before = readEdits(bankId);
+  /* Every write goes through here: saved, toasted, undoable. `touched` is
+     the entry the write is about: Undo puts back only that entry's change,
+     so it never takes later changes to other entries with it. */
+  const commit = useCallback((next: Record<string, BankChange>, touched: string, words: { loading: string; success: string; title: string }) => {
+    const before = readEdits(bankId)[touched];
     const id = bankId;
     toaster.show(async () => {
       writeEdits(id, next);
@@ -268,7 +316,14 @@ export function ManageApp() {
       success: [words.success, words.title],
       error: (error) => ["Not saved", error instanceof Error ? error.message : String(error)],
       undo: {
-        run: async () => { writeEdits(id, before); setEdits(readEdits(id)); recount(); },
+        run: async () => {
+          const now = { ...readEdits(id) };
+          if (before) now[touched] = before;
+          else delete now[touched];
+          writeEdits(id, now);
+          setEdits(readEdits(id));
+          recount();
+        },
         loading: "Undoing",
         success: ["Undone", words.title],
       },
@@ -281,18 +336,25 @@ export function ManageApp() {
     const at = stamp();
     const title = data[bank.spec.title || "ko"] || "";
     if (!editing.row) {
-      next[newId()] = { op: "add", after: editing.after ?? bank.base.at(-1)?.id ?? "", data, at };
-      commit(next, { loading: "Adding", success: "Added", title });
+      const id = newId();
+      next[id] = { op: "add", after: editing.after ?? bank.base.at(-1)?.id ?? "", data, at };
+      commit(next, id, { loading: "Adding", success: "Added", title });
     } else if (editing.row.state === "added") {
-      const held = next[editing.row.id];
-      next[editing.row.id] = { ...(held as { after: string }), op: "add", data, at };
-      commit(next, { loading: "Saving", success: "Saved", title });
+      /* An added entry keeps its first `at`: adds are filed in that order,
+         and one added after it must still find it already in place. */
+      const held = next[editing.row.id] as { after: string; at: string };
+      next[editing.row.id] = { op: "add", after: held.after, data, at: held.at || at };
+      commit(next, editing.row.id, { loading: "Saving", success: "Saved", title });
+    } else if (editing.row.state === "removed") {
+      /* Removed entries come back only through Bring back. */
+      setEditing(null);
+      return;
     } else {
       const original = bank.base.find((e) => e.id === editing.row!.id)!;
       const same = bank.spec.fields.every((field) => getField(original, field.key) === data[field.key]);
       if (same) delete next[editing.row.id];
       else next[editing.row.id] = { op: "edit", data, at };
-      commit(next, { loading: "Saving", success: same ? "Back as the book has it" : "Saved", title });
+      commit(next, editing.row.id, { loading: "Saving", success: same ? "Back as the book has it" : "Saved", title });
     }
     setEditing(null);
   };
@@ -301,7 +363,7 @@ export function ManageApp() {
     const next = { ...readEdits(bankId) };
     if (row.state === "added") delete next[row.id];
     else next[row.id] = { op: "remove", at: stamp() };
-    commit(next, { loading: "Removing", success: row.state === "added" ? "Deleted" : "Removed", title: row.title });
+    commit(next, row.id, { loading: "Removing", success: row.state === "added" ? "Deleted" : "Removed", title: row.title });
     setEditing(null);
   };
 
@@ -314,9 +376,10 @@ export function ManageApp() {
     setFlash(`${title} is back as the book has it.`);
   };
 
-  /* ⌘K: jump to any entry in this bank, or to another bank. */
+  /* ⌘K: jump to any entry in this bank, or to another bank. Removed entries
+     are left out: they are brought back from the list, not edited. */
   const paletteItems = useMemo<CommandItem[]>(() => {
-    const items: CommandItem[] = rows.map((row) => ({
+    const items: CommandItem[] = rows.filter((row) => row.state !== "removed").map((row) => ({
       id: `entry:${row.id}`,
       label: row.title || row.id,
       group: bank?.title ?? "Entries",
@@ -329,10 +392,13 @@ export function ManageApp() {
 
   if (!signedIn) {
     return (
-      <div className="mx-auto max-w-md space-y-4 py-16 text-center">
-        <h2 className="m-0 font-bold text-2xl">Sign in to manage entries</h2>
-        <p className="text-muted-foreground">Adding, editing and removing words is for the signed-in account, so the changes can follow you between devices.</p>
-        <a className="inline-flex h-11 items-center rounded-lg bg-fill px-5 font-semibold text-on-fill no-underline" href="./login.html">Sign in</a>
+      <div className="mx-auto max-w-xl space-y-6 py-12">
+        <div className="space-y-4 text-center">
+          <h2 className="m-0 font-bold text-2xl">Sign in to manage entries</h2>
+          <p className="text-muted-foreground">Adding, editing and removing words is for the signed-in account, so the changes can follow you between devices.</p>
+          <a className="inline-flex h-11 items-center rounded-lg bg-fill px-5 font-semibold text-on-fill no-underline" href="./login.html">Sign in</a>
+        </div>
+        <LeftoverChanges />
       </div>
     );
   }

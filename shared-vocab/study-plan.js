@@ -537,6 +537,8 @@
       /* baseGroupSize null: one group, the whole run. */
       const size = settings.baseGroupSize === null ? run.ids.length : settings.baseGroupSize;
       const seq = hierarchy(run.ids.length, size, settings.cumulativeGrouping);
+      /* Nothing to ask (every word since removed): straight to the next part. */
+      if (!seq.length) { enter(run, settings, index + 1, random); return; }
       run.group = groupFrom(run.ids, seq, 0, settings.preserveOriginalOrder === false, random);
       return;
     }
