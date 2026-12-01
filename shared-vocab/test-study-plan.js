@@ -52,6 +52,15 @@ function learner(fail, seed) {
     return roll < p ? "f" : roll < p * 1.5 ? "w" : "s";
   };
 }
+/* Wrong the first time each of `wrong` is asked, right after that: a
+   quiz has to reach the end, and only the first answer is measured. */
+function missFirst(wrong) {
+  const seen = new Set();
+  return id => {
+    if (wrong.includes(id) && !seen.has(id)) { seen.add(id); return "f"; }
+    return "s";
+  };
+}
 const ids = (n, prefix) => Array.from({ length: n }, (_, i) => (prefix || "w") + (i + 1));
 const fmt = ranges => ranges.map(([a, b]) => (a + 1) + "–" + b);
 function addDays(date, n) {
@@ -137,8 +146,16 @@ function runTask(w, task, date, answerFor, config) {
 function realistic(w, seed) {
   const rand = seeded(seed);
   const learn = learner(0.35, seed + 1);
+  /* A review's first answer to a word follows its retention; after that the
+     word is being practised, and goes like a word being learnt. */
+  const practise = new Map();
   return (id, now, task, date) => {
     if (task.algorithm === "comprehensive") return learn(id);
+    const key = task.id;
+    if (!practise.has(key)) practise.set(key, { asked: new Set(), learn: learner(0.35, seed + 7 + task.day) });
+    const held = practise.get(key);
+    if (held.asked.has(id)) return held.learn(id);
+    held.asked.add(id);
     const R = StudyMemory.retention(w.repo.word(id), date, CONFIG.srs);
     const roll = rand();
     return roll < Math.pow(R, 0.8) ? (rand() < 0.85 ? "s" : "w") : "f";
@@ -755,15 +772,70 @@ test("a word shared with today's unit waits for tomorrow", () => {
    ========================================================================= */
 section("Adaptive review: the quiz");
 
+/* The older spaced-only review, kept behind groupedReview: false. */
+const SPACED = StudyPlan.merge(CONFIG, { adaptiveReview: { groupedReview: false, srsRetireAt: 3, relearnAfterMisses: 3 } });
+
+test("by default the review is one straight pass, then a spaced part, in the frozen order", () => {
+  const order = ["c", "a", "e", "b", "d", "g", "f"];
+  const run = StudyPlan.engine.create("review", order, CONFIG, seeded(1), { policy: "adaptiveReview" });
+  assert.deepStrictEqual(run.phases, ["groups", "srs"]);
+  assert.strictEqual(run.scoreAt, "first");
+  const asked = drive(run, () => "s");
+  assert.deepStrictEqual(asked.filter(a => a.phase === "groups").map(a => a.id), order, "all right: Part 1 is one pass in the selection's order");
+  const part2 = asked.filter(a => a.phase === "srs").map(a => a.id);
+  assert.deepStrictEqual(part2.slice().sort(), order.slice().sort(), "all right: Part 2 asks every word exactly once");
+});
+
+test("a review with no words left (all removed since) is done at once", () => {
+  const run = StudyPlan.engine.create("review", [], CONFIG, seeded(1), { policy: "adaptiveReview" });
+  assert.strictEqual(run.done, true);
+  assert.strictEqual(StudyPlan.engine.current(run), null);
+  assert.strictEqual(StudyPlan.engine.progress(run), 1);
+});
+
+test("a Part 1 miss steps back four words and the pass carries on", () => {
+  const run = StudyPlan.engine.create("review", ids(20), CONFIG, seeded(1), { policy: "adaptiveReview" });
+  for (let i = 0; i < 9; i += 1) StudyPlan.engine.answer(run, CONFIG, "s");
+  assert.strictEqual(StudyPlan.engine.current(run).id, "w10");
+  const events = StudyPlan.engine.answer(run, CONFIG, "f");
+  assert(events.restarted);
+  assert.strictEqual(events.restartFrom, 6, "missed word 10 → back to word 6");
+  assert.strictEqual(StudyPlan.engine.current(run).id, "w6");
+  StudyPlan.engine.answer(run, CONFIG, "f");
+  assert.strictEqual(StudyPlan.engine.current(run).id, "w2");
+  StudyPlan.engine.answer(run, CONFIG, "f");
+  assert.strictEqual(StudyPlan.engine.current(run).id, "w1", "never before the first word");
+  assert.strictEqual(StudyPlan.engine.current(run).group.count, 1, "one pass, no groups");
+});
+
+test("Part 2: a missed word comes back until it goes right once; the first answer of the run is scored", () => {
+  const order = ids(8);
+  const run = StudyPlan.engine.create("review", order, CONFIG, seeded(2), { policy: "adaptiveReview" });
+  let firstSeen = false;
+  let misses = 0;
+  const asked = drive(run, (id, now) => {
+    if (id === "w3" && !firstSeen) { firstSeen = true; return "w"; }
+    if (now.phase === "srs" && id === "w5" && misses < 4) { misses += 1; return "f"; }
+    return "s";
+  });
+  const part2 = asked.filter(a => a.phase === "srs");
+  const seen = id => part2.filter(a => a.id === id).length;
+  order.filter(id => id !== "w5").forEach(id => assert.strictEqual(seen(id), 1, id));
+  assert.strictEqual(seen("w5"), 5, "four misses, then right once");
+  assert.deepStrictEqual(run.relearn, [], "nothing is given up on");
+  assert.strictEqual(run.scored.w3, "w", "the cold first answer counts");
+  assert.strictEqual(run.scored.w5, "s", "Part 2 misses are practice");
+});
+
 test("spaced repetition: opens in the frozen order, scores each word's first answer, done when every word has climbed", () => {
   const order = ["c", "a", "e", "b", "d"];
-  const run = StudyPlan.engine.create("review", order, CONFIG, seeded(1), { policy: "adaptiveReview" });
+  const run = StudyPlan.engine.create("review", order, SPACED, seeded(1), { policy: "adaptiveReview" });
   assert.deepStrictEqual(run.phases, ["srs"]);
   let missedOnce = false;
   const asked = drive(run, id => {
     if (id === "e" && !missedOnce) { missedOnce = true; return "f"; }
     return id === "b" ? "w" : "s";
-  });
+  }, 0, SPACED);
   assert.deepStrictEqual(asked.slice(0, 5).map(a => a.id), order, "the first pass is the selection's order");
   assert(run.answers > 5, "words come round again: " + run.answers);
   const seen = id => asked.filter(a => a.id === id).length;
@@ -779,8 +851,8 @@ test("spaced repetition: opens in the frozen order, scores each word's first ans
 
 test("a review word starts on the rung its tier gives it", () => {
   const tiers = { a: "weak", b: "developing", c: "mastered" };
-  const run = StudyPlan.engine.create("review", ["a", "b", "c"], CONFIG, seeded(1), { policy: "adaptiveReview", tiers });
-  const asked = drive(run, () => "s");
+  const run = StudyPlan.engine.create("review", ["a", "b", "c"], SPACED, seeded(1), { policy: "adaptiveReview", tiers });
+  const asked = drive(run, () => "s", 0, SPACED);
   const seen = id => asked.filter(a => a.id === id).length;
   assert.strictEqual(seen("a"), 2);
   assert.strictEqual(seen("b"), 2);
@@ -788,22 +860,22 @@ test("a review word starts on the rung its tier gives it", () => {
 });
 
 test("spacedReview: false keeps the old single pass", () => {
-  const cfg = StudyPlan.merge(CONFIG, { adaptiveReview: { spacedReview: false } });
+  const cfg = StudyPlan.merge(SPACED, { adaptiveReview: { spacedReview: false } });
   const order = ["c", "a", "e"];
   const run = StudyPlan.engine.create("review", order, cfg, seeded(1), { policy: "adaptiveReview" });
   const asked = drive(run, id => (id === "e" ? "f" : "s"), 100, cfg);
   assert.deepStrictEqual(asked.map(a => a.id), order);
 });
 
-test("a miss does not restart anything: the next word follows", () => {
-  const run = StudyPlan.engine.create("review", ids(10), CONFIG, seeded(1), { policy: "adaptiveReview" });
-  const events = StudyPlan.engine.answer(run, CONFIG, "f");
+test("spaced-only: a miss does not restart anything, the next word follows", () => {
+  const run = StudyPlan.engine.create("review", ids(10), SPACED, seeded(1), { policy: "adaptiveReview" });
+  const events = StudyPlan.engine.answer(run, SPACED, "f");
   assert(!events.restarted && !events.groupRetry);
   assert.strictEqual(StudyPlan.engine.current(run).id, "w2");
 });
 
 test("optional second tries stay within the presentation cap and do not change the score", () => {
-  const cfg = StudyPlan.merge(CONFIG, { adaptiveReview: { spacedReview: false, sameSessionRetries: 1, maxPresentations: 12 } });
+  const cfg = StudyPlan.merge(SPACED, { adaptiveReview: { spacedReview: false, sameSessionRetries: 1, maxPresentations: 12 } });
   const run = StudyPlan.engine.create("review", ids(10), cfg, seeded(1), { policy: "adaptiveReview" });
   const asked = drive(run, (id, now) => (now.phase === "recall" && Number(id.slice(1)) <= 5 ? "f" : "s"), 1000, cfg);
   assert.strictEqual(asked.length, 12, "ten words, two retries before the cap");
@@ -814,7 +886,7 @@ test("the review's tiers are kept on the run and reported", () => {
   const tiers = { a: "weak", b: "developing", c: "mastered" };
   const run = StudyPlan.engine.create("review", ["a", "b", "c"], CONFIG, seeded(1), { policy: "adaptiveReview", tiers });
   assert.strictEqual(StudyPlan.engine.current(run).tier, "weak");
-  drive(run, id => (id === "a" ? "f" : "s"));
+  drive(run, missFirst(["a"]));
   const out = StudyPlan.engine.outcome(run);
   assert.deepStrictEqual(out.byTier.weak.failed, ["a"]);
   assert.strictEqual(out.byTier.mastered.strong.length, 1);
@@ -850,7 +922,7 @@ test("delayed success raises stars and stability together; a forgotten ★★★
   const s1 = w.repo.word(id).s;
   assert(s1 > CONFIG.srs.initialStability.s);
   const task = StudyPlan.today(CONFIG, w.unitIds, w.repo.tasks(), "2026-12-20").tasks[0];
-  runTask(w, task, "2026-12-20", wordId => (wordId === id ? "f" : "s"));
+  runTask(w, task, "2026-12-20", missFirst([id]));
   assert.strictEqual(starLevel(w, id), 2, "a genuine lapse costs the third star");
   assert(w.repo.word(id).s < s1);
   assert.strictEqual(w.repo.word(id).relearn, true);
@@ -858,7 +930,7 @@ test("delayed success raises stars and stability together; a forgotten ★★★
 
 test("a recognition answer (한국어 → English) can keep or cost a star, never raise one", () => {
   const run = StudyPlan.engine.create("review", ["a", "b", "c"], CONFIG, seeded(3), { policy: "adaptiveReview", dirOf: { a: "ko>en", b: "ko>en", c: "en>ko" } });
-  drive(run, id => (id === "b" ? "f" : "s"));
+  drive(run, missFirst(["b"]));
   const byId = Object.fromEntries(StudyPlan.srs.proposals(run, () => ({ l: 2, d: "2026-11-01" }), "2026-11-16").map(p => [p.id, p]));
   assert.strictEqual(byId.a.to, 2);
   assert.strictEqual(byId.b.to, 1);

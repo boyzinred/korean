@@ -1,7 +1,9 @@
 /*
   site-theme.js
   ----------------------------------------------------------------------------
-  One theme for the whole site, picked from the nav bar.
+  One theme for the whole site, picked from the nav bar: a theme (Forest,
+  TOPIK Navy, Beige, …) and a mode — Light, Dark or Auto (follow the
+  system). Every theme has a light and a dark palette.
 
   Every page used to carry its own palette — the TOPIK pages navy, the home
   page forest, HowToStudyKorean lemon, each 숭실대 class its own — and a
@@ -12,16 +14,19 @@
   Load it as the first script in <head>, before the page's <style>: it writes
   the colour variables and sets the theme before anything is painted, so a
   page never flashes in the wrong colours. Once the page is parsed it adds a
-  Theme dropdown to the header (.header-actions, or .header-inner where a page
-  has no actions group).
+  plain Theme + Mode picker to the header, which the nav island
+  (islands/site-nav.tsx, built into assets/ui) replaces with its own menu.
 
   What it sets on <html>
-    data-palette   the theme id ("forest", "topik", "dark", …)
-    data-theme     "light" or "dark" — what pages' own dark-only rules key on
-    color-scheme   the same, for form controls and scrollbars
+    data-palette     the palette in use ("forest", "forest-dark", …)
+    data-theme       "light" or "dark" — what pages' own dark-only rules key on
+    data-theme-mode  "light", "dark" or "auto", as picked
+    color-scheme     the same as data-theme, for form controls and scrollbars
 
   Storage
-    korean.siteTheme     the theme id
+    korean.siteTheme     the theme (family) id; an old palette id is read as
+                         its family and mode
+    korean.siteMode      "light", "dark" or "auto"
     koreanQuizThemeV2    "light"/"dark", still written so the pages under
                          archive/, which keep their own palettes, follow the
                          light/dark half of the choice
@@ -47,22 +52,26 @@
     --chip / --on-chip                   the white chip and its text
     --handwrite*, --speak*               the handwriting and speaking buttons
 
-  API: window.SiteTheme = { THEMES, current(), set(id) }, and a
-  "site-theme-change" event on window after every change.
+  API: window.SiteTheme = { THEMES (each with light/dark swatches), MODES,
+  current() the theme id, mode(), resolved() "light"/"dark", palette(),
+  set(themeId), setMode(mode) }, and a "site-theme-change" event on window
+  after every change.
 */
 (function () {
   "use strict";
 
   const KEY = "korean.siteTheme";
   const LEGACY_KEY = "koreanQuizThemeV2";
-  const DEFAULT_LIGHT = "forest";
-  const DEFAULT_DARK = "dark";
+  const MODE_KEY = "korean.siteMode";
+  const DEFAULT_FAMILY = "forest";
+  /* Palette ids from before each theme had a light and a dark half. */
+  const LEGACY_IDS = { dark: ["mono", "dark"], "dark-navy": ["topik", "dark"], "dark-forest": ["forest", "dark"] };
 
   /* Each palette as the page it came from had it. A value a page never
      defined is filled in from the palette's own colours. */
   const THEMES = [
     {
-      id: "forest", label: "Forest", from: "Home page", mode: "light",
+      id: "forest", family: "forest", label: "Forest", from: "Home page", mode: "light",
       v: {
         background: "#214E34", foreground: "#FBF5F3",
         primary: "#5C7457", "primary-hover": "#4E6449",
@@ -79,7 +88,7 @@
       }
     },
     {
-      id: "topik", label: "TOPIK Navy", from: "TOPIK and reading pages", mode: "light",
+      id: "topik", family: "topik", label: "TOPIK Navy", from: "TOPIK and reading pages", mode: "light",
       v: {
         background: "#28468A", foreground: "#F5F5F5",
         primary: "#BCE0E6", "primary-hover": "#ADC6CB",
@@ -96,7 +105,7 @@
       }
     },
     {
-      id: "beige", label: "Beige", from: "Tue-Wed Korean", mode: "light",
+      id: "beige", family: "beige", label: "Beige", from: "Tue-Wed Korean", mode: "light",
       v: {
         background: "#EFE3D6", foreground: "#70593C",
         primary: "#8C6A47", "primary-hover": "#7B5F42",
@@ -113,7 +122,7 @@
       }
     },
     {
-      id: "sand", label: "Sand & Fern", from: "공학 학술한국어", mode: "light",
+      id: "sand", family: "sand", label: "Sand & Fern", from: "공학 학술한국어", mode: "light",
       v: {
         background: "#F2E8CF", foreground: "#1B2A1E",
         primary: "#386641", "primary-hover": "#2B5033",
@@ -130,7 +139,7 @@
       }
     },
     {
-      id: "ivory", label: "Ivory & Ember", from: "강태홍", mode: "light",
+      id: "ivory", family: "ivory", label: "Ivory & Ember", from: "강태홍", mode: "light",
       v: {
         background: "#FFFCF2", foreground: "#252422",
         primary: "#EB5E28", "primary-hover": "#D14F1C",
@@ -147,7 +156,7 @@
       }
     },
     {
-      id: "mint", label: "Mint & Plum", from: "문지현", mode: "light",
+      id: "mint", family: "mint", label: "Mint & Plum", from: "문지현", mode: "light",
       v: {
         background: "#EFF9F0", foreground: "#13070C",
         primary: "#6B4D57", "primary-hover": "#5A3F48",
@@ -164,7 +173,7 @@
       }
     },
     {
-      id: "lemon", label: "Lemon", from: "HowToStudyKorean", mode: "light",
+      id: "lemon", family: "lemon", label: "Lemon", from: "HowToStudyKorean", mode: "light",
       v: {
         background: "#F6F8AA", foreground: "#1D7735",
         primary: "#D86546", "primary-hover": "#C4553A",
@@ -181,7 +190,7 @@
       }
     },
     {
-      id: "sky", label: "Sky", from: "Yonsei University Press", mode: "light",
+      id: "sky", family: "sky", label: "Sky", from: "Yonsei University Press", mode: "light",
       v: {
         background: "#EAF4FB", foreground: "#0B3A75",
         primary: "#2AA9E4", "primary-hover": "#1494D0",
@@ -198,7 +207,7 @@
       }
     },
     {
-      id: "dark", label: "Dark", from: "most pages' dark mode", mode: "dark",
+      id: "mono-dark", family: "mono", label: "Mono", from: "neutral greys", mode: "dark",
       v: {
         background: "#0A0A0A", foreground: "#F5F5F5",
         primary: "#E5E5E5", "primary-hover": "#CFCFCF",
@@ -215,7 +224,7 @@
       }
     },
     {
-      id: "dark-navy", label: "Dark Navy", from: "TOPIK and reading pages' dark mode", mode: "dark",
+      id: "topik-dark", family: "topik", label: "TOPIK Navy", from: "TOPIK and reading pages' dark mode", mode: "dark",
       v: {
         background: "#111827", foreground: "#F9FAFB",
         primary: "#6CC2D0", "primary-hover": "#5BB3C2",
@@ -232,7 +241,7 @@
       }
     },
     {
-      id: "dark-forest", label: "Dark Forest", from: "Home page's dark mode", mode: "dark",
+      id: "forest-dark", family: "forest", label: "Forest", from: "Home page's dark mode", mode: "dark",
       v: {
         background: "#0E2216", foreground: "#EFD0CA",
         primary: "#C1BCAC", "primary-hover": "#D0CCBF",
@@ -246,6 +255,125 @@
         "hero-heading": "#FBF5F3", "hero-text": "#EFD0CA", chip: "#EFD0CA",
         handwrite: "#2A4535", "handwrite-hover": "#335240", "on-handwrite": "#EFD0CA",
         speak: "#3A5A45", "speak-hover": "#456A52", "on-speak": "#EFD0CA"
+      }
+    },
+    {
+      id: "mono", family: "mono", label: "Mono", from: "neutral greys", mode: "light",
+      v: {
+        background: "#F5F5F5", foreground: "#171717",
+        primary: "#262626", "primary-hover": "#404040",
+        secondary: "#A3A3A3", "secondary-soft": "#EDEDED",
+        accent: "#525252", "accent-soft": "#E5E5E5",
+        muted: "#EBEBEB", "muted-strong": "#D4D4D4", "blue-soft": "#F0F0F0",
+        border: "#D4D4D4", subtle: "#737373",
+        "on-primary": "#FAFAFA", "on-secondary": "#171717", "on-accent": "#FAFAFA", "on-muted": "#171717",
+        surface: "#FFFFFF", "surface-text": "#171717", "surface-muted": "#F5F5F5",
+        inverse: "#171717", "inverse-text": "#F5F5F5",
+        "hero-heading": "#0A0A0A", "hero-text": "#262626", chip: "#FFFFFF",
+        handwrite: "#525252", "handwrite-hover": "#404040", "on-handwrite": "#FAFAFA",
+        speak: "#3E4A55", "speak-hover": "#33404A", "on-speak": "#FAFAFA"
+      }
+    },
+    {
+      id: "beige-dark", family: "beige", label: "Beige", from: "Tue-Wed Korean, at night", mode: "dark",
+      v: {
+        background: "#1E1812", foreground: "#EFE3D6",
+        primary: "#C9A57E", "primary-hover": "#D7B793",
+        secondary: "#8C6A47", "secondary-soft": "#2E241A",
+        accent: "#D9B48C", "accent-soft": "#3A2C1F",
+        muted: "#2A2119", "muted-strong": "#3A2E23", "blue-soft": "#241C15",
+        border: "#4A3B2D", subtle: "#BFAE98",
+        "on-primary": "#1E1812", "on-secondary": "#FFF8EE", "on-accent": "#1E1812", "on-muted": "#EFE3D6",
+        surface: "#271F17", "surface-text": "#EFE3D6", "surface-muted": "#30261C",
+        inverse: "#140F0A", "inverse-text": "#EFE3D6",
+        "hero-heading": "#F7EEE3", "hero-text": "#E0D2C1", chip: "#EFE3D6",
+        handwrite: "#6B5E3A", "handwrite-hover": "#7A6C45", "on-handwrite": "#FFF8EE",
+        speak: "#4C655A", "speak-hover": "#577366", "on-speak": "#FFF8EE"
+      }
+    },
+    {
+      id: "sand-dark", family: "sand", label: "Sand & Fern", from: "공학 학술한국어, at night", mode: "dark",
+      v: {
+        background: "#141C15", foreground: "#F2E8CF",
+        primary: "#A7C957", "primary-hover": "#B6D46E",
+        secondary: "#386641", "secondary-soft": "#1E2B20",
+        accent: "#E07A7C", "accent-soft": "#3A1F20",
+        muted: "#1F2A20", "muted-strong": "#2C3A2D", "blue-soft": "#19231A",
+        border: "#33453A", subtle: "#C9D5A8",
+        "on-primary": "#141C15", "on-secondary": "#F2E8CF", "on-accent": "#141C15", "on-muted": "#F2E8CF",
+        surface: "#1B251C", "surface-text": "#F2E8CF", "surface-muted": "#233024",
+        inverse: "#0E140F", "inverse-text": "#F2E8CF",
+        "hero-heading": "#FBF8EF", "hero-text": "#E6DDC2", chip: "#F2E8CF",
+        handwrite: "#4E7A3A", "handwrite-hover": "#5A8944", "on-handwrite": "#F2E8CF",
+        speak: "#2F5A64", "speak-hover": "#376873", "on-speak": "#F2E8CF"
+      }
+    },
+    {
+      id: "ivory-dark", family: "ivory", label: "Ivory & Ember", from: "강태홍, at night", mode: "dark",
+      v: {
+        background: "#1A1917", foreground: "#F2EEE4",
+        primary: "#EB5E28", "primary-hover": "#F07443",
+        secondary: "#6F685D", "secondary-soft": "#2A2824",
+        accent: "#CCC5B9", "accent-soft": "#2E2B27",
+        muted: "#262420", "muted-strong": "#34312C", "blue-soft": "#211F1C",
+        border: "#3F3B35", subtle: "#CCC5B9",
+        "on-primary": "#1A1917", "on-secondary": "#F2EEE4", "on-accent": "#1A1917", "on-muted": "#F2EEE4",
+        surface: "#22201D", "surface-text": "#F2EEE4", "surface-muted": "#2B2925",
+        inverse: "#121110", "inverse-text": "#F2EEE4",
+        "hero-heading": "#FFFCF2", "hero-text": "#DCD6CA", chip: "#F2EEE4",
+        handwrite: "#5E5850", "handwrite-hover": "#6A645B", "on-handwrite": "#FFFCF2",
+        speak: "#4D5A61", "speak-hover": "#58666E", "on-speak": "#FFFCF2"
+      }
+    },
+    {
+      id: "mint-dark", family: "mint", label: "Mint & Plum", from: "문지현, at night", mode: "dark",
+      v: {
+        background: "#161114", foreground: "#EFF9F0",
+        primary: "#C9A3B0", "primary-hover": "#D6B5C0",
+        secondary: "#6B4D57", "secondary-soft": "#2A1F24",
+        accent: "#DDC8C4", "accent-soft": "#33282A",
+        muted: "#231B1F", "muted-strong": "#33282D", "blue-soft": "#1E171A",
+        border: "#43353B", subtle: "#C9B9B6",
+        "on-primary": "#161114", "on-secondary": "#EFF9F0", "on-accent": "#161114", "on-muted": "#EFF9F0",
+        surface: "#1F181B", "surface-text": "#EFF9F0", "surface-muted": "#281F23",
+        inverse: "#0F0B0D", "inverse-text": "#EFF9F0",
+        "hero-heading": "#FBFEFB", "hero-text": "#DCE8DD", chip: "#EFF9F0",
+        handwrite: "#4F6C57", "handwrite-hover": "#5A7B63", "on-handwrite": "#FFFFFF",
+        speak: "#4C5B75", "speak-hover": "#576882", "on-speak": "#FFFFFF"
+      }
+    },
+    {
+      id: "lemon-dark", family: "lemon", label: "Lemon", from: "HowToStudyKorean, at night", mode: "dark",
+      v: {
+        background: "#141A0C", foreground: "#F6F8AA",
+        primary: "#E8846A", "primary-hover": "#EE9881",
+        secondary: "#7FB5D7", "secondary-soft": "#1B2833",
+        accent: "#E8846A", "accent-soft": "#3A2119",
+        muted: "#1F2712", "muted-strong": "#2C3719", "blue-soft": "#17222B",
+        border: "#3B4A22", subtle: "#D8EBB4",
+        "on-primary": "#141A0C", "on-secondary": "#141A0C", "on-accent": "#141A0C", "on-muted": "#F6F8AA",
+        surface: "#1A2210", "surface-text": "#F6F8AA", "surface-muted": "#222C15",
+        inverse: "#0E1308", "inverse-text": "#F6F8AA",
+        "hero-heading": "#FFFFF4", "hero-text": "#EEF19C", chip: "#F6F8AA",
+        handwrite: "#2F6B3F", "handwrite-hover": "#377A49", "on-handwrite": "#FFFFF4",
+        speak: "#2F5F8A", "speak-hover": "#376C9C", "on-speak": "#FFFFF4"
+      }
+    },
+    {
+      id: "sky-dark", family: "sky", label: "Sky", from: "Yonsei University Press, at night", mode: "dark",
+      v: {
+        background: "#0A1628", foreground: "#EAF4FB",
+        primary: "#2AA9E4", "primary-hover": "#4DB8EA",
+        secondary: "#2E5C8F", "secondary-soft": "#122640",
+        accent: "#EE8A5E", "accent-soft": "#3A2116",
+        muted: "#132338", "muted-strong": "#1D3350", "blue-soft": "#0F1E33",
+        border: "#27426A", subtle: "#9DBFE4",
+        "on-primary": "#062246", "on-secondary": "#EAF4FB", "on-accent": "#0A1628", "on-muted": "#EAF4FB",
+        surface: "#10213A", "surface-text": "#EAF4FB", "surface-muted": "#172B48",
+        inverse: "#06101E", "inverse-text": "#EAF4FB",
+        "hero-heading": "#FFFFFF", "hero-text": "#D5E9F6", chip: "#EAF4FB",
+        handwrite: "#1D3350", "handwrite-hover": "#27426A", "on-handwrite": "#EAF4FB",
+        speak: "#3E3570", "speak-hover": "#4A4084", "on-speak": "#EAF4FB"
       }
     }
   ];
@@ -286,116 +414,170 @@
     return 'html[data-palette="' + theme.id + '"]{color-scheme:' + theme.mode + ";" + lines.join("") + "}";
   }
 
-  /* The menu wears the header links' own look — the same height, padding,
-     fill, radius, weight and hover — so it reads as one more of them, with
-     only a small caret to say it opens. */
-  const PICKER_CSS = ""
-    + ".theme-picker{position:relative;display:inline-flex;align-items:center;flex:none;}"
+  /* Site-wide fixes every page shares, and the plain fallback picker, which
+     the nav island (assets/ui, islands/site-nav.tsx) replaces with its own.
+     `html .progress` beats a page's own .progress rule: in Forest the old
+     fill (--secondary) and track (--muted-strong) were the same colour, so
+     the bar could not be seen. */
+  const BASE_CSS = ""
+    + "html .progress{background:color-mix(in srgb,var(--surface-text) 16%,var(--surface));border-radius:999px;}"
+    + "html .progress>div,html .progress>.progress-fill,html .progress-fill{background:var(--surface-text);border-radius:999px;}"
+    + ".theme-picker{position:relative;display:inline-flex;align-items:center;gap:6px;flex:none;}"
     + ".theme-picker select{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:auto;min-width:0;"
-    + "height:auto;min-height:40px;margin:0;padding:0 28px 0 13px;color:var(--surface-text);background:var(--surface-muted);"
+    + "height:auto;min-height:40px;margin:0;padding:0 13px;color:var(--surface-text);background:var(--surface-muted);"
     + "border:1px solid transparent;border-radius:var(--radius-md,6px);box-shadow:none;"
     + "font-family:inherit;font-size:inherit;font-weight:700;line-height:normal;cursor:pointer;}"
-    + ".theme-picker select:hover{border-color:var(--primary);background:var(--blue-soft);color:var(--foreground);}"
-    + ".theme-picker select:focus{border-color:var(--primary);background:var(--surface-muted);color:var(--surface-text);}"
+    + ".theme-picker select:hover{border-color:var(--primary);}"
     + ".theme-picker select:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}"
-    + ".theme-picker select option,.theme-picker select optgroup{color:initial;background:initial;font-weight:400;}"
-    + ".theme-picker::after{content:'';position:absolute;right:12px;top:50%;width:5px;height:5px;margin-top:-4px;"
-    + "border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);"
-    + "color:var(--surface-text);opacity:.7;pointer-events:none;}"
     + ".theme-picker-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}"
     + ".site-header .brand{flex:1 1 auto;min-width:0;}"
     + ".site-header .header-link{white-space:nowrap;}"
-    + "@media (max-width:560px){.theme-picker select{max-width:8.5rem;}}"
     + "@media print{.theme-picker{display:none;}}";
 
   const style = document.createElement("style");
   style.id = "site-theme";
-  style.textContent = THEMES.map(rule).join("\n") + "\n" + PICKER_CSS;
+  style.textContent = THEMES.map(rule).join("\n") + "\n" + BASE_CSS;
   (document.head || document.documentElement).appendChild(style);
 
   function read(key) {
     try { return localStorage.getItem(key); } catch (_) { return null; }
   }
-  function prefersDark() {
-    try { return window.matchMedia("(prefers-color-scheme: dark)").matches; } catch (_) { return false; }
+  function write(key, value) {
+    try { localStorage.setItem(key, value); } catch (_) {}
   }
+  const darkQuery = (() => { try { return window.matchMedia("(prefers-color-scheme: dark)"); } catch (_) { return null; } })();
+  const systemMode = () => (darkQuery && darkQuery.matches ? "dark" : "light");
 
-  /* No choice yet: a reader who had the old toggle on dark stays dark; anyone
-     else gets the home page's palette, or the dark one if the system asks. */
+  /* A theme is a family with a light and a dark palette. */
+  const FAMILIES = [];
+  THEMES.forEach(theme => {
+    let family = FAMILIES.find(f => f.id === theme.family);
+    if (!family) {
+      family = { id: theme.family, label: theme.label, from: theme.from };
+      FAMILIES.push(family);
+    }
+    family[theme.mode] = theme;
+  });
+  const FAMILY_BY_ID = new Map(FAMILIES.map(f => [f.id, f]));
+  const MODES = ["light", "dark", "auto"];
+
+  /* What was picked: the theme and the mode. Before themes had two modes
+     each, the key held one palette; that palette's family and mode carry
+     over. Nothing picked: Forest, following the system. */
   function initial() {
+    const savedMode = read(MODE_KEY);
     const saved = read(KEY);
-    if (saved && BY_ID.has(saved)) return saved;
+    let family = saved && FAMILY_BY_ID.has(saved) ? saved : null;
+    let mode = MODES.includes(savedMode) ? savedMode : null;
+    if (!family && saved && BY_ID.has(saved)) {
+      family = BY_ID.get(saved).family;
+      mode = mode || BY_ID.get(saved).mode;
+    }
+    if (!family && saved && LEGACY_IDS[saved]) {
+      family = LEGACY_IDS[saved][0];
+      mode = mode || LEGACY_IDS[saved][1];
+    }
     const legacy = read(LEGACY_KEY);
-    if (legacy === "dark") return DEFAULT_DARK;
-    if (legacy === "light") return DEFAULT_LIGHT;
-    return prefersDark() ? DEFAULT_DARK : DEFAULT_LIGHT;
+    if (!family) family = DEFAULT_FAMILY;
+    /* No mode saved yet but a theme was: a choice from before modes, when
+       picking a theme also picked its light or dark half. Keep that half
+       rather than switching the reader to Auto. */
+    if (!mode && saved) {
+      if (legacy === "dark" || legacy === "light") mode = legacy;
+      else if (BY_ID.has(saved)) mode = BY_ID.get(saved).mode;
+    }
+    if (!mode && (legacy === "dark" || legacy === "light")) mode = legacy;
+    return { family, mode: mode || "auto" };
   }
 
-  let currentId = null;
-
-  function apply(id) {
-    const theme = BY_ID.get(id) || BY_ID.get(DEFAULT_LIGHT);
-    currentId = theme.id;
+  let current = { family: DEFAULT_FAMILY, mode: "auto", resolved: "light", palette: DEFAULT_FAMILY };
+  function apply(choice) {
+    const family = FAMILY_BY_ID.get(choice.family) || FAMILY_BY_ID.get(DEFAULT_FAMILY);
+    const mode = MODES.includes(choice.mode) ? choice.mode : "auto";
+    const resolved = mode === "auto" ? systemMode() : mode;
+    const palette = family[resolved] || family.light || family.dark;
+    current = { family: family.id, mode, resolved: palette.mode, palette: palette.id };
     const root = document.documentElement;
-    root.dataset.palette = theme.id;
-    root.dataset.theme = theme.mode;
-    root.style.colorScheme = theme.mode;
-    document.querySelectorAll("select[data-site-theme]").forEach(select => { select.value = theme.id; });
-    try { window.dispatchEvent(new CustomEvent("site-theme-change", { detail: { id: theme.id, mode: theme.mode } })); } catch (_) {}
-  }
-
-  function set(id) {
-    if (!BY_ID.has(id)) return;
+    root.dataset.palette = palette.id;
+    root.dataset.theme = palette.mode;
+    root.dataset.themeMode = mode;
+    root.style.colorScheme = palette.mode;
+    document.querySelectorAll("select[data-site-theme]").forEach(select => { select.value = family.id; });
+    document.querySelectorAll("select[data-site-mode]").forEach(select => { select.value = mode; });
     try {
-      localStorage.setItem(KEY, id);
-      localStorage.setItem(LEGACY_KEY, BY_ID.get(id).mode);
+      window.dispatchEvent(new CustomEvent("site-theme-change", {
+        detail: { id: family.id, family: family.id, mode, resolved: palette.mode, palette: palette.id }
+      }));
     } catch (_) {}
-    apply(id);
+  }
+  function save() {
+    write(KEY, current.family);
+    write(MODE_KEY, current.mode);
+    /* The archive pages only know light and dark. */
+    write(LEGACY_KEY, current.resolved);
+  }
+  function set(family) {
+    if (FAMILY_BY_ID.has(family)) { apply({ family, mode: current.mode }); save(); return; }
+    /* A palette id, as the old API took: its family, in its mode. */
+    if (BY_ID.has(family)) { const theme = BY_ID.get(family); apply({ family: theme.family, mode: theme.mode }); save(); }
+  }
+  function setMode(mode) {
+    if (!MODES.includes(mode)) return;
+    apply({ family: current.family, mode });
+    save();
   }
 
   apply(initial());
 
-  /* Another tab picked a theme: follow it. */
+  /* Another tab picked a theme or a mode: follow it. */
   window.addEventListener("storage", event => {
-    if (event.key === KEY && event.newValue && BY_ID.has(event.newValue)) apply(event.newValue);
+    if (event.key === KEY || event.key === MODE_KEY) apply(initial());
   });
-  /* With nothing picked, follow the system's light/dark switch. */
-  try {
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-      if (!read(KEY)) apply(initial());
-    });
-  } catch (_) {}
-
-  function option(theme) {
-    return '<option value="' + theme.id + '" title="From ' + theme.from.replace(/"/g, "&quot;") + '">'
-      + theme.label + "</option>";
+  /* Auto follows the system's light/dark switch. */
+  if (darkQuery) {
+    const follow = () => { if (current.mode === "auto") apply({ family: current.family, mode: "auto" }); };
+    if (darkQuery.addEventListener) darkQuery.addEventListener("change", follow);
+    else if (darkQuery.addListener) darkQuery.addListener(follow);
   }
 
   function mountPicker() {
-    if (document.querySelector("select[data-site-theme]")) return;
+    if (document.querySelector("select[data-site-theme]") || document.querySelector("[data-ui-nav]")) return;
     const host = document.querySelector(".site-header .header-actions")
       || document.querySelector(".site-header .header-inner")
       || document.querySelector(".header-actions");
     if (!host) return;
-    const label = document.createElement("label");
+    const label = document.createElement("span");
     label.className = "theme-picker";
-    label.innerHTML = '<span class="theme-picker-label">Theme</span>'
+    label.innerHTML = '<label><span class="theme-picker-label">Theme</span>'
       + '<select data-site-theme aria-label="Colour theme" title="Colour theme">'
-      + '<optgroup label="Light">' + THEMES.filter(t => t.mode === "light").map(option).join("") + "</optgroup>"
-      + '<optgroup label="Dark">' + THEMES.filter(t => t.mode === "dark").map(option).join("") + "</optgroup>"
-      + "</select>";
+      + FAMILIES.map(f => '<option value="' + f.id + '">' + f.label + "</option>").join("")
+      + "</select></label>"
+      + '<label><span class="theme-picker-label">Mode</span>'
+      + '<select data-site-mode aria-label="Light or dark" title="Light or dark">'
+      + '<option value="light">Light</option><option value="dark">Dark</option><option value="auto">Auto</option>'
+      + "</select></label>";
     host.appendChild(label);
-    const select = label.querySelector("select");
-    select.value = currentId;
-    select.addEventListener("change", () => set(select.value));
+    const theme = label.querySelector("select[data-site-theme]");
+    const mode = label.querySelector("select[data-site-mode]");
+    theme.value = current.family;
+    mode.value = current.mode;
+    theme.addEventListener("change", () => set(theme.value));
+    mode.addEventListener("change", () => setMode(mode.value));
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountPicker);
   else mountPicker();
 
+  /* Each theme's colours for a swatch: the page, a card, and the fill. */
+  const swatch = theme => theme ? { background: theme.v.background, surface: theme.v.surface, text: theme.v["surface-text"], primary: theme.v.primary } : null;
   window.SiteTheme = {
-    THEMES: THEMES.map(theme => ({ id: theme.id, label: theme.label, from: theme.from, mode: theme.mode })),
-    current: () => currentId,
-    set
+    THEMES: FAMILIES.map(f => ({ id: f.id, label: f.label, from: f.from, light: swatch(f.light), dark: swatch(f.dark) })),
+    MODES,
+    current: () => current.family,
+    mode: () => current.mode,
+    resolved: () => current.resolved,
+    palette: () => current.palette,
+    set,
+    setMode
   };
 }());

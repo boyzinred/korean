@@ -26,12 +26,14 @@
                             so it must not touch the DOM.
     removedItems(bank)      the entries the last apply() took out, for a quiz
                             already under way that still asks one
-    mount(options)          the editing controls on a bank's page:
+    mount(options)          on a bank's page, signed in: an "Edit entries" link
+                            to manage-entries.html?bank=<id>, where entries are
+                            added, edited and removed (islands/manage/)
         bank       the bank id
-        host       the element the bank's groups are drawn in
-        groupItems (sectionId) -> the entries of the group drawn as
-                   details[data-section-id]
-        find       (id) -> the entry, as the page has it
+        host       the element the link goes above
+    read(bank) / write(bank, edits)   the changes, as stored
+    getField(entry, key)    a field's value ("ex.0" reaches into an array)
+    newId()                 an id for a new entry
     SPECS                   what can be edited, bank by bank
 */
 (function (root) {
@@ -213,242 +215,46 @@
     return "u-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
 
-  /* ---- the controls on a bank's page --------------------------------------- */
+  /* ---- on a bank's page ------------------------------------------------------
+     Entries are edited on manage-entries.html, not on the bank's own page.
+     Signed in, the page shows a link there, opened on this bank; signed out
+     it shows nothing. mount() keeps its old signature so the pages that call
+     it need no change. */
   const STYLE = `
 .bank-edit-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 14px; }
 .bank-edit-bar .bank-edit-count { font-size: .85rem; color: var(--subtle); }
-.bank-edit-actions { display: none; gap: 4px; margin-left: 6px; vertical-align: middle; }
-.bank-editing .bank-edit-actions { display: inline-flex; }
-.bank-edit-actions button, .bank-edit-add button {
-  font: inherit; font-size: .78rem; font-weight: 700; min-height: 30px; padding: 0 10px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--surface-muted); color: var(--surface-text); cursor: pointer;
-}
-.bank-edit-actions button:hover, .bank-edit-add button:hover { border-color: var(--primary); }
-.bank-edit-add { display: none; margin: 8px 0; }
-.bank-editing .bank-edit-add { display: block; }
-.bank-edit-mark { font-size: .7rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; margin-left: 6px;
-  background: var(--accent-soft, var(--muted)); color: var(--foreground); vertical-align: middle; }
-dialog.bank-edit-dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto;
-  border: 1px solid var(--border); border-radius: 16px; padding: 20px; background: var(--surface); color: var(--surface-text); }
-dialog.bank-edit-dialog::backdrop { background: rgba(0, 0, 0, .45); }
-.bank-edit-dialog h2 { margin: 0 0 4px; font-size: 1.15rem; }
-.bank-edit-dialog p.bank-edit-note { margin: 0 0 14px; font-size: .85rem; color: var(--subtle); }
-.bank-edit-dialog label { display: grid; gap: 4px; margin: 0 0 12px; font-size: .85rem; font-weight: 700; }
-.bank-edit-dialog input, .bank-edit-dialog textarea { font: inherit; font-weight: 400; font-size: 1rem; padding: 10px 12px;
-  border-radius: 10px; border: 1px solid var(--border); background: var(--muted); color: var(--foreground); width: 100%; box-sizing: border-box; }
-.bank-edit-dialog textarea { min-height: 72px; resize: vertical; }
-.bank-edit-dialog .bank-edit-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 6px; }
-.bank-edit-dialog .bank-edit-error { color: var(--accent); font-size: .85rem; min-height: 1.2em; margin: 0 0 6px; }
-.bank-edit-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
-.bank-edit-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; }
-.bank-edit-list small { color: var(--subtle); display: block; }
+.bank-edit-bar a.btn { text-decoration: none; }
 `;
 
-  function esc(value) {
-    return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;").replaceAll("'", "&#039;");
+  function signedIn() {
+    const cloud = root.KoreanCloud;
+    return Boolean(cloud && cloud.configured && cloud.hasSavedSession());
   }
 
   function mount(options) {
     if (typeof document === "undefined") return null;
     const bank = options.bank;
-    const spec = specOf(bank);
     const host = typeof options.host === "string" ? document.querySelector(options.host) : options.host;
-    if (!host) return null;
+    /* Signed out, the link still shows while this browser holds changes
+       (made when the pages edited in place), so they can be reverted. */
+    const n = host ? Object.keys(read(bank)).length : 0;
+    if (!host || (!signedIn() && !n)) return null;
     if (!document.getElementById("bank-edit-style")) {
       const style = document.createElement("style");
       style.id = "bank-edit-style";
       style.textContent = STYLE;
       document.head.appendChild(style);
     }
-    const MODE_KEY = "korean.bankEdits.mode";
-    const titleKey = spec.title || "ko";
-    const subKey = spec.sub || "en";
-
     const bar = document.createElement("div");
     bar.className = "bank-edit-bar";
-    bar.innerHTML = '<button class="btn secondary small" type="button" data-edit-toggle aria-pressed="false">Edit entries</button>'
-      + '<button class="btn secondary small hidden" type="button" data-edit-changes>Your changes</button>'
-      + '<span class="bank-edit-count" aria-live="polite"></span>';
+    bar.innerHTML = '<a class="btn secondary small" href="./manage-entries.html?bank=' + encodeURIComponent(bank) + '">'
+      + (signedIn() ? "Edit entries" : "Your changes") + "</a>"
+      + '<span class="bank-edit-count">' + (n ? n + (n === 1 ? " change" : " changes") + " of yours in this bank" : "") + "</span>";
     host.parentNode.insertBefore(bar, host);
-    const toggle = bar.querySelector("[data-edit-toggle]");
-    const changesButton = bar.querySelector("[data-edit-changes]");
-    const count = bar.querySelector(".bank-edit-count");
-
-    function paintBar() {
-      const n = Object.keys(read(bank)).length;
-      count.textContent = n ? n + (n === 1 ? " change" : " changes") + " of yours in this bank" : "";
-      changesButton.classList.toggle("hidden", !n);
-      changesButton.style.display = n ? "" : "none";
-    }
-    function setMode(on) {
-      host.classList.toggle("bank-editing", on);
-      toggle.setAttribute("aria-pressed", String(on));
-      toggle.textContent = on ? "Done editing" : "Edit entries";
-      try { sessionStorage.setItem(MODE_KEY, on ? bank : ""); } catch (_) {}
-      if (on) decorate();
-    }
-    toggle.addEventListener("click", () => setMode(!host.classList.contains("bank-editing")));
-    changesButton.addEventListener("click", showChanges);
-
-    /* ---- the buttons on each entry and group ---------------------------- */
-    function decorate() {
-      host.querySelectorAll("[data-bank-entry]").forEach(row => {
-        if (row.querySelector(":scope .bank-edit-actions")) return;
-        const id = row.dataset.bankEntry;
-        const entry = options.find(id);
-        const actions = document.createElement("span");
-        actions.className = "bank-edit-actions";
-        actions.innerHTML = '<button type="button" data-act="edit" aria-label="Edit">✎ Edit</button>'
-          + '<button type="button" data-act="remove" aria-label="Remove">✕ Remove</button>';
-        const mark = entry && (entry.added || entry.edited)
-          ? '<span class="bank-edit-mark">' + (entry.added ? "added" : "edited") + "</span>" : "";
-        const target = row.matches("details") ? row.querySelector("summary") : (row.cells && row.cells[0]) || row;
-        if (mark) target.insertAdjacentHTML("beforeend", mark);
-        target.appendChild(actions);
-        actions.addEventListener("click", event => {
-          const button = event.target.closest("button[data-act]");
-          if (!button) return;
-          event.preventDefault();
-          event.stopPropagation();
-          const current = options.find(id);
-          if (!current) return;
-          if (button.dataset.act === "edit") openEditor(current, null);
-          else confirmRemove(current);
-        });
-      });
-      host.querySelectorAll("details[data-section-id]").forEach(section => {
-        if (section.querySelector(":scope > .bank-edit-add")) return;
-        const add = document.createElement("div");
-        add.className = "bank-edit-add";
-        add.innerHTML = '<button type="button">＋ Add a ' + esc(spec.noun) + " to this group</button>";
-        const summary = section.querySelector(":scope > summary");
-        if (summary) summary.insertAdjacentElement("afterend", add);
-        else section.prepend(add);
-        add.querySelector("button").addEventListener("click", () => {
-          const items = options.groupItems(section.dataset.sectionId) || [];
-          const template = items[items.length - 1];
-          if (template) openEditor(null, template);
-        });
-      });
-    }
-    new MutationObserver(() => decorate()).observe(host, { childList: true, subtree: true });
-
-    /* ---- the editor -------------------------------------------------------- */
-    const dialog = document.createElement("dialog");
-    dialog.className = "bank-edit-dialog";
-    document.body.appendChild(dialog);
-    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
-
-    function save(edits) {
-      if (!write(bank, edits)) return false;
-      /* The bank is drawn from the changes when the page loads, so the
-         simplest true picture is a fresh one. */
-      location.reload();
-      return true;
-    }
-
-    function openEditor(entry, template) {
-      const adding = !entry;
-      dialog.innerHTML = '<form method="dialog">'
-        + "<h2>" + (adding ? "Add a " + esc(spec.noun) : "Edit " + esc(getField(entry, titleKey))) + "</h2>"
-        + '<p class="bank-edit-note">' + (adding
-          ? "It goes in the same group as " + esc(getField(template, titleKey)) + ", and into quizzes and reviews over this bank."
-          : "Your change shows here, in the review and in Today's Tasks. Its stars stay with it.") + "</p>"
-        + spec.fields.map((field, i) => {
-          const value = adding ? "" : getField(entry, field.key);
-          const attrs = ' name="f' + i + '" lang="' + field.lang + '" data-answer-lang="' + field.lang + '" autocomplete="off" spellcheck="false"'
-            + (field.required ? " required" : "");
-          return "<label>" + esc(field.label)
-            + (field.long || field.lines
-              ? "<textarea" + attrs + ">" + esc(value) + "</textarea>"
-              : '<input type="text"' + attrs + ' value="' + esc(value) + '">')
-            + "</label>";
-        }).join("")
-        + '<p class="bank-edit-error" aria-live="polite"></p>'
-        + '<div class="bank-edit-buttons">'
-        + '<button class="btn secondary small" type="button" data-cancel>Cancel</button>'
-        + '<button class="btn primary small" type="submit">' + (adding ? "Add" : "Save") + "</button></div></form>";
-      const form = dialog.querySelector("form");
-      dialog.querySelector("[data-cancel]").addEventListener("click", () => dialog.close());
-      form.addEventListener("submit", event => {
-        event.preventDefault();
-        const data = {};
-        spec.fields.forEach((field, i) => { data[field.key] = form.elements["f" + i].value.trim(); });
-        const missing = spec.fields.find(field => field.required && !data[field.key]);
-        if (missing) { dialog.querySelector(".bank-edit-error").textContent = missing.label + " can't be empty."; return; }
-        const edits = read(bank);
-        const at = new Date().toISOString();
-        if (adding) {
-          edits[newId()] = { op: "add", after: template.id, data, at };
-        } else if (edits[entry.id] && edits[entry.id].op === "add") {
-          edits[entry.id] = Object.assign({}, edits[entry.id], { data, at });
-        } else {
-          edits[entry.id] = { op: "edit", data, at };
-        }
-        if (!save(edits)) dialog.querySelector(".bank-edit-error").textContent = "Couldn't save on this browser.";
-      });
-      dialog.showModal();
-      const first = form.querySelector("input, textarea");
-      if (first) first.focus();
-    }
-
-    function confirmRemove(entry) {
-      dialog.innerHTML = '<form method="dialog"><h2>Remove ' + esc(getField(entry, titleKey)) + "?</h2>"
-        + '<p class="bank-edit-note">' + esc(getField(entry, subKey)) + "</p>"
-        + '<p class="bank-edit-note">' + (entry.added
-          ? "You added this one, so removing it deletes it."
-          : "It leaves this page, the review and Today's Tasks. You can bring it back under Your changes.") + "</p>"
-        + '<div class="bank-edit-buttons"><button class="btn secondary small" type="button" data-cancel>Cancel</button>'
-        + '<button class="btn warning small" type="submit">Remove</button></div></form>';
-      dialog.querySelector("[data-cancel]").addEventListener("click", () => dialog.close());
-      dialog.querySelector("form").addEventListener("submit", event => {
-        event.preventDefault();
-        const edits = read(bank);
-        if (entry.added) delete edits[entry.id];
-        else edits[entry.id] = { op: "remove", at: new Date().toISOString() };
-        save(edits);
-      });
-      dialog.showModal();
-    }
-
-    function showChanges() {
-      const edits = read(bank);
-      const removed = new Map(removedItems(bank).map(entry => [entry.id, entry]));
-      const rows = Object.keys(edits).map(id => {
-        const change = edits[id];
-        const entry = options.find(id) || removed.get(id);
-        const data = change.data || {};
-        const name = data[titleKey] || (entry ? getField(entry, titleKey) : id);
-        const sub = data[subKey] || (entry ? getField(entry, subKey) : "");
-        const what = change.op === "add" ? "Added" : change.op === "remove" ? "Removed" : "Edited";
-        const undo = change.op === "add" ? "Delete" : change.op === "remove" ? "Bring back" : "Undo edit";
-        return "<li><span><strong lang=\"ko\">" + esc(name) + "</strong> · " + esc(what)
-          + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span>"
-          + '<button class="btn secondary small" type="button" data-undo="' + esc(id) + '">' + undo + "</button></li>";
-      });
-      dialog.innerHTML = "<h2>Your changes</h2>"
-        + '<p class="bank-edit-note">Kept beside the bank and synced like your stars.</p>'
-        + '<ul class="bank-edit-list">' + rows.join("") + "</ul>"
-        + '<div class="bank-edit-buttons"><button class="btn secondary small" type="button" data-cancel>Close</button></div>';
-      dialog.querySelector("[data-cancel]").addEventListener("click", () => dialog.close());
-      dialog.querySelectorAll("[data-undo]").forEach(button => button.addEventListener("click", () => {
-        const next = read(bank);
-        delete next[button.dataset.undo];
-        save(next);
-      }));
-      dialog.showModal();
-    }
-
-    paintBar();
-    let wasOn = false;
-    try { wasOn = sessionStorage.getItem(MODE_KEY) === bank; } catch (_) {}
-    setMode(wasOn);
-    return { setMode };
+    return { setMode() {} };
   }
 
-  const api = { apply, removedItems, mount, SPECS, keyOf, PREFIX, read };
+  const api = { apply, removedItems, mount, SPECS, keyOf, PREFIX, read, write, getField, newId };
   root.KoreanBankEdits = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

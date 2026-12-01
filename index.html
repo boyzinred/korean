@@ -2,18 +2,20 @@
 <html lang="en" data-theme="light">
 <head>
 
-  <script src="./shared-vocab/site-theme.js?v=1.1.0"></script>
+  <script src="./shared-vocab/site-theme.js?v=2.0.0"></script>
 
   <script src="./shared-vocab/cloud-config.js"></script>
   <script src="./shared-vocab/cloud-sync.js?v=1.4.0"></script>
   <script src="./shared-vocab/study-log.js?v=1.1.0"></script>
-  <script src="./shared-vocab/bank-edits.js?v=1.0.0"></script>
+  <script src="./shared-vocab/bank-edits.js?v=2.0.0"></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>한국어</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="stylesheet" href="./assets/ui/ui.css" />
+  <script type="module" src="./assets/ui/ui.js"></script>
   <style>
 
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
@@ -809,11 +811,11 @@ html[data-theme='dark'] {
   color: var(--dash-ink-soft);
   font-size: .88rem;
 }
-.dash-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
+.dash-tabs { display: grid; gap: 22px; }
+.dash-tab-title { margin: 0 0 2px; font-size: 1rem; font-weight: 800; }
+.dash-tab > .dash-sub { margin-top: 0; }
+/* Once the tabs are up, the tab names say what each panel is. */
+.ui-tabs-ready .dash-tab-title { display: none; }
 .dash-wide { grid-column: 1 / -1; }
 .dash-loading { opacity: .55; transition: opacity 200ms ease; }
 
@@ -1105,7 +1107,6 @@ html[data-theme='dark'] {
   .dash-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
-  .dash-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 680px) {
   .dash-card { padding: 16px; }
@@ -1223,9 +1224,6 @@ html[data-theme='dark'] {
   font-weight: 700;
 }
 @media (max-width: 680px) {
-  /* The header has no room for a fourth link on a phone; the card is the
-     first thing under the greeting anyway. */
-  #todayLink { display: none !important; }
   .task-item { grid-template-columns: auto minmax(0, 1fr); }
   .task-item .btn { grid-column: 1 / -1; width: 100%; }
 }
@@ -1237,9 +1235,7 @@ html[data-theme='dark'] {
     <div class="header-inner">
       <a class="brand" href="./index.html" lang="ko">한국어</a>
       <div class="header-actions">
-        <a class="header-link hidden" href="#todayTasks" id="todayLink">Today</a>
-        <a class="header-link hidden" href="#dashboard" id="dashboardLink">Dashboard</a>
-        <a class="header-link" href="#directory">Pages</a>
+        <a class="header-link" href="./index.html">Home</a>
         <a class="header-link" href="./login.html" data-cloud-status>Sign in</a>
       </div>
     </div>
@@ -1286,43 +1282,48 @@ html[data-theme='dark'] {
 
       <div class="dash-tiles" id="dashTiles"></div>
 
-      <div class="dash-grid" id="dashGrid">
-        <article class="dash-card" data-row="trend">
-          <div class="dash-card-head"><h2>Questions per day</h2><button class="dash-toggle" type="button" data-dash-row="trend" aria-expanded="true">Collapse</button></div>
+      <article class="dash-card dash-stats" id="dashGrid" data-row="stats">
+        <div class="dash-card-head"><h2>Your stats</h2><button class="dash-toggle" type="button" data-dash-row="stats" aria-expanded="true">Collapse</button></div>
+        <!-- One card, a tab per stat: assets/ui (islands/dashboard-tabs.tsx)
+             turns the sections into Swipe Tabs; without it they stack. -->
+        <div class="dash-tabs" data-ui-tabs="dashboard" data-ui-tabs-label="Stats">
+        <section class="dash-tab" data-tab="day" data-tab-title="Questions per day">
+          <h3 class="dash-tab-title">Questions per day</h3>
           <p class="dash-sub" id="dayChartSub">Every answer, on your pages and Today's Tasks.</p>
           <div id="dashDayChart"></div>
-        </article>
-        <article class="dash-card" data-row="trend">
-          <div class="dash-card-head"><h2>First-try accuracy</h2><button class="dash-toggle" type="button" data-dash-row="trend" aria-expanded="true">Collapse</button></div>
+        </section>
+        <section class="dash-tab" data-tab="accuracy" data-tab-title="First-try accuracy">
+          <h3 class="dash-tab-title">First-try accuracy</h3>
           <p class="dash-sub" id="accChartSub">Share of questions right the first time, each day you studied.</p>
           <div id="dashAccChart"></div>
-        </article>
-        <article class="dash-card dash-wide" data-row="pages">
-          <div class="dash-card-head"><h2>Your pages</h2><button class="dash-toggle" type="button" data-dash-row="pages" aria-expanded="true">Collapse</button></div>
+        </section>
+        <section class="dash-tab" data-tab="pages" data-tab-title="Your pages">
+          <h3 class="dash-tab-title">Your pages</h3>
           <p class="dash-sub">Stars are where each page's words stand now; the rest is the time range above.</p>
           <div id="dashPages"></div>
-        </article>
-        <article class="dash-card" data-row="breakdown">
-          <div class="dash-card-head"><h2>By exercise</h2><button class="dash-toggle" type="button" data-dash-row="breakdown" aria-expanded="true">Collapse</button></div>
+        </section>
+        <section class="dash-tab" data-tab="exercise" data-tab-title="By exercise">
+          <h3 class="dash-tab-title">By exercise</h3>
           <p class="dash-sub">Questions, and how many were right first time.</p>
           <div id="dashExercises"></div>
-        </article>
-        <article class="dash-card" data-row="breakdown">
-          <div class="dash-card-head"><h2>By direction</h2><button class="dash-toggle" type="button" data-dash-row="breakdown" aria-expanded="true">Collapse</button></div>
+        </section>
+        <section class="dash-tab" data-tab="direction" data-tab-title="By direction">
+          <h3 class="dash-tab-title">By direction</h3>
           <p class="dash-sub">What you were shown → what you answered in.</p>
           <div id="dashDirections"></div>
-        </article>
-        <article class="dash-card dash-wide" data-row="missed">
-          <div class="dash-card-head"><h2>Most missed</h2><button class="dash-toggle" type="button" data-dash-row="missed" aria-expanded="true">Collapse</button></div>
+        </section>
+        <section class="dash-tab" data-tab="missed" data-tab-title="Most missed">
+          <h3 class="dash-tab-title">Most missed</h3>
           <p class="dash-sub">The words and questions you've got wrong most often, all time, on the pages you picked. Words you've since taken to ★★★ are left off.</p>
           <div id="dashMissed"></div>
-        </article>
-        <article class="dash-card dash-wide" data-row="runs">
-          <div class="dash-card-head"><h2>Recent sessions</h2><button class="dash-toggle" type="button" data-dash-row="runs" aria-expanded="true">Collapse</button></div>
+        </section>
+        <section class="dash-tab" data-tab="runs" data-tab-title="Recent sessions">
+          <h3 class="dash-tab-title">Recent sessions</h3>
           <p class="dash-sub">Your last runs through an exercise, newest first.</p>
           <div id="dashRuns"></div>
-        </article>
-      </div>
+        </section>
+        </div>
+      </article>
       <div class="dash-tip hidden" id="dashTip" role="tooltip"></div>
       </div>
     </section>
@@ -1635,7 +1636,6 @@ html[data-theme='dark'] {
         + '<a class="btn primary" href="./login.html"><span>Sign in</span>' + ARROW + '</a>'
         + '<a class="btn secondary" href="./progress-review.html">Review weak words</a></div>';
       $("dashboard").classList.add("hidden");
-      $("dashboardLink").classList.add("hidden");
     }
 
     function paintGreeting(stats) {
@@ -1680,13 +1680,7 @@ html[data-theme='dark'] {
       } else {
         parts.push("Nothing logged yet. Answer a few questions on any page and they'll show up here.");
       }
-      const weakest = stats.pages
-        .filter(page => page.questions >= 10)
-        .sort((a, b) => a.right / a.questions - b.right / b.questions)[0];
-      if (weakest && weakest.right / weakest.questions < 0.8) {
-        parts.push(pageTitle(weakest.id) + " is your shakiest page lately, at "
-          + fmtPct(weakest.right, weakest.questions) + " first time.");
-      } else if (stats.toReview > 0) {
+      if (stats.toReview > 0) {
         parts.push(plural(stats.toReview, "word", "words") + " on your pages have no star yet.");
       }
       return parts.join(" ");
@@ -2358,7 +2352,6 @@ html[data-theme='dark'] {
       }
       state.signedIn = true;
       $("dashboard").classList.remove("hidden");
-      $("dashboardLink").classList.remove("hidden");
       wireTooltip();
       wireControls();
       paintAll();
@@ -2534,7 +2527,7 @@ html[data-theme='dark'] {
   <script src="./shared-vocab/spaced-session.js?v=1.3.0"></script>
   <script src="./shared-vocab/study-memory.js?v=1.0.0"></script>
   <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
-  <script src="./shared-vocab/study-plan.js?v=3.2.0"></script>
+  <script src="./shared-vocab/study-plan.js?v=3.3.0"></script>
   <script src="./shared-vocab/study-plan-store.js?v=3.1.0"></script>
   <script>
   /* -------------------------------------------------------------------------
@@ -2692,12 +2685,11 @@ html[data-theme='dark'] {
     function paint() {
       const section = $("todayTasks");
       const html = visiblePlans.map(paintPlan).join("");
-      if (!html) { section.classList.add("hidden"); $("todayLink").classList.add("hidden"); return; }
+      if (!html) { section.classList.add("hidden"); return; }
       $("todayPlans").innerHTML = html;
       const first = $("todayPlans").querySelector(".today-plan[data-day]:not([data-day=''])");
       $("todayDay").textContent = first && visiblePlans.length === 1 ? "Study day " + first.dataset.day : "";
       section.classList.remove("hidden");
-      $("todayLink").classList.remove("hidden");
     }
 
     async function start() {

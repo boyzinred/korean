@@ -33,11 +33,30 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      # The React islands (Kokonut UI) the pages load from assets/ui/.
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build the islands
+        run: |
+          npm ci
+          npm run build
+      # The site is the repository as it is, plus assets/ui, minus the
+      # build's inputs and tooling.
+      - name: Assemble the site
+        run: |
+          mkdir _site
+          rsync -a ./ _site/ \
+            --exclude _site --exclude .git --exclude .github --exclude node_modules \
+            --exclude islands --exclude components --exclude lib \
+            --exclude package.json --exclude package-lock.json --exclude tsconfig.json \
+            --exclude vite.config.mts --exclude components.json --exclude graphify-out
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          path: '_site'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
