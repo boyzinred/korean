@@ -9,7 +9,9 @@
   writes to any key with "Familiarity" in its name, and in the background
   pushes the words that changed and pulls the ones another device changed.
   The dashboard's settings key (korean.dashboard.v1: your name, the pages it
-  shows) rides along the same way, one row per setting, and so does the
+  shows) rides along the same way, one row per setting, and so do your own
+  changes to the banks (korean.bankEdits:<bank>:v1, one row per entry, see
+  bank-edits.js), and so does the
   progress of the daily tasks (korean.studyPlan:<plan>:v1, one row per task,
   see study-plan-store.js).
   Signed out, offline, or with no project configured, it does nothing and the
@@ -65,8 +67,12 @@
   const SETTINGS_KEYS = ["korean.dashboard.v1"];
   const PLAN_PREFIX = "korean.studyPlan:";
   const isPlan = key => typeof key === "string" && key.startsWith(PLAN_PREFIX);
+  /* Your own changes to the word and grammar banks (bank-edits.js), one row
+     per changed entry. */
+  const EDITS_PREFIX = "korean.bankEdits:";
+  const isEdits = key => typeof key === "string" && key.startsWith(EDITS_PREFIX);
   const isSynced = key => typeof key === "string"
-    && (/familiarity/i.test(key) || SETTINGS_KEYS.includes(key) || isPlan(key));
+    && (/familiarity/i.test(key) || SETTINGS_KEYS.includes(key) || isPlan(key) || isEdits(key));
 
   /* ---- watching the page's writes --------------------------------------
      Patched on the prototype because localStorage itself cannot take an own
@@ -203,6 +209,11 @@
 
   function better(localStr, remoteStr, key) {
     if (isPlan(key)) return planBetter(localStr, remoteStr);
+    /* Two devices that changed the same entry: the later change stands. */
+    if (isEdits(key)) {
+      if (localStr === undefined || remoteStr === undefined) return localStr === undefined ? remoteStr : localStr;
+      return String(JSON.parse(remoteStr).at || "") > String(JSON.parse(localStr).at || "") ? remoteStr : localStr;
+    }
     if (localStr === undefined) return remoteStr;
     if (remoteStr === undefined) return localStr;
     const local = JSON.parse(localStr);

@@ -5,8 +5,9 @@
   <script src="./shared-vocab/site-theme.js?v=1.1.0"></script>
 
   <script src="./shared-vocab/cloud-config.js"></script>
-  <script src="./shared-vocab/cloud-sync.js?v=1.3.0"></script>
-  <script src="./shared-vocab/study-log.js?v=1.0.0"></script>
+  <script src="./shared-vocab/cloud-sync.js?v=1.4.0"></script>
+  <script src="./shared-vocab/study-log.js?v=1.1.0"></script>
+  <script src="./shared-vocab/bank-edits.js?v=1.0.0"></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1357,19 +1358,19 @@ html[data-theme='dark'] {
       and, for a word bank, its id in shared-vocab/review-banks.js. The
       dashboard offers every page that has one.
     */
-    const PAGES = [
-      { id: "topik-i", title: "TOPIK I Word Bank (1358)", href: "tutoring-topik-i-word-bank.html", group: "TOPIK I", tag: "Vocabulary" },
-      { id: "topik-tests", title: "TOPIK Practice Tests", href: "tutoring-topik-multiple-choice-test-library.html", group: "TOPIK I", tag: "Practice Test" },
+    const ALL_PAGES = [
+      { id: "topik-i", title: "TOPIK I Word Bank (1358)", href: "tutoring-topik-i-word-bank.html", group: "TOPIK I", tag: "Vocabulary", hidden: true },
+      { id: "topik-tests", title: "TOPIK Practice Tests", href: "tutoring-topik-multiple-choice-test-library.html", group: "TOPIK I", tag: "Practice Test", hidden: true },
       { id: "topik-i-guide-vocab", title: "Complete Guide to the TOPIK I · Vocabulary", href: "topik-i-complete-guide-vocab.html", group: "TOPIK I", tag: "Vocabulary", private: true },
       { id: "topik-i-guide-grammar", title: "Complete Guide to the TOPIK I · Grammar", href: "topik-i-complete-guide-grammar.html", group: "TOPIK I", tag: "Grammar", private: true },
 
-      { id: "topik-ii-vocab", title: "Official TOPIK Test Vocabulary", href: "topik-ii-workbook-vocab.html", group: "TOPIK II", tag: "Vocabulary", private: true },
-      { id: "topik-ii-grammar", title: "Official TOPIK Test Grammar", href: "topik-ii-workbook-grammar.html", group: "TOPIK II", tag: "Grammar", private: true },
+      { id: "topik-ii-vocab", title: "Official TOPIK Test Vocabulary", href: "topik-ii-workbook-vocab.html", group: "TOPIK II", tag: "Vocabulary", private: true, hidden: true },
+      { id: "topik-ii-grammar", title: "Official TOPIK Test Grammar", href: "topik-ii-workbook-grammar.html", group: "TOPIK II", tag: "Grammar", private: true, hidden: true },
 
-      { id: "reading-1", title: "읽고 답해요: Grade 1 Stories", href: "reading-comprehension-grade-1.html", group: "Reading comprehension", tag: "Grade 1" },
-      { id: "reading-2", title: "깊이 읽고 답해요: Grade 2 Passages", href: "reading-comprehension-grade-2.html", group: "Reading comprehension", tag: "Grade 2" },
+      { id: "reading-1", title: "읽고 답해요: Grade 1 Stories", href: "reading-comprehension-grade-1.html", group: "Reading comprehension", tag: "Grade 1", hidden: true },
+      { id: "reading-2", title: "깊이 읽고 답해요: Grade 2 Passages", href: "reading-comprehension-grade-2.html", group: "Reading comprehension", tag: "Grade 2", hidden: true },
 
-      { id: "htsk-1", title: "Unit 1: Lessons 1–25", href: "howtostudykorean-unit-1.html", group: "HowToStudyKorean", tag: "Unit 1" },
+      { id: "htsk-1", title: "Unit 1: Lessons 1–25", href: "howtostudykorean-unit-1.html", group: "HowToStudyKorean", tag: "Unit 1", hidden: true },
 
       { id: "yonsei-beginner", title: "Beginner", href: "yonsei-university-press-beginner.html", group: "Yonsei University Press", tag: "Beginner" },
 
@@ -1379,7 +1380,13 @@ html[data-theme='dark'] {
       { id: "engineering", title: "공학 학술한국어", href: "soongsil-advanced-korean-for-engineering.html", group: "숭실대 수업", tag: "Engineering" },
 
       { id: "custom-list", title: "Paste Your Own List", href: "custom-word-list-practice.html", group: "Helper exercises", tag: "Custom List" }
-    ].filter(page => !page.private || (window.KoreanCloud && window.KoreanCloud.privateAccess()));
+    ];
+    /* Pages taken out of the rotation: off this page and out of every number
+       on the dashboard. The files are still there and still open by URL. */
+    const HIDDEN_PAGE_IDS = new Set(ALL_PAGES.filter(page => page.hidden).map(page => page.id));
+    const PAGES = ALL_PAGES
+      .filter(page => !page.hidden)
+      .filter(page => !page.private || (window.KoreanCloud && window.KoreanCloud.privateAccess()));
 
     function esc(value) {
       return String(value ?? "")
@@ -1720,14 +1727,15 @@ html[data-theme='dark'] {
             .order("started", { ascending: false }).limit(60)
             .then(({ data, error }) => { if (error) throw error; return data; })
         ]);
-        state.daily = daily.map(row => Object.assign({}, row, {
+        const shown = row => !HIDDEN_PAGE_IDS.has(row.page);
+        state.daily = daily.filter(shown).map(row => Object.assign({}, row, {
           questions: Number(row.questions) || 0,
           first_right: Number(row.first_right) || 0,
           answers: Number(row.answers) || 0,
           ms: Number(row.ms) || 0
         }));
-        state.items = items;
-        state.runs = runs;
+        state.items = items.filter(shown);
+        state.runs = (runs || []).filter(shown);
         state.error = "";
       } catch (error) {
         state.error = missingTable(error) ? "missing-table" : "network";
@@ -1754,7 +1762,7 @@ html[data-theme='dark'] {
     }
 
     async function loadBanks() {
-      if (!banksScript) banksScript = loadScript("./shared-vocab/review-banks.js?v=1.2.0");
+      if (!banksScript) banksScript = loadScript("./shared-vocab/review-banks.js?v=1.3.0");
       await banksScript;
       const configs = window.ReviewBanks.BANKS.filter(bank =>
         state.prefs.pages.includes(bank.id) && !state.banks.has(bank.id));
@@ -2526,8 +2534,8 @@ html[data-theme='dark'] {
   <script src="./shared-vocab/spaced-session.js?v=1.3.0"></script>
   <script src="./shared-vocab/study-memory.js?v=1.0.0"></script>
   <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
-  <script src="./shared-vocab/study-plan.js?v=3.1.1"></script>
-  <script src="./shared-vocab/study-plan-store.js?v=3.0.0"></script>
+  <script src="./shared-vocab/study-plan.js?v=3.2.0"></script>
+  <script src="./shared-vocab/study-plan-store.js?v=3.1.0"></script>
   <script>
   /* -------------------------------------------------------------------------
      TODAY'S TASKS
@@ -2696,7 +2704,7 @@ html[data-theme='dark'] {
       const cloud = window.KoreanCloud;
       if (!cloud || !cloud.configured || !cloud.hasSavedSession() || !window.StudyPlan) return;
       if (!window.ReviewBanks) {
-        try { await loadScript("shared-vocab/review-banks.js?v=1.2.0"); } catch (_) { return; }
+        try { await loadScript("shared-vocab/review-banks.js?v=1.3.0"); } catch (_) { return; }
       }
       /* Only plans whose bank this browser may see. */
       visiblePlans = StudyPlan.PLANS.filter(plan => window.ReviewBanks.BANKS.some(bank => bank.id === plan.collection.bank));

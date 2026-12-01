@@ -4,8 +4,10 @@
   <script src="./shared-vocab/site-theme.js?v=1.1.0"></script>
 
   <script src="./shared-vocab/cloud-config.js"></script>
-  <script src="./shared-vocab/cloud-sync.js?v=1.3.0"></script>
-  <script src="./shared-vocab/study-log.js?v=1.0.0"></script>
+  <script src="./shared-vocab/cloud-sync.js?v=1.4.0"></script>
+  <script src="./shared-vocab/study-log.js?v=1.1.0"></script>
+  <script src="./shared-vocab/bank-edits.js?v=1.0.0"></script>
+  <script src="./shared-vocab/auto-keyboard.js?v=1.0.0"></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1860,12 +1862,12 @@ html.has-quiz-popout .utility-controls { display: none; }
   <script src="./shared-vocab/spaced-session.js?v=1.3.0"></script>
   <script src="./shared-vocab/handwriting-pad.js?v=1.0.0"></script>
   <script src="./shared-vocab/quiz-popout.js?v=1.2.0"></script>
-  <script src="./shared-vocab/review-banks.js?v=1.2.0"></script>
+  <script src="./shared-vocab/review-banks.js?v=1.3.0"></script>
   <script src="./shared-vocab/answer-check.js?v=1.2.0"></script>
   <script src="./shared-vocab/study-memory.js?v=1.0.0"></script>
   <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
-  <script src="./shared-vocab/study-plan.js?v=3.1.1"></script>
-  <script src="./shared-vocab/study-plan-store.js?v=3.0.0"></script>
+  <script src="./shared-vocab/study-plan.js?v=3.2.0"></script>
+  <script src="./shared-vocab/study-plan-store.js?v=3.1.0"></script>
   <script>
   (() => {
     "use strict";
@@ -1905,9 +1907,9 @@ html.has-quiz-popout .utility-controls { display: none; }
     const MODE_KEY = "korean.studyQuizMode";
     const MODE_NAMES = { typed: "Typed test", handwriting: "Handwriting test", speaking: "Speaking test" };
     const PART_TEXT = {
-      comprehensive: "Part 1 builds the unit up five words at a time, in the book's order: a group comes round until every word in it goes right in one attempt, then groups join into bigger ones until the whole unit goes right at once. A miss sends you back to the start of its five-word stretch. Part 2 asks every word again, shuffled: one you never slipped on is asked once, the rest until they stick. Your first Part 2 answer for each word is the one that counts.",
+      comprehensive: "Part 1 builds the unit up five words at a time, in the book's order: a group comes round until every word in it goes right in one attempt, then groups join into bigger ones until the whole unit goes right at once. A miss sends you back to the start of its five-word stretch. Part 2 asks every word again, shuffled: one you never slipped on is asked once, the rest until they stick. A miss in Part 2 is asked again straight away until you type it right. Your first Part 2 answer for each word is the one that counts.",
       comprehensiveGroupsOnly: "Builds the unit up five words at a time, in the book's order: a group comes round until every word in it goes right in one attempt, then groups join into bigger ones until the whole unit goes right at once. A miss sends you back to the start of its five-word stretch.",
-      review: "Each word once, shuffled, from every unit you have learnt so far — the ones most likely to be slipping, plus a few you know well to check they have stuck. A miss shows the answer and moves on; it will come back on a later day."
+      review: "Spaced repetition over words from every unit you have learnt so far — the ones most likely to be slipping, plus a few you know well to check they have stuck. Each right answer moves a word up a rung and it comes back later; it leaves the quiz at the top (a weak word takes two right answers, a well-known one one). A miss shows the answer, asks it again straight away until you type it right, drops it a rung and brings it back sooner. Your first answer to each word is the one that counts."
     };
     const TIER_NAMES = ReviewSelector.TIER_LABELS;
 
@@ -1916,8 +1918,13 @@ html.has-quiz-popout .utility-controls { display: none; }
       run: null, seen: null, record: null, mode: "typed",
       shownAt: 0, locked: false, result: null, ms: 0, given: "",
       conflict: false, asked: {}, logRun: {}, pad: null,
-      selection: null, pool: [], unitOf: {}, dirOf: {}
+      selection: null, pool: [], unitOf: {}, dirOf: {},
+      /* A word missed in the spaced part or the review is asked again at
+         once, until it is typed right; currentId is the word on screen. */
+      retryId: null, retryCount: 0, currentId: null
     };
+    /* The parts where a miss is asked again straight away, until right. */
+    const RETRY_PHASES = ["srs", "recall", "retry"];
 
     function esc(value) {
       return String(value ?? "")
@@ -2068,7 +2075,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       $("menuNote").textContent = going
         ? "Answered " + plural(new Set(state.record.run.log.map(([id]) => id)).size, "question", "questions") + " of " + sessionWords() + " so far (" + Math.max(1, Math.floor((state.record.p || 0) * 100)) + "%). The next question is the one you stopped on."
         : isReview()
-          ? plural(sessionWords(), "word", "words") + ", each asked once, picked from the " + plural(state.selection ? state.selection.pool : 0, "word", "words") + " you have learnt in " + unitsLabel() + "."
+          ? plural(sessionWords(), "word", "words") + " in spaced repetition — each comes round until you know it — picked from the " + plural(state.selection ? state.selection.pool : 0, "word", "words") + " you have learnt in " + unitsLabel() + "."
           : plural(sessionWords(), "word", "words") + " in this unit.";
       if (isReview()) {
         const sel = state.selection || {};
@@ -2172,18 +2179,23 @@ html.has-quiz-popout .utility-controls { display: none; }
     }
 
     function showQuestion() {
-      const now = StudyPlan.engine.current(state.run);
-      const entry = wordOf(now.id);
-      const direction = dirFor(now.id);
+      const now = StudyPlan.engine.current(state.run) || { id: state.retryId, part: state.run.phases.length, parts: state.run.phases.length, phaseName: "", phase: "done", position: 0, length: 0 };
+      const id = state.retryId || now.id;
+      state.currentId = id;
+      const entry = wordOf(id);
+      const direction = dirFor(id);
       state.locked = false;
       state.result = null;
       state.given = "";
       dropPad();
       $("phaseName").textContent = "Part " + now.part + " of " + now.parts + " · " + now.phaseName;
-      $("count").textContent = now.phase === "srs"
+      $("count").textContent = state.retryId ? "Try again · attempt " + (state.retryCount + 1)
+        : now.phase === "srs"
         ? "Question " + now.srs.asked + " · " + plural(now.srs.live, "word", "words") + " still in play"
         : now.group ? "Group " + (now.group.index + 1) + " of " + now.group.count : "Word " + now.position + " of " + now.length;
-      $("groupNote").textContent = describeGroup(now);
+      $("groupNote").textContent = state.retryId
+        ? "You missed this one, so it stays until you get it right. It still comes back later in the quiz."
+        : describeGroup(now);
       const unit = unitById(now.unit);
       $("unitTag").textContent = state.units.length > 1 && unit ? "Unit " + unit.number : "";
       if (now.parts === 1) $("phaseName").textContent = now.phaseName;
@@ -2208,7 +2220,7 @@ html.has-quiz-popout .utility-controls { display: none; }
     function showTyped(zone, entry, direction) {
       zone.innerHTML = '<div class="answer-row">'
         + '<label class="sr-only" for="answer">Your answer</label>'
-        + '<input class="answer-input" id="answer" type="text" lang="' + (direction.answerLang === "en" ? "en" : "ko") + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(LANG_NAMES[direction.answerLang]) + '">'
+        + '<input class="answer-input" id="answer" type="text" data-answer-lang="' + direction.answerLang + '" lang="' + (direction.answerLang === "en" ? "en" : "ko") + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(LANG_NAMES[direction.answerLang]) + '">'
         + '<div class="answer-buttons"><button class="btn primary submit" type="button" id="check">Check</button>'
         + '<button class="btn secondary" type="button" id="dontKnow" title="I don’t know (' + DONT_KNOW_KEY + ')" aria-keyshortcuts="Meta+I Control+I">I don’t know</button></div></div>'
         + '<p class="enter-hint" id="enterHint" aria-live="polite">Press Enter twice to check.</p>';
@@ -2379,7 +2391,7 @@ html.has-quiz-popout .utility-controls { display: none; }
     }
 
     function lock(how, given, notes) {
-      const entry = wordOf(StudyPlan.engine.current(state.run).id);
+      const entry = wordOf(state.currentId);
       const direction = dirFor(entry.id);
       state.locked = true;
       state.given = given;
@@ -2390,11 +2402,11 @@ html.has-quiz-popout .utility-controls { display: none; }
       if (how === "right") {
         feedback.className = "feedback good";
         feedback.innerHTML = "<strong>맞아요!</strong>" + fullLine(entry) + checkNotes(how, notes) + '<span class="hesitate-note"></span>';
-        hesitate.classList.remove("hidden");
+        hesitate.classList.toggle("hidden", Boolean(state.retryId));
         hesitate.disabled = false;
         /* Only a typed answer's time says anything; writing and revealing
-           take as long as they take. */
-        const slow = state.mode === "typed" && config.answer.hesitantAfterMs && state.ms > config.answer.hesitantAfterMs;
+           take as long as they take. A retry is practice: never hesitant. */
+        const slow = !state.retryId && state.mode === "typed" && config.answer.hesitantAfterMs && state.ms > config.answer.hesitantAfterMs;
         setHesitant(Boolean(slow), true);
       } else {
         state.result = "f";
@@ -2410,7 +2422,7 @@ html.has-quiz-popout .utility-controls { display: none; }
           if (window.KoreanStudy) state.overridden = true;
           feedback.className = "feedback good";
           feedback.innerHTML = "<strong>Counted as correct.</strong>" + fullLine(entry) + '<span class="hesitate-note"></span>';
-          hesitate.classList.remove("hidden");
+          hesitate.classList.toggle("hidden", Boolean(state.retryId));
           setHesitant(false, false);
           $("next").textContent = "Next word";
           $("next").focus({ preventScroll: true });
@@ -2419,9 +2431,15 @@ html.has-quiz-popout .utility-controls { display: none; }
       const next = $("next");
       next.classList.remove("hidden");
       next.disabled = false;
-      next.textContent = state.result === "f" ? restartLabel() || "Next word" : "Next word";
+      next.textContent = state.result === "f" ? (retriesNow() ? "Try it again" : restartLabel() || "Next word") : "Next word";
       next.focus({ preventScroll: true });
       next.scrollIntoView({ block: "nearest" });
+    }
+
+    /* Whether a miss now is asked again straight away. */
+    function retriesNow() {
+      if (state.retryId) return true;
+      return RETRY_PHASES.includes(state.run.phase);
     }
 
     /* What Next does after a miss in a group that restarts at once: the
@@ -2461,15 +2479,47 @@ html.has-quiz-popout .utility-controls { display: none; }
 
     function next() {
       if (!state.locked || state.conflict || state.result === null) return;
+      const note = $("eventNote");
+      note.className = "event-note";
+      note.textContent = "";
+      /* A retry is practice: logged, never graded by the quiz. */
+      if (state.retryId) {
+        const result = state.result;
+        state.result = null;
+        logAnswer(wordOf(state.retryId), result, "retry-until-right");
+        if (result === "f") {
+          state.retryCount += 1;
+          note.classList.add("is-retry");
+          note.textContent = "Still not it — have another go.";
+          showQuestion();
+          return;
+        }
+        note.classList.add("is-good");
+        note.textContent = "Got it ✓ — on to the next word.";
+        state.retryId = null;
+        state.retryCount = 0;
+        if (state.run.done) { finish(); return; }
+        showQuestion();
+        return;
+      }
       const now = StudyPlan.engine.current(state.run);
       const entry = wordOf(now.id);
       const result = state.result;
       state.result = null;
       const events = StudyPlan.engine.answer(state.run, config, result, state.ms);
       logAnswer(entry, result, now.phase);
-      const note = $("eventNote");
-      note.className = "event-note";
-      note.textContent = "";
+      if (result === "f" && RETRY_PHASES.includes(now.phase)) {
+        /* Asked again now, until right. The run has already moved on, so a
+           checkpoint saved here resumes after the retry; a finished run is
+           saved as finished only once the retry is right. */
+        state.retryId = entry.id;
+        state.retryCount = 1;
+        note.classList.add("is-retry");
+        note.textContent = "Not quite — type it again until it's right.";
+        if (!state.run.done && !checkpoint()) return;
+        showQuestion();
+        return;
+      }
       if (events.phaseDone && !events.done) {
         const upcoming = StudyPlan.engine.current(state.run);
         note.classList.add("is-good");

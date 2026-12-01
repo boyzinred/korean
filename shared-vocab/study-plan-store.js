@@ -169,7 +169,11 @@
     if (!mode) throw new Error(config.href + " has no grouping " + plan.collection.grouping);
     const units = pickUnits(mode.groups, plan.collection.units)
       .map((group, index) => ({ id: group.id, label: group.label, number: index + 1, ids: group.ids }));
-    return { bank: config, words: built.words, byId: new Map(built.words.map(word => [word.id, word])), units };
+    /* A word removed from the bank (bank-edits.js) leaves the units, but a
+       quiz started before still knows how to ask it. */
+    const byId = new Map(built.words.map(word => [word.id, word]));
+    (built.removed || []).forEach(word => { if (!byId.has(word.id)) byId.set(word.id, word); });
+    return { bank: config, words: built.words, byId, units };
   }
 
   /* The groups a plan uses, in the plan's order: those matching its first

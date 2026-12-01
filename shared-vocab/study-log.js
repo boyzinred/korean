@@ -41,9 +41,20 @@
   const TABLE = "study_events";
   const MAX_QUEUE = 20000;
   const CHUNK = 500;
-  /* Time between two answers counts as study up to this much; past it the
-     tab was more likely left open than the question being thought about. */
+  /* The study clock. Time between two answers counts as study up to this
+     much: spend longer than two minutes on one question and you are taken to
+     be away, and the clock stops until you answer (or say you don't know) —
+     the next question starts it afresh. Time with the tab hidden never
+     counts at all. */
   const MAX_GAP = 120000;
+  let hiddenTotal = 0;
+  let hiddenSince = typeof document !== "undefined" && document.visibilityState === "hidden" ? Date.now() : 0;
+  const hiddenSoFar = now => hiddenTotal + (hiddenSince ? now - hiddenSince : 0);
+  document.addEventListener("visibilitychange", () => {
+    const now = Date.now();
+    if (document.visibilityState === "hidden") { if (!hiddenSince) hiddenSince = now; }
+    else if (hiddenSince) { hiddenTotal += now - hiddenSince; hiddenSince = 0; }
+  });
   const TEXT_CAP = 300;
 
   const runs = new WeakMap();
@@ -87,7 +98,7 @@
     const key = run && typeof run === "object" ? run : window;
     let held = runs.get(key);
     if (!held) {
-      held = { id: uuid(), last: Date.now() };
+      held = { id: uuid(), last: Date.now(), hidden: hiddenSoFar(Date.now()) };
       runs.set(key, held);
     }
     return held;
@@ -95,7 +106,7 @@
 
   function start(run) {
     if (!run || typeof run !== "object") return;
-    runs.set(run, { id: uuid(), last: Date.now() });
+    runs.set(run, { id: uuid(), last: Date.now(), hidden: hiddenSoFar(Date.now()) });
   }
 
   function answer(run, fields) {
@@ -103,8 +114,10 @@
     if (!f.page || !f.exercise) return null;
     const held = runOf(run);
     const now = Date.now();
-    const gap = Math.max(0, Math.min(MAX_GAP, now - held.last));
+    const away = hiddenSoFar(now) - (held.hidden || 0);
+    const gap = Math.max(0, Math.min(MAX_GAP, now - held.last - away));
     held.last = now;
+    held.hidden = hiddenSoFar(now);
 
     const data = Object.assign({}, f.extra || {});
     if (f.mode) data.mode = String(f.mode);

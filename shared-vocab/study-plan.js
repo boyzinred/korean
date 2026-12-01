@@ -49,10 +49,16 @@
                       found clean is asked once, a hesitant or missed one
                       until it sticks. Each word's first Part 2 answer is its
                       measured, independent retrieval.
-       review         Every selected word once, in a frozen shuffled order,
-                      with the answer shown after it. That one answer is the
-                      measurement. (Optional second tries for misses,
-                      sameSessionRetries, are off.)
+       review         Spaced repetition over the selected words, through
+                      SpacedSession, starting in the selection's frozen
+                      order: a word climbs a rung with each right answer
+                      and leaves the run at the top, a miss drops it a rung
+                      and brings it back sooner. Where a word starts
+                      (reviewStartBox) follows its tier, so a weak word is
+                      asked more often than a mastered one. Each word's
+                      first answer is the measurement. (spacedReview: false
+                      is the old way: each word once, with optional second
+                      tries for misses, sameSessionRetries.)
 
   4. SRS ADAPTER — StudyPlan.srs
      A run moves each word at most once, from its one measured answer: one
@@ -122,7 +128,17 @@
       srsRetireAt: 3,
       relearnAfterMisses: 3
     },
-    adaptiveReview: ReviewSelector.DEFAULTS,
+    adaptiveReview: Object.assign({}, ReviewSelector.DEFAULTS, {
+      /* The review is spaced repetition: the selected words go round until
+         each has climbed to srsRetireAt, starting on the rung its tier
+         gives it (3 rungs: weak and developing words need two right answers
+         in a row, apart, mastered ones one). A word missed relearnAfterMisses
+         times is set aside for relearning. */
+      spacedReview: true,
+      srsRetireAt: 3,
+      reviewStartBox: { weak: 1, developing: 1, mastered: 2 },
+      relearnAfterMisses: 3
+    }),
     srs: StudyMemory.DEFAULTS,
     familiarity: {
       useExistingStarSystem: true,
@@ -409,6 +425,7 @@
 
   function phasesFor(algorithm, settings) {
     if (algorithm === "comprehensive") return ["groups"].concat(settings.includeSRSPhase ? ["srs"] : []);
+    if (settings.spacedReview) return ["srs"];
     return ["recall"].concat((settings.sameSessionRetries | 0) > 0 ? ["retry"] : []);
   }
 
@@ -466,7 +483,7 @@
       forced: 0,
       done: false
     };
-    run.scoreAt = algorithm === "review" ? "pass" : run.phases.includes("srs") ? "srs" : "final-group";
+    run.scoreAt = run.phases.includes("srs") ? "srs" : algorithm === "review" ? "pass" : "final-group";
     enter(run, settings, 0, random);
     return run;
   }
@@ -513,14 +530,21 @@
     if (phase === "srs") {
       const pool = run.ids.slice();
       const retireAt = Math.max(1, settings.srsRetireAt || 3);
+      const review = run.kind === "review";
       const session = SpacedSession.create({
-        items: pool.map(id => ({ id, item: id, box: srs.startBox(run, id, retireAt) })),
+        items: pool.map(id => ({ id, item: id, box: review ? srs.reviewBox(run, id, retireAt, settings) : srs.startBox(run, id, retireAt) })),
         retireAt
       });
-      /* SpacedSession opens in a shuffled order; put the lowest rungs (the
-         missed words) first, keeping that shuffle among equals. */
-      session.cards.slice().sort((a, b) => a.box - b.box || a.due - b.due)
-        .forEach((card, order) => { card.due = order; });
+      if (review) {
+        /* A review opens in its selection's own frozen order. */
+        const order = new Map(pool.map((id, i) => [id, i]));
+        session.cards.forEach(card => { card.due = order.get(card.id); });
+      } else {
+        /* SpacedSession opens in a shuffled order; put the lowest rungs (the
+           missed words) first, keeping that shuffle among equals. */
+        session.cards.slice().sort((a, b) => a.box - b.box || a.due - b.due)
+          .forEach((card, order) => { card.due = order; });
+      }
       const card = session.next();
       run.srs = session.snapshot();
       run.card = card ? card.id : null;
@@ -646,7 +670,7 @@
         enter(run, settings, index + 1, random);
       }
     } else if (run.phase === "srs") {
-      /* The comprehensive quiz's measured answer is its first shuffled one. */
+      /* The measured answer is the word's first spaced one. */
       if (run.scoreAt === "srs" && !(id in run.scored)) run.scored[id] = result;
       const session = SpacedSession.create({ restore: run.srs });
       const card = session.cards.find(entry => entry.id === id);
@@ -753,6 +777,16 @@
       if (!mark) return top;
       if (mark.f) return 0;
       return Math.min(top, 1);
+    },
+
+    /* Where a review word starts: by its tier (reviewStartBox), one rung
+       below the top when the tier is unknown. */
+    reviewBox(run, id, retireAt, settings) {
+      const top = Math.max(0, retireAt - 1);
+      const boxes = (settings && settings.reviewStartBox) || {};
+      const tier = (run.tiers || {})[id];
+      const box = tier in boxes ? Number(boxes[tier]) : top - 1;
+      return Math.max(0, Math.min(top, box));
     },
 
     stats(snapshot) {

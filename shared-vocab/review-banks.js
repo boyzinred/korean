@@ -67,6 +67,7 @@
   const BANKS = [
     {
       id: "topik-i",
+      hidden: true,
       title: "TOPIK I Word Bank",
       href: "tutoring-topik-i-word-bank.html",
       starKey: "topikIFamiliarityV2",
@@ -146,6 +147,7 @@
     },
     {
       id: "htsk-1",
+      hidden: true,
       title: "HowToStudyKorean Unit 1",
       href: "howtostudykorean-unit-1.html",
       starKey: "koreanHtskFamiliarity:u1:v2",
@@ -165,6 +167,7 @@
     },
     {
       id: "topik-ii-vocab",
+      hidden: true,
       title: "TOPIK II Official TOPIK Test Vocabulary",
       href: "topik-ii-workbook-vocab.html",
       starKey: "koreanTopikIIWorkbookFamiliarity:v1",
@@ -184,6 +187,7 @@
     },
     {
       id: "reading-1",
+      hidden: true,
       title: "Reading · Grade 1",
       href: "reading-comprehension-grade-1.html",
       starKey: "koreanReadingFamiliarity:v2",
@@ -194,6 +198,7 @@
     },
     {
       id: "reading-2",
+      hidden: true,
       title: "Reading · Grade 2",
       href: "reading-comprehension-grade-2.html",
       starKey: "koreanReadingFamiliarity:g2:v2",
@@ -269,13 +274,27 @@
         .filter(group => group.ids.length)
     }));
 
-    return { words, modes };
+    /* Entries you removed (shared-vocab/bank-edits.js), shaped like the
+       rest: off every list, but a quiz already under way may still ask one. */
+    const edits = settings.window && settings.window.KoreanBankEdits;
+    const removed = (edits ? edits.removedItems(bank.id) : []).map(source => {
+      const word = bank.word(source);
+      word.ro = word.ro || romanize(word.ko);
+      word.koAlts = word.koAlts || [];
+      return word;
+    }).filter(word => word.id && !seen.has(word.id));
+
+    return { words, modes, removed };
   }
 
   /* A private bank (see privateAccess in cloud-sync.js) is left out in a
-     browser that may not see it; outside a browser (the tests) every bank is. */
+     browser that may not see it, and a hidden one (a page taken out of the
+     rotation: off the home page, the dashboard and the review) in every
+     browser; outside a browser (the tests) every bank is listed. ALL keeps
+     them all. */
+  const inBrowser = typeof window !== "undefined" && typeof document !== "undefined";
   const cloud = typeof window !== "undefined" ? window.KoreanCloud : null;
-  const VISIBLE = BANKS.filter(bank => !bank.private || !cloud || cloud.privateAccess());
+  const VISIBLE = BANKS.filter(bank => (!bank.private || !cloud || cloud.privateAccess()) && (!bank.hidden || !inBrowser));
 
-  return { BANKS: VISIBLE, extract, build, romanize };
+  return { BANKS: VISIBLE, ALL: BANKS, extract, build, romanize };
 }));
