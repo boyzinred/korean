@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
-  <script src="./shared-vocab/site-theme.js?v=1.1.0"></script>
+  <script src="./shared-vocab/site-theme.js?v=2.0.0"></script>
 
   <script src="./shared-vocab/cloud-config.js"></script>
   <script src="./shared-vocab/cloud-sync.js?v=1.4.0"></script>
   <script src="./shared-vocab/study-log.js?v=1.1.0"></script>
-  <script src="./shared-vocab/bank-edits.js?v=1.0.0"></script>
+  <script src="./shared-vocab/bank-edits.js?v=2.0.0"></script>
   <script src="./shared-vocab/auto-keyboard.js?v=1.0.0"></script>
 
   <meta charset="UTF-8" />
@@ -14,6 +14,8 @@
   <title>Daily Quiz</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="stylesheet" href="./assets/ui/ui.css" />
+  <script type="module" src="./assets/ui/ui.js"></script>
   <style>
 
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
@@ -875,8 +877,11 @@ input:disabled, select:disabled { color: var(--on-muted); background: var(--mute
   font-size: .86rem;
   font-weight: 800;
 }
-.progress { height: 12px; overflow: hidden; background: var(--muted-strong); }
-.progress > div { height: 100%; background: var(--secondary); transition: width 200ms ease; }
+/* Drawn from the card's own text colour on its own surface, so the fill
+   always shows against the track: in Forest, --secondary and --muted-strong
+   are the same colour and the bar vanished. */
+.progress { height: 12px; overflow: hidden; background: color-mix(in srgb, var(--surface-text) 16%, var(--surface)); border-radius: 999px; }
+.progress > div { height: 100%; background: var(--surface-text); border-radius: 999px; transition: width 200ms ease; }
 
 .story-panel {
   margin: 20px 0;
@@ -1775,8 +1780,8 @@ html.has-quiz-popout .utility-controls { display: none; }
     <div class="header-inner">
       <a class="brand" href="./index.html" lang="ko">한국어</a>
       <div class="header-actions">
-        <a class="header-link" href="./login.html" data-cloud-status>Sign in</a>
         <a class="header-link" href="./index.html#todayTasks">Home</a>
+        <a class="header-link" href="./login.html" data-cloud-status>Sign in</a>
       </div>
     </div>
   </header>
@@ -1866,7 +1871,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   <script src="./shared-vocab/answer-check.js?v=1.2.0"></script>
   <script src="./shared-vocab/study-memory.js?v=1.0.0"></script>
   <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
-  <script src="./shared-vocab/study-plan.js?v=3.2.0"></script>
+  <script src="./shared-vocab/study-plan.js?v=3.3.0"></script>
   <script src="./shared-vocab/study-plan-store.js?v=3.1.0"></script>
   <script>
   (() => {
@@ -1909,7 +1914,8 @@ html.has-quiz-popout .utility-controls { display: none; }
     const PART_TEXT = {
       comprehensive: "Part 1 builds the unit up five words at a time, in the book's order: a group comes round until every word in it goes right in one attempt, then groups join into bigger ones until the whole unit goes right at once. A miss sends you back to the start of its five-word stretch. Part 2 asks every word again, shuffled: one you never slipped on is asked once, the rest until they stick. A miss in Part 2 is asked again straight away until you type it right. Your first Part 2 answer for each word is the one that counts.",
       comprehensiveGroupsOnly: "Builds the unit up five words at a time, in the book's order: a group comes round until every word in it goes right in one attempt, then groups join into bigger ones until the whole unit goes right at once. A miss sends you back to the start of its five-word stretch.",
-      review: "Spaced repetition over words from every unit you have learnt so far — the ones most likely to be slipping, plus a few you know well to check they have stuck. Each right answer moves a word up a rung and it comes back later; it leaves the quiz at the top (a weak word takes two right answers, a well-known one one). A miss shows the answer, asks it again straight away until you type it right, drops it a rung and brings it back sooner. Your first answer to each word is the one that counts."
+      review: "Words from every unit you have learnt so far — the ones most likely to be slipping, plus a few you know well to check they have stuck. Part 1 goes straight through them once, in order; a miss shows the answer and sends you back four words, and you carry on from there. Part 2 asks every word once, shuffled; a miss is asked again straight away until you type it right (that try doesn't count) and comes back later, until each word has gone right once. Your first answer to each word, in Part 1, is the one that counts.",
+      reviewSpaced: "Spaced repetition over words from every unit you have learnt so far — the ones most likely to be slipping, plus a few you know well to check they have stuck. Each right answer moves a word up a rung and it comes back later; it leaves the quiz at the top (a weak word takes two right answers, a well-known one one). A miss shows the answer, asks it again straight away until you type it right, drops it a rung and brings it back sooner. Your first answer to each word is the one that counts."
     };
     const TIER_NAMES = ReviewSelector.TIER_LABELS;
 
@@ -1979,7 +1985,8 @@ html.has-quiz-popout .utility-controls { display: none; }
       $("quizKicker").textContent = plan.title + " · " + unitsLabel();
       $("quizTitle").textContent = task.label;
       const groupsOnly = task.algorithm === "comprehensive" && state.run && state.run.phases.length === 1;
-      $("quizParts").textContent = groupsOnly ? PART_TEXT.comprehensiveGroupsOnly : PART_TEXT[task.algorithm];
+      const spacedOnly = isReview() && state.run && !state.run.phases.includes("groups");
+      $("quizParts").textContent = groupsOnly ? PART_TEXT.comprehensiveGroupsOnly : spacedOnly ? PART_TEXT.reviewSpaced : PART_TEXT[task.algorithm];
     }
 
     /* ---- stars: the bank's own key and record, as on the review page ----- */
@@ -2075,7 +2082,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       $("menuNote").textContent = going
         ? "Answered " + plural(new Set(state.record.run.log.map(([id]) => id)).size, "question", "questions") + " of " + sessionWords() + " so far (" + Math.max(1, Math.floor((state.record.p || 0) * 100)) + "%). The next question is the one you stopped on."
         : isReview()
-          ? plural(sessionWords(), "word", "words") + " in spaced repetition — each comes round until you know it — picked from the " + plural(state.selection ? state.selection.pool : 0, "word", "words") + " you have learnt in " + unitsLabel() + "."
+          ? plural(sessionWords(), "word", "words") + " — one pass through, then each asked until it goes right once — picked from the " + plural(state.selection ? state.selection.pool : 0, "word", "words") + " you have learnt in " + unitsLabel() + "."
           : plural(sessionWords(), "word", "words") + " in this unit.";
       if (isReview()) {
         const sel = state.selection || {};
@@ -2159,6 +2166,8 @@ html.has-quiz-popout .utility-controls { display: none; }
         return "";
       }
       const g = now.group;
+      /* One group that is the whole run: a straight pass. */
+      if (g.count === 1 && !g.ofPool) return "Word " + g.position + " of " + g.size + (g.attempt > 1 ? " · after " + plural(g.attempt - 1, "miss", "misses") : "");
       const range = g.ofPool ? plural(g.size, "word", "words") + " of your " + g.pool + " to practise"
         : "words " + g.from + "–" + g.to;
       return "Group " + (g.index + 1) + " of " + g.count + " · " + range
@@ -2192,7 +2201,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       $("count").textContent = state.retryId ? "Try again · attempt " + (state.retryCount + 1)
         : now.phase === "srs"
         ? "Question " + now.srs.asked + " · " + plural(now.srs.live, "word", "words") + " still in play"
-        : now.group ? "Group " + (now.group.index + 1) + " of " + now.group.count : "Word " + now.position + " of " + now.length;
+        : now.group && now.group.count === 1 ? "One pass through" : now.group ? "Group " + (now.group.index + 1) + " of " + now.group.count : "Word " + now.position + " of " + now.length;
       $("groupNote").textContent = state.retryId
         ? "You missed this one, so it stays until you get it right. It still comes back later in the quiz."
         : describeGroup(now);
@@ -2622,6 +2631,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       $("quizScore").textContent = "Done";
       const measured = run.scoreAt === "final-group" ? "each word's first answer in the last group (the whole unit)"
         : run.scoreAt === "srs" ? "each word's first shuffled answer in Part 2"
+        : run.scoreAt === "first" ? "each word's first answer, in Part 1"
         : "each word's one answer";
       const tiles = [
         [outcome.strong.length, "Strong"],

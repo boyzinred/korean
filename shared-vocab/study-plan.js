@@ -49,7 +49,14 @@
                       found clean is asked once, a hesitant or missed one
                       until it sticks. Each word's first Part 2 answer is its
                       measured, independent retrieval.
-       review         Spaced repetition over the selected words, through
+       review         By default the comprehensive quiz's two parts over the
+                      selected words, in their frozen order, lighter: a
+                      Part 1 is one straight pass where a miss steps back
+                      four words, and Part 2
+                      asks each word until it has gone right once. Each
+                      word's first answer of the run is the measurement.
+                      (groupedReview: false is the older spaced-only
+                      review:) Spaced repetition over the selected words, through
                       SpacedSession, starting in the selection's frozen
                       order: a word climbs a rung with each right answer
                       and leaves the run at the top, a miss drops it a rung
@@ -113,6 +120,8 @@
                              goes back to word 6, on word 3 to word 1
            "immediate"       start the whole group again from its first word
            "finish-attempt"  finish the attempt, then repeat the whole group
+           "step-back"       start again restartStepBack words before the
+                             missed one (the review's policy)
          Either way a group passes only once every word in it has gone right
          with no miss since its stretch (or the group) began. */
       restartPolicy: "checkpoint",
@@ -129,15 +138,32 @@
       relearnAfterMisses: 3
     },
     adaptiveReview: Object.assign({}, ReviewSelector.DEFAULTS, {
-      /* The review is spaced repetition: the selected words go round until
-         each has climbed to srsRetireAt, starting on the rung its tier
-         gives it (3 rungs: weak and developing words need two right answers
-         in a row, apart, mastered ones one). A word missed relearnAfterMisses
-         times is set aside for relearning. */
+      /* The review runs like the comprehensive quiz, lighter. Part 1 is one
+         straight pass through the selection in its frozen order (no
+         groups: baseGroupSize null is the whole selection); a miss steps
+         back restartStepBack words (four before the missed one) and the
+         pass carries on from there. Part 2 asks every word once, shuffled;
+         a miss brings it back later, so each word has to go right once
+         (srsRetireAt: 1). Nothing is let go for relearning
+         (relearnAfterMisses: null). Each word's first answer of the run,
+         cold, is the measured one. */
+      groupedReview: true,
+      baseGroupSize: null,
+      cumulativeGrouping: false,
+      preserveOriginalOrder: true,
+      requirePerfectGroupPass: true,
+      restartPolicy: "step-back",
+      restartStepBack: 4,
+      maxGroupAttempts: null,
+      includeSRSPhase: true,
+      srsRetireAt: 1,
+      relearnAfterMisses: null,
+      /* groupedReview: false — the older spaced-only review: the selected
+         words go round from the rung their tier gives them (reviewStartBox)
+         until each climbs to srsRetireAt; spacedReview: false on top of that
+         is a single pass. */
       spacedReview: true,
-      srsRetireAt: 3,
-      reviewStartBox: { weak: 1, developing: 1, mastered: 2 },
-      relearnAfterMisses: 3
+      reviewStartBox: { weak: 1, developing: 1, mastered: 2 }
     }),
     srs: StudyMemory.DEFAULTS,
     familiarity: {
@@ -424,7 +450,7 @@
   };
 
   function phasesFor(algorithm, settings) {
-    if (algorithm === "comprehensive") return ["groups"].concat(settings.includeSRSPhase ? ["srs"] : []);
+    if (algorithm === "comprehensive" || settings.groupedReview) return ["groups"].concat(settings.includeSRSPhase ? ["srs"] : []);
     if (settings.spacedReview) return ["srs"];
     return ["recall"].concat((settings.sameSessionRetries | 0) > 0 ? ["retry"] : []);
   }
@@ -483,7 +509,8 @@
       forced: 0,
       done: false
     };
-    run.scoreAt = run.phases.includes("srs") ? "srs" : algorithm === "review" ? "pass" : "final-group";
+    run.scoreAt = algorithm === "review" && run.phases.includes("groups") ? "first"
+      : run.phases.includes("srs") ? "srs" : algorithm === "review" ? "pass" : "final-group";
     enter(run, settings, 0, random);
     return run;
   }
@@ -507,7 +534,9 @@
     const phase = run.phases[index];
     run.phase = phase;
     if (phase === "groups") {
-      const seq = hierarchy(run.ids.length, settings.baseGroupSize, settings.cumulativeGrouping);
+      /* baseGroupSize null: one group, the whole run. */
+      const size = settings.baseGroupSize === null ? run.ids.length : settings.baseGroupSize;
+      const seq = hierarchy(run.ids.length, size, settings.cumulativeGrouping);
       run.group = groupFrom(run.ids, seq, 0, settings.preserveOriginalOrder === false, random);
       return;
     }
@@ -530,7 +559,9 @@
     if (phase === "srs") {
       const pool = run.ids.slice();
       const retireAt = Math.max(1, settings.srsRetireAt || 3);
-      const review = run.kind === "review";
+      /* The spaced-only review starts each word on its tier's rung; a
+         grouped one (like the comprehensive quiz) from how Part 1 went. */
+      const review = run.kind === "review" && !run.phases.includes("groups");
       const session = SpacedSession.create({
         items: pool.map(id => ({ id, item: id, box: review ? srs.reviewBox(run, id, retireAt, settings) : srs.startBox(run, id, retireAt) })),
         retireAt
@@ -558,7 +589,8 @@
   function current(run) {
     if (!run || run.done) return null;
     const part = run.phases.indexOf(run.phase) + 1;
-    const base = { phase: run.phase, phaseName: PHASE_NAMES[run.phase] || run.phase, part, parts: run.phases.length };
+    const single = run.group && run.group.seq.length === 1 && run.kind === "review";
+    const base = { phase: run.phase, phaseName: single ? "Straight through" : PHASE_NAMES[run.phase] || run.phase, part, parts: run.phases.length };
     let now = null;
     if (run.group) {
       const g = run.group;
@@ -602,6 +634,7 @@
     run.answers += 1;
     run.log.push([id, run.phase, result, Math.max(0, Math.round(Number(ms) || 0))]);
     if (!(id in run.first)) run.first[id] = result;
+    if (run.scoreAt === "first" && !(id in run.scored)) run.scored[id] = result;
     if (result !== "s") {
       const mark = run.marks[id] || (run.marks[id] = { w: 0, f: 0 });
       mark[result] += 1;
@@ -624,7 +657,10 @@
       if (result === "f" && !lenient && policy !== "finish-attempt" && !(limit > 0 && g.tries >= limit)) {
         const size = g.order.length;
         let from = 0;
-        if (policy === "checkpoint" && size >= (Number(settings.checkpointMinGroupSize) || 21)) {
+        if (policy === "step-back") {
+          const back = Number(settings.restartStepBack);
+          from = Math.max(0, g.pos - (Number.isFinite(back) ? Math.max(0, back) : 4));
+        } else if (policy === "checkpoint" && size >= (Number(settings.checkpointMinGroupSize) || 21)) {
           const segment = Math.max(1, Number(settings.checkpointSegmentSize) || 10);
           from = Math.floor(g.pos / segment) * segment;
         }
@@ -684,7 +720,8 @@
       } else {
         outcome = session.grade(card, result !== "f");
       }
-      if (!outcome.retired && card.missed >= Math.max(1, settings.relearnAfterMisses || 3)) {
+      const giveUpAt = settings.relearnAfterMisses === null ? Infinity : Math.max(1, settings.relearnAfterMisses || 3);
+      if (!outcome.retired && card.missed >= giveUpAt) {
         card.retired = true;
         card.gaveUp = true;
         if (!run.relearn.includes(id)) run.relearn.push(id);

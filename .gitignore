@@ -1,1 +1,4 @@
 .DS_Store
+node_modules/
+# Built by `npm run build` (and by the Pages workflow on every push).
+assets/ui/
