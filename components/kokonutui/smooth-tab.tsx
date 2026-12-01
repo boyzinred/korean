@@ -72,9 +72,10 @@ const SWIPE_VELOCITY = 0.11;
 const AXIS_LOCK = 6;
 // Release velocity is measured over the last stretch of the drag only.
 const VELOCITY_WINDOW = 100;
-// A panel one full width away sits at this opacity, so the neighbour reads
-// as "next" while it slides in.
-const NEIGHBOUR_OPACITY = 0.35;
+// Edited for this site: a panel fades out over the first FADE_SPAN of a
+// width away, so two panels' text never sit over each other mid-switch
+// (the neighbour still shows as it is dragged in).
+const FADE_SPAN = 0.45;
 // Just under critical damping: a firm settle, a hint of overshoot only after
 // a fast flick.
 const SPRING = { type: "spring", stiffness: 420, damping: 38 } as const;
@@ -327,7 +328,7 @@ export default function SmoothTab({
       panelRefs.current.forEach((panel, i) => {
         if (panel) {
           const d = Math.min(Math.abs(p - i), 1);
-          panel.style.opacity = String(1 - d * (1 - NEIGHBOUR_OPACITY));
+          panel.style.opacity = String(Math.max(0, 1 - d / FADE_SPAN));
         }
       });
       const overlay = overlayRef.current;
@@ -680,7 +681,7 @@ export default function SmoothTab({
           {items.map((item, i) => (
             <div
               aria-labelledby={tabId(i)}
-              className={cn("p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset", panelInnerClassName)}
+              className={cn("min-w-0 overflow-hidden p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset", panelInnerClassName)}
               id={panelId(i)}
               inert={i !== selected}
               key={item.id}
@@ -690,7 +691,7 @@ export default function SmoothTab({
               role="tabpanel"
               style={{
                 width: `${100 / count}%`,
-                opacity: i === initial ? 1 : NEIGHBOUR_OPACITY,
+                opacity: i === initial ? 1 : 0,
               }}
               tabIndex={i === selected ? 0 : -1}
             >

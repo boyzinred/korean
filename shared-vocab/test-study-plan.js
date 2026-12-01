@@ -793,15 +793,15 @@ test("a review with no words left (all removed since) is done at once", () => {
   assert.strictEqual(StudyPlan.engine.progress(run), 1);
 });
 
-test("a Part 1 miss steps back four words and the pass carries on", () => {
+test("a Part 1 miss steps back two words and the pass carries on", () => {
   const run = StudyPlan.engine.create("review", ids(20), CONFIG, seeded(1), { policy: "adaptiveReview" });
   for (let i = 0; i < 9; i += 1) StudyPlan.engine.answer(run, CONFIG, "s");
   assert.strictEqual(StudyPlan.engine.current(run).id, "w10");
   const events = StudyPlan.engine.answer(run, CONFIG, "f");
   assert(events.restarted);
-  assert.strictEqual(events.restartFrom, 6, "missed word 10 → back to word 6");
-  assert.strictEqual(StudyPlan.engine.current(run).id, "w6");
-  StudyPlan.engine.answer(run, CONFIG, "f");
+  assert.strictEqual(events.restartFrom, 8, "missed word 10 → back to word 8");
+  assert.strictEqual(StudyPlan.engine.current(run).id, "w8");
+  for (let i = 0; i < 3; i += 1) StudyPlan.engine.answer(run, CONFIG, "f");
   assert.strictEqual(StudyPlan.engine.current(run).id, "w2");
   StudyPlan.engine.answer(run, CONFIG, "f");
   assert.strictEqual(StudyPlan.engine.current(run).id, "w1", "never before the first word");

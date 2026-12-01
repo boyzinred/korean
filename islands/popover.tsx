@@ -47,9 +47,11 @@ export interface PopoverProps {
   label?: string;
   role?: string;
   id?: string;
+  /** Tab out of a menu closes it; a settings panel keeps Tab for its own controls. */
+  closeOnTab?: boolean;
 }
 
-export function Popover({ anchor, open, onClose, children, width = "anchor", align = "start", className, label, role = "dialog", id }: PopoverProps) {
+export function Popover({ anchor, open, onClose, children, width = "anchor", align = "start", className, label, role = "dialog", id, closeOnTab = true }: PopoverProps) {
   const reduced = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<Place | null>(null);
@@ -116,7 +118,7 @@ export function Popover({ anchor, open, onClose, children, width = "anchor", ali
           id={id}
           initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: place.above ? 6 : -6 }}
           onKeyDown={(event) => {
-            if (event.key === "Tab") {
+            if (event.key === "Tab" && closeOnTab) {
               closeRef.current("tab");
             }
           }}

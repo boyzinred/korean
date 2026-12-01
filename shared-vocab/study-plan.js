@@ -52,7 +52,7 @@
        review         By default the comprehensive quiz's two parts over the
                       selected words, in their frozen order, lighter: a
                       Part 1 is one straight pass where a miss steps back
-                      four words, and Part 2
+                      two words, and Part 2
                       asks each word until it has gone right once. Each
                       word's first answer of the run is the measurement.
                       (groupedReview: false is the older spaced-only
@@ -141,7 +141,7 @@
       /* The review runs like the comprehensive quiz, lighter. Part 1 is one
          straight pass through the selection in its frozen order (no
          groups: baseGroupSize null is the whole selection); a miss steps
-         back restartStepBack words (four before the missed one) and the
+         back restartStepBack words (two before the missed one) and the
          pass carries on from there. Part 2 asks every word once, shuffled;
          a miss brings it back later, so each word has to go right once
          (srsRetireAt: 1). Nothing is let go for relearning
@@ -153,10 +153,16 @@
       preserveOriginalOrder: true,
       requirePerfectGroupPass: true,
       restartPolicy: "step-back",
-      restartStepBack: 4,
+      restartStepBack: 2,
       maxGroupAttempts: null,
       includeSRSPhase: true,
       srsRetireAt: 1,
+      /* The share of the review's questions asked the other way round
+         (shown in 한국어, answered in English), picked at random question
+         by question; a retry keeps its question's way round. A word's
+         measured answer is recorded with the way it was asked, so only one
+         given in 한국어 can raise its star. 0 = never. */
+      flippedShare: 1 / 3,
       relearnAfterMisses: null,
       /* groupedReview: false — the older spaced-only review: the selected
          words go round from the rung their tier gives them (reviewStartBox)

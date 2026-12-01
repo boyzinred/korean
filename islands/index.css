@@ -53,6 +53,36 @@
   --radius-xl: 16px;
   --font-sans: "Outfit", "IBM Plex Sans KR", system-ui, sans-serif;
 
+  /* Kokonut draws in zinc, white and black, with dark: pairs. Here the
+     zinc scale runs from the theme's lightest colour to its darkest (see
+     --tone-light / --tone-dark below), so a component installed as it is
+     already wears the picked theme, light or dark, tinted like the pages.
+     50 is nearly the light end, 950 nearly the dark end. */
+  --color-white: var(--tone-light);
+  --color-black: var(--tone-dark);
+  --color-zinc-50: color-mix(in srgb, var(--tone-dark) 3%, var(--tone-light));
+  --color-zinc-100: color-mix(in srgb, var(--tone-dark) 6%, var(--tone-light));
+  --color-zinc-200: color-mix(in srgb, var(--tone-dark) 12%, var(--tone-light));
+  --color-zinc-300: color-mix(in srgb, var(--tone-dark) 22%, var(--tone-light));
+  --color-zinc-400: color-mix(in srgb, var(--tone-dark) 40%, var(--tone-light));
+  --color-zinc-500: color-mix(in srgb, var(--tone-dark) 54%, var(--tone-light));
+  --color-zinc-600: color-mix(in srgb, var(--tone-dark) 66%, var(--tone-light));
+  --color-zinc-700: color-mix(in srgb, var(--tone-dark) 76%, var(--tone-light));
+  --color-zinc-800: color-mix(in srgb, var(--tone-dark) 85%, var(--tone-light));
+  --color-zinc-900: color-mix(in srgb, var(--tone-dark) 92%, var(--tone-light));
+  --color-zinc-950: color-mix(in srgb, var(--tone-dark) 96%, var(--tone-light));
+  --color-neutral-50: var(--color-zinc-50);
+  --color-neutral-100: var(--color-zinc-100);
+  --color-neutral-200: var(--color-zinc-200);
+  --color-neutral-300: var(--color-zinc-300);
+  --color-neutral-400: var(--color-zinc-400);
+  --color-neutral-500: var(--color-zinc-500);
+  --color-neutral-600: var(--color-zinc-600);
+  --color-neutral-700: var(--color-zinc-700);
+  --color-neutral-800: var(--color-zinc-800);
+  --color-neutral-900: var(--color-zinc-900);
+  --color-neutral-950: var(--color-zinc-950);
+
   /* The pages set the root font to 24px and size everything in rem, so
      Tailwind's rem scale would draw every component half as big again as
      Kokonut drew it, and break the ones with fixed widths. The islands use
@@ -80,6 +110,12 @@
   --container-xl: 576px;
 }
 
+/* The two ends of the zinc scale: in light mode the card colour is the
+   light end and its text the dark end; in dark mode they swap, so
+   bg-white / dark:bg-zinc-900 both land on the card colour. */
+:root { --tone-light: var(--surface, #fff); --tone-dark: var(--surface-text, #18181b); }
+:root[data-theme="dark"] { --tone-light: var(--surface-text, #fafafa); --tone-dark: var(--surface, #18181b); }
+
 /* Islands are mounted inside the pages' own markup. In the base layer, so
    Tailwind's utilities (a later layer) win over this reset, while the pages'
    own unlayered rules never reach past it into a component. */
@@ -106,6 +142,99 @@
   .ui-root svg, .ui-portal svg { display: inline-block; vertical-align: middle; flex: none; }
   .ui-root ul, .ui-portal ul, .ui-root ol, .ui-portal ol { list-style: none; margin: 0; padding: 0; }
   .ui-root input, .ui-portal input, .ui-root textarea, .ui-portal textarea { font: inherit; }
+  /* The pages give p, headings and lists their own margins and sizes;
+     inside an island the components' utilities decide. */
+  .ui-root :where(p, h1, h2, h3, h4, h5, h6, figure, dl, dd, blockquote),
+  .ui-portal :where(p, h1, h2, h3, h4, h5, h6, figure, dl, dd, blockquote) {
+    margin: 0; font-size: inherit; font-weight: inherit; line-height: inherit; letter-spacing: inherit; text-transform: none;
+  }
+}
+
+/* A select replaced by its dropdown (islands/select.tsx): kept in the page,
+   with its own colours and borders, but out of sight and out of the way. */
+.ui-native-select {
+  position: absolute !important;
+  width: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  clip-path: inset(50%) !important;
+  margin: 0 !important;
+}
+.ui-select { position: relative; }
+.ui-select-trigger { box-sizing: border-box; }
+
+/* The nav bar's buttons wear the header links' look (each page's
+   .header-link): the same height, fill, radius and weight, so the island
+   reads as the same nav, a little more polished. */
+.ui-root .ui-nav-button {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  color: var(--surface-text);
+  background: var(--surface-muted);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md, 6px);
+  font-weight: 700;
+  font-size: inherit;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+.ui-root .ui-nav-button:hover { border-color: var(--primary); }
+.ui-nav-button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.ui-root .ui-nav-button[aria-expanded="true"] { border-color: var(--primary); background: var(--surface); }
+@media (max-width: 520px) {
+  .ui-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ui-root .ui-nav-button { padding: 0 11px; }
+}
+/* The account trigger sits in the nav at the links' height. */
+.ui-nav [aria-haspopup="menu"] { min-height: 40px; border-radius: var(--radius-md, 6px); }
+
+@layer components {
+
+}
+
+/* The two ends of the zinc scale: in light mode the card colour is the
+   light end and its text the dark end; in dark mode they swap, so
+   bg-white / dark:bg-zinc-900 both land on the card colour. */
+:root { --tone-light: var(--surface, #fff); --tone-dark: var(--surface-text, #18181b); }
+:root[data-theme="dark"] { --tone-light: var(--surface-text, #fafafa); --tone-dark: var(--surface, #18181b); }
+
+/* Islands are mounted inside the pages' own markup. In the base layer, so
+   Tailwind's utilities (a later layer) win over this reset, while the pages'
+   own unlayered rules never reach past it into a component. */
+@layer base {
+  .ui-root, .ui-portal { font-size: 18.5px; line-height: 1.5; }
+  .ui-root, .ui-root *, .ui-portal, .ui-portal * {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--color-border);
+  }
+  .ui-root button, .ui-portal button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+    box-shadow: none;
+    text-transform: none;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+  .ui-root svg, .ui-portal svg { display: inline-block; vertical-align: middle; flex: none; }
+  .ui-root ul, .ui-portal ul, .ui-root ol, .ui-portal ol { list-style: none; margin: 0; padding: 0; }
+  .ui-root input, .ui-portal input, .ui-root textarea, .ui-portal textarea { font: inherit; }
+  /* The pages give p, headings and lists their own margins and sizes;
+     inside an island the components' utilities decide. */
+  .ui-root :where(p, h1, h2, h3, h4, h5, h6, figure, dl, dd, blockquote),
+  .ui-portal :where(p, h1, h2, h3, h4, h5, h6, figure, dl, dd, blockquote) {
+    margin: 0; font-size: inherit; font-weight: inherit; line-height: inherit; letter-spacing: inherit; text-transform: none;
+  }
 }
 
 /* A select replaced by its dropdown (islands/select.tsx): kept in the page,
@@ -168,3 +297,39 @@
   }
   .ui-popout-glass { flex-direction: column; gap: 6px; }
 }
+
+/* A page element an island has taken over (islands/bridge.ts): kept, and
+   still written by the page, but out of sight. */
+.ui-replaced { display: none !important; }
+
+/* The pages style bare elements (p, h2, h3, li, table …) outside any
+   layer, and unlayered rules beat every layer, Tailwind's utilities
+   included. Inside an island, roll those properties back to the layers:
+   the base reset above, then the component's own utilities. The :not(#\#)
+   only lifts specificity above the pages' selectors. Page markup an island
+   hosts (.ui-page-content, e.g. the sections inside Swipe Tabs) keeps the
+   page's styles. */
+:is(.ui-root, .ui-portal) :is(p, h1, h2, h3, h4, h5, h6, ul, ol, li, dl, dt, dd, figure, blockquote, table, th, td, a, span, small, strong, em, label, section, article, header, footer, nav, button, input, canvas, svg):not(#\#):not(.ui-page-content, .ui-page-content *) {
+  margin: revert-layer;
+  padding: revert-layer;
+  font-size: revert-layer;
+  font-weight: revert-layer;
+  line-height: revert-layer;
+  letter-spacing: revert-layer;
+  text-transform: revert-layer;
+  color: revert-layer;
+  background: revert-layer;
+  border: revert-layer;
+  border-radius: revert-layer;
+  box-shadow: revert-layer;
+  min-height: revert-layer;
+  width: revert-layer;
+  text-decoration: revert-layer;
+}
+
+/* The Scroll Index rail stands in for the scroll bar (islands/scroll-rail.tsx). */
+.ui-scroll-rail { display: none; }
+html.ui-has-scroll-rail .ui-scroll-rail { display: block; }
+html.ui-has-scroll-rail { scrollbar-width: none; }
+html.ui-has-scroll-rail::-webkit-scrollbar { display: none; }
+html.ui-has-scroll-rail .utility-controls .utility-button.nav { display: none; }

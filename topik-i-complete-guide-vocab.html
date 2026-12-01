@@ -1702,6 +1702,197 @@ html.has-quiz-popout .utility-controls { display: none; }
 .hw-answer-en { font-size: 1.05rem; font-weight: 700; line-height: 1.5; }
 .field-note { margin-top: 8px; }
 [hidden] { display: none !important; }
+
+/* ---- Word list, Kokonut style ------------------------------------------------
+   Neutral rounded cards with a hairline border, a quiet header, rows that
+   light up under the pointer, and pill buttons, the way Kokonut UI draws
+   its lists. Colours stay the theme's. */
+.vocab-category {
+  border-radius: 20px;
+  border-color: color-mix(in srgb, var(--surface-text) 12%, var(--surface));
+  box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -16px rgb(0 0 0 / .18);
+}
+.vocab-category > summary {
+  min-height: 0;
+  padding: 18px 22px 14px;
+  color: var(--surface-text);
+  background: var(--surface);
+  font-size: 1.05rem;
+  letter-spacing: -.01em;
+}
+.vocab-category > summary::after {
+  width: 1.75rem; height: 1.75rem; flex-basis: 1.75rem;
+  color: var(--surface-text);
+  background: var(--surface-muted);
+  border-radius: 999px;
+  font-size: .95rem;
+}
+.vocab-category-count { color: color-mix(in srgb, var(--surface-text) 58%, var(--surface)); font-weight: 600; }
+.vocab-category .section-toolbar {
+  gap: 6px;
+  padding: 0 22px 14px;
+  background: var(--surface);
+  border: 0;
+}
+.vocab-category .section-toolbar .blur-toggle {
+  min-height: 34px;
+  padding: 0 14px;
+  color: var(--surface-text);
+  background: var(--surface-muted);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  box-shadow: none;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.vocab-category .section-toolbar .blur-toggle:hover { border-color: color-mix(in srgb, var(--surface-text) 20%, var(--surface)); }
+.vocab-category .section-toolbar .blur-toggle[aria-pressed="true"] { color: var(--on-primary); background: var(--primary); }
+.vocab-category .table-wrap { margin: 0 10px 10px; border-radius: 14px; background: var(--surface); }
+.vocab-category table { border-collapse: separate; border-spacing: 0; }
+.vocab-category thead th {
+  padding: 10px 12px;
+  color: color-mix(in srgb, var(--surface-text) 58%, var(--surface));
+  background: var(--surface-muted);
+  border: 0;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+.vocab-category thead th:first-child { border-radius: 12px 0 0 12px; }
+.vocab-category thead th:last-child { border-radius: 0 12px 12px 0; }
+.vocab-category tbody td {
+  padding: 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--surface-text) 8%, var(--surface));
+  transition: background-color 120ms ease;
+}
+.vocab-category tbody tr:not(.vocab-note-row):hover > td { background: color-mix(in srgb, var(--surface-muted) 70%, var(--surface)); }
+.vocab-category tbody tr:not(.vocab-note-row):hover > td:first-child { border-radius: 12px 0 0 12px; }
+.vocab-category tbody tr:not(.vocab-note-row):hover > td:last-child { border-radius: 0 12px 12px 0; }
+.vocab-category tbody tr:last-child > td { border-bottom: 0; }
+.vocab-category .vocab-note-toggle {
+  width: 28px; height: 28px; min-height: 28px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--surface-text) 14%, var(--surface));
+  background: var(--surface);
+  box-shadow: none;
+}
+.vocab-category .vocab-note-row > td { background: color-mix(in srgb, var(--surface-muted) 55%, var(--surface)); border-radius: 12px; }
+
+
+/* ---- The quiz, Kokonut style ------------------------------------------------
+   A question is a card on a Throw Deck (islands/quiz.tsx adds the two cards
+   underneath and throws the answered one off). */
+.quiz-card {
+  position: relative;
+  padding: 22px 22px 18px;
+  color: var(--surface-text);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface));
+  border-radius: 22px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 18px 40px -24px rgb(0 0 0 / .35);
+}
+.ui-deck { position: relative; isolation: isolate; margin: 6px 0 22px; }
+.ui-deck > .quiz-card { z-index: 2; will-change: transform; }
+.ui-deck-ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--surface-muted) 70%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--surface-text) 10%, var(--surface));
+  border-radius: 22px;
+  box-shadow: 0 10px 24px -18px rgb(0 0 0 / .3);
+  transform-origin: 50% 100%;
+}
+.ui-deck-ghost + .ui-deck-ghost { background: color-mix(in srgb, var(--surface-muted) 35%, var(--surface)); }
+.ui-deck-flying { box-shadow: 0 30px 60px -20px rgb(0 0 0 / .45); }
+.exercise.is-popout .ui-deck { flex: 1 0 auto; display: flex; flex-direction: column; }
+.exercise.is-popout .ui-deck > .quiz-card { flex: 1 0 auto; }
+
+/* Hold to end: the Hold Button stands where the button was. */
+.ui-hold-source { display: none !important; }
+.ui-hold-host { display: inline-flex; }
+
+/* Handwriting on the Signature Pad. */
+.hw-signature .hw-sig { width: 100%; }
+.hw-signature.is-revealed .hw-sig { opacity: .85; }
+
+/* The results print as a receipt; its tiles step aside. */
+.finish.has-receipt .summary-grid { display: none; }
+.finish-receipt { display: flex; justify-content: center; padding: 6px 0 4px; }
+.particle-host { display: inline-flex; }
+
+/* The test setup's options, laid out like Kokonut's cart: a row per option
+   with its name on the left and an Add pill on the right that turns into a
+   filled "Added" once it is in the test. */
+#vocabExercise .exercise-menu .group-grid { gap: 8px; }
+#vocabExercise .exercise-menu .exercise-option {
+  position: relative;
+  min-height: 58px;
+  padding: 10px 12px 10px 16px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface));
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .04);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+#vocabExercise .exercise-menu .exercise-option:hover { border-color: color-mix(in srgb, var(--surface-text) 24%, var(--surface)); }
+#vocabExercise .exercise-menu .exercise-option input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px; height: 1px;
+  pointer-events: none;
+}
+#vocabExercise .exercise-menu .exercise-option::after {
+  content: "+ Add";
+  flex: none;
+  margin-left: auto;
+  min-width: 84px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 14px;
+  color: var(--surface-text);
+  background: var(--surface);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--surface-text) 16%, var(--surface)), 0 1px 2px rgb(0 0 0 / .05);
+  font-size: .72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+#vocabExercise .exercise-menu .exercise-option:has(input:checked)::after {
+  content: "✓ Added";
+  color: var(--on-primary);
+  background: var(--primary);
+  box-shadow: none;
+}
+#vocabExercise .exercise-menu .exercise-option:has(input:checked) { border-color: color-mix(in srgb, var(--primary) 45%, var(--surface)); }
+#vocabExercise .exercise-menu .exercise-option:has(input:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+#vocabExercise .exercise-menu .exercise-option:has(input:disabled) { opacity: .45; cursor: default; }
+#vocabExercise .exercise-menu-grid .ui-length { min-height: 56px; display: flex; align-items: center; padding: 8px 12px 8px 16px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface)); border-radius: 16px; }
+#vocabExercise .exercise-menu-grid .ui-length > span { width: 100%; }
+#vocabExercise .exercise-menu-grid .ui-length { text-transform: none; letter-spacing: normal; font-weight: 600; white-space: nowrap; }
+
+/* One section at a time: the island's tabs and rail pick which, so the
+   outline's headings and the other sections step aside, and the section
+   can't be folded shut. */
+#wordbankGroups.ui-single .outline-head { display: none; }
+#wordbankGroups.ui-single .outline-tree,
+#wordbankGroups.ui-single .outline-node,
+#wordbankGroups.ui-single .outline-children,
+#wordbankGroups.ui-single .vocab-category-stack { display: block; padding: 0; border: 0; }
+#wordbankGroups.ui-single .vocab-category:not(.is-selected) { display: none; }
+#wordbankGroups.ui-single .vocab-category > summary { cursor: default; }
+#wordbankGroups.ui-single .vocab-category > summary::after { display: none; }
+.ui-wordbank { margin: 4px 0 18px; }
 </style>
 </head>
 <body id="top">
@@ -1710,13 +1901,12 @@ html.has-quiz-popout .utility-controls { display: none; }
     <div class="header-inner">
       <a class="brand" href="./index.html" lang="ko">한국어</a>
       <div class="header-actions">
-        <a class="header-link" href="./index.html">Home</a>
         <a class="header-link" href="./login.html" data-cloud-status>Sign in</a>
       </div>
     </div>
   </header>
 
-  <main class="page-main">
+  <main class="page-main" data-ui-scroll-index="#wordbank > summary, .vocab-category.is-selected > summary, #vocabExercise h3, #vocabExercise h4">
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-inner">
         <p class="hero-kicker">TOPIK I &middot; 일주일 종합 학습지 &middot; 어휘</p>
@@ -1740,11 +1930,11 @@ html.has-quiz-popout .utility-controls { display: none; }
           <div class="ref-modes" id="wordbankModes" role="group" aria-label="Group the word bank by">
             <span class="ref-modes__label">Group by</span>
           </div>
-          <input class="ref-filter" id="wordbankSearch" type="search" placeholder="Search Hangul, romanization, English, an example, or a unit" aria-label="Search the word bank">
-          <button class="blur-toggle" type="button" id="wordbankExpand">Open all</button>
-          <button class="blur-toggle" type="button" id="wordbankCollapse">Close all</button>
           <span class="wordbank-count" id="wordbankCount"></span>
         </div>
+        <!-- assets/ui (islands/wordbank.tsx) draws a tab per workbook and a
+             Momentum Rail of its sections over this, and shows one section
+             at a time; without it every section is listed. -->
         <div id="wordbankGroups"></div>
 
         <article class="exercise" id="vocabExercise">
@@ -1872,12 +2062,16 @@ html.has-quiz-popout .utility-controls { display: none; }
               </div>
               <div class="progress" role="progressbar" aria-label="Test progress" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0"><div style="width:0%"></div></div>
 
-              <div class="prompt-label"></div>
-              <div class="prompt"></div>
+              <!-- One question is one card; assets/ui stacks it on a Throw Deck
+                   and throws it off when the next question comes. -->
+              <div class="quiz-card" data-ui-deck>
+                <div class="prompt-label"></div>
+                <div class="prompt"></div>
 
-              <div class="zone"></div>
-              <div class="feedback" aria-live="polite"></div>
-              <div class="next-row"><button class="btn warning next hidden" type="button">Next question</button></div>
+                <div class="zone"></div>
+                <div class="feedback" aria-live="polite"></div>
+                <div class="next-row"><button class="btn warning next hidden" type="button">Next question</button></div>
+              </div>
             </div>
 
             <div class="finish hidden"></div>
@@ -1894,7 +2088,7 @@ html.has-quiz-popout .utility-controls { display: none; }
 
   <script src="./shared-vocab/spaced-session.js?v=1.3.0"></script>
   <script src="./shared-vocab/handwriting-pad.js?v=1.0.0"></script>
-  <script src="./shared-vocab/quiz-popout.js?v=1.2.0"></script>
+  <script src="./shared-vocab/quiz-popout.js?v=1.3.0"></script>
   <script src="./shared-vocab/topik-i-guide-outline.js?v=1.0.0"></script>
   <script>
   (() => {
@@ -4403,63 +4597,6 @@ html.has-quiz-popout .utility-controls { display: none; }
       try { localStorage.setItem(FAMILIARITY_KEY, JSON.stringify(familiarity)); } catch (_) {}
     }
 
-    /* ---- section sort ------------------------------------------------------
-       Every section of the word bank and of the grammar bank carries its own
-       sort, saved per section id the way blur is, so one group can sit in
-       unstarred-first order while the rest keep the order they were built in.
-       The first option in a list is that built order, and is the default.
-    ----------------------------------------------------------------------- */
-    const SECTION_SORT_KEY = "korean.topikIGuideSectionSort";
-    let sectionSort = (() => {
-      try { return JSON.parse(localStorage.getItem(SECTION_SORT_KEY) || "{}") || {}; }
-      catch (_) { return {}; }
-    })();
-    function saveSectionSort() {
-      try { localStorage.setItem(SECTION_SORT_KEY, JSON.stringify(sectionSort)); } catch (_) {}
-    }
-    function sortFor(sectionId, options) {
-      const saved = sectionSort[sectionId];
-      return options.some(option => option.id === saved) ? saved : options[0].id;
-    }
-    function sortControl(sectionId, options) {
-      const current = sortFor(sectionId, options);
-      return '<span class="toolbar-break" aria-hidden="true"></span>'
-        + '<label class="sort-field"><span class="sort-field__label">Sort</span>'
-        + '<span class="sort-select-wrap">'
-        + '<select class="sort-select" data-sort-for="' + esc(sectionId) + '" aria-label="Sort this section">'
-        + options.map(option => '<option value="' + option.id + '"'
-            + (option.id === current ? " selected" : "") + '>' + esc(option.label) + '</option>').join("")
-        + '</select></span></label>';
-    }
-    /* No comparator means the built order. Everything else falls back to it
-       when two rows tie, so a sort never shuffles rows it has nothing to say
-       about. */
-    function sortRows(items, mode, comparators) {
-      const compare = comparators[mode];
-      if (!compare) return items;
-      const built = new Map(items.map((item, index) => [item, index]));
-      return items.slice().sort((a, b) => compare(a, b) || built.get(a) - built.get(b));
-    }
-
-    /* The built order is the books' own, book by book, unit by unit, entry
-       by entry, each book's supplementary list after its units. */
-    const WORD_SORT_OPTIONS = [
-      { id: "book", label: "Book order" },
-      { id: "korean", label: "Korean 가–하" },
-      { id: "unfamiliar", label: "Familiarity: unstarred first" },
-      { id: "familiar", label: "Familiarity: starred first" },
-      { id: "english", label: "English A–Z" },
-      { id: "romanization", label: "Romanization A–Z" }
-    ];
-    const WORD_SORTS = {
-      book: null,
-      korean: (a, b) => a.ko.localeCompare(b.ko, "ko"),
-      unfamiliar: (a, b) => ratingOf(a.id) - ratingOf(b.id),
-      familiar: (a, b) => ratingOf(b.id) - ratingOf(a.id),
-      english: (a, b) => String(a.en).localeCompare(String(b.en), "en"),
-      romanization: (a, b) => romanize(a.ko).localeCompare(romanize(b.ko), "en")
-    };
-
     /* -----------------------------------------------------------------------
        WORD BANK TABLES
        The same words, looked at two ways: unit by unit as each workbook
@@ -4524,12 +4661,18 @@ html.has-quiz-popout .utility-controls { display: none; }
     }
 
     const REF_GROUP_BY_ID = new Map();
+    const SECTION_KEY = "korean.topikIGuideWordBankSection";
+    /* Hands data to the page's React island (assets/ui): JSON in data-ui and
+       a "ui-data" event. Without the bundle nothing listens. */
+    function uiData(el, data) {
+      el.dataset.ui = JSON.stringify(data);
+      el.dispatchEvent(new Event("ui-data"));
+    }
     let repaintRatings = () => {};
 
     function buildWordBank() {
       const host = document.getElementById("wordbankGroups");
       const counter = document.getElementById("wordbankCount");
-      const search = document.getElementById("wordbankSearch");
 
       function render() {
         const groups = refGroups(refMode);
@@ -4548,7 +4691,6 @@ html.has-quiz-popout .utility-controls { display: none; }
           + '<button class="blur-toggle" type="button" data-field="korean" aria-pressed="false">Blur Korean</button>'
           + '<button class="blur-toggle notes-toggle" type="button" aria-pressed="false">Open all notes</button>'
           + '<button class="blur-toggle star-toggle" type="button">Star all</button>'
-          + sortControl(group.id, WORD_SORT_OPTIONS)
           + '</div>'
           + '<div class="table-wrap"><table><thead><tr>'
           + '<th class="vocab-note-head"><span class="sr-only">Word details</span></th>'
@@ -4562,7 +4704,8 @@ html.has-quiz-popout .utility-controls { display: none; }
         });
         const label = document.getElementById("refModeLabel");
         if (label) label.textContent = REF_MODE_LABELS[refMode];
-        paintCount("");
+        paintCount();
+        paintSelected("");
       }
 
       function fillRows(section) {
@@ -4570,8 +4713,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         if (body.dataset.filled === "true") return;
         const group = REF_GROUP_BY_ID.get(section.dataset.sectionId);
         if (!group) return;
-        body.innerHTML = sortRows(group.words, sortFor(section.dataset.sectionId, WORD_SORT_OPTIONS), WORD_SORTS)
-          .map(entry => row(section, entry)).join("");
+        body.innerHTML = group.words.map(entry => row(section, entry)).join("");
         body.dataset.filled = "true";
         paintSectionRatings(section);
         applyBlur(section);
@@ -4703,58 +4845,60 @@ html.has-quiz-popout .utility-controls { display: none; }
       }
       function syncStarToggles() {
         host.querySelectorAll(".vocab-category").forEach(section => syncStarToggle(section));
+        const current = host.querySelector(".vocab-category.is-selected");
+        if (current) handOff(current.dataset.sectionId);
       }
 
-      /* ---- sort ------------------------------------------------------------
-         Changing a section's sort rebuilds that section's rows and nothing
-         else, then re-runs the search so a filtered view stays filtered. */
-      host.addEventListener("change", event => {
-        const select = event.target.closest(".sort-select");
-        if (!select) return;
-        const section = select.closest(".vocab-category");
-        sectionSort[select.dataset.sortFor] = select.value;
-        saveSectionSort();
-        const body = section.querySelector("tbody");
-        body.innerHTML = "";
-        body.dataset.filled = "false";
-        fillRows(section);
-        if (search.value.trim()) runSearch();
-      });
-
-      /* ---- search ---------------------------------------------------------- */
-      function paintCount(term) {
-        const total = BANK_WORDS.length;
-        if (!term) {
-          counter.textContent = plural(total, "word", "words") + " · grouped by " + REF_MODE_LABELS[refMode].toLowerCase();
-          return;
-        }
-        let shown = 0;
-        host.querySelectorAll(".vocab-category").forEach(section =>
-          { shown += section.querySelectorAll("tbody tr:not(.vocab-note-row):not(.is-hidden)").length; });
-        counter.textContent = shown + " matching " + (shown === 1 ? "row" : "rows");
+      /* ---- the count above the bank ------------------------------------- */
+      function paintCount() {
+        counter.textContent = plural(BANK_WORDS.length, "word", "words") + " · grouped by " + REF_MODE_LABELS[refMode].toLowerCase();
       }
 
-      function runSearch() {
-        const term = search.value.trim().toLowerCase();
+      /* ---- one section at a time --------------------------------------------
+         The island (islands/wordbank.tsx) shows a tab per workbook and a
+         Momentum Rail of its sections, and says which one to show with a
+         "ui-select" event; the page keeps which, per grouping. */
+      function selectedKey() { return SECTION_KEY + ":" + refMode; }
+      function readSelected() {
+        try { return localStorage.getItem(selectedKey()) || ""; } catch (_) { return ""; }
+      }
+      function paintSelected(id) {
+        let chosen = REF_GROUP_BY_ID.has(id) ? id : readSelected();
+        if (!REF_GROUP_BY_ID.has(chosen)) chosen = REF_GROUP_BY_ID.keys().next().value || "";
+        try { localStorage.setItem(selectedKey(), chosen); } catch (_) {}
         host.querySelectorAll(".vocab-category").forEach(section => {
-          if (term) fillRows(section);
-          let visible = 0;
-          section.querySelectorAll("tbody tr:not(.vocab-note-row)").forEach(tr => {
-            const match = !term || (tr.dataset.search || "").indexOf(term) >= 0;
-            tr.classList.toggle("is-hidden", !match);
-            const noteRow = tr.nextElementSibling;
-            if (noteRow && noteRow.classList.contains("vocab-note-row")) {
-              noteRow.classList.toggle("is-hidden", !match);
-              if (!match) setNote(tr.querySelector(".vocab-note-toggle"), false);
-            }
-            if (match) visible += 1;
-          });
-          section.classList.toggle("is-hidden", Boolean(term) && visible === 0);
-          if (term && visible) section.open = true;
-          syncNotesToggle(section);
+          const on = section.dataset.sectionId === chosen;
+          section.classList.toggle("is-selected", on);
+          if (on && host.classList.contains("ui-single")) { section.open = true; fillRows(section); }
         });
-        paintCount(term);
+        handOff(chosen);
       }
+      function stars3(group) { return group.words.filter(entry => ratingOf(entry.id) === MAX_STAR).length; }
+      function handOff(chosen) {
+        const groups = [...REF_GROUP_BY_ID.values()];
+        uiData(host, {
+          mode: refMode,
+          selected: chosen,
+          books: BOOKS.filter(book => groups.some(group => group.book === book.id))
+            .map(book => ({ id: book.id, title: book.ko, sub: book.en })),
+          groups: groups.map(group => {
+            const parts = String(group.short || group.label).split(" · ");
+            const head = parts[0].match(/^(\d+)\.\s*(.*)$/);
+            return {
+              id: group.id, book: group.book,
+              num: head ? head[1] : "", ko: head ? head[2] : parts[0],
+              en: parts.slice(1).join(" · "),
+              count: group.words.length, mastered: stars3(group)
+            };
+          })
+        });
+      }
+      host.addEventListener("ui-select", event => paintSelected(String(event.detail || "")));
+      /* A closed summary in single mode would hide the only section. */
+      host.addEventListener("click", event => {
+        const summary = event.target.closest(".vocab-category > summary");
+        if (summary && host.classList.contains("ui-single")) event.preventDefault();
+      });
 
       /* ---- one delegated listener for the whole bank ----------------------- */
       host.addEventListener("click", event => {
@@ -4834,17 +4978,8 @@ html.has-quiz-popout .utility-controls { display: none; }
           other.setAttribute("aria-pressed", String(on));
         });
         render();
-        if (search.value.trim()) runSearch();
       });
 
-      document.getElementById("wordbankExpand").addEventListener("click", () => {
-        host.querySelectorAll(".vocab-category").forEach(section => { section.open = true; fillRows(section); });
-      });
-      document.getElementById("wordbankCollapse").addEventListener("click", () => {
-        host.querySelectorAll(".vocab-category").forEach(section => { section.open = false; });
-      });
-
-      search.addEventListener("input", runSearch);
       render();
     }
 
@@ -5419,6 +5554,7 @@ html.has-quiz-popout .utility-controls { display: none; }
     }
 
     function startVocabTest(options) {
+      dropFinishWidgets();
       const kind = (options && options.kind) || "typed";
       const settings = kind === "typed" ? readVocabSettings() : koreanAnswerSettings(readVocabSettings(), kind);
       if (kind !== "typed" && !settings.promptLangs.length) {
@@ -5599,12 +5735,17 @@ html.has-quiz-popout .utility-controls { display: none; }
     function showHandwritingPad(zone, entry, direction) {
       let penOnly = false;
       try { penOnly = localStorage.getItem(PEN_ONLY_KEY) === "1"; } catch (_) {}
-      zone.innerHTML = '<div class="hw">'
-        + '<div class="hw-pad-wrap"><canvas class="hw-pad" aria-label="Writing area"></canvas>'
-        + '<span class="hw-hint" aria-hidden="true">Write here</span></div>'
+      /* With the bundle, Kokonut's Signature Pad (no line) is the writing
+         area and carries its own Undo and Clear; without it, the canvas. */
+      const signature = Boolean(window.KoreanUI && window.KoreanUI.signaturePad);
+      zone.innerHTML = '<div class="hw' + (signature ? " hw-signature" : "") + '">'
+        + (signature
+          ? '<div class="hw-sig"></div>'
+          : '<div class="hw-pad-wrap"><canvas class="hw-pad" aria-label="Writing area"></canvas>'
+            + '<span class="hw-hint" aria-hidden="true">Write here</span></div>')
         + '<div class="hw-tools">'
-        + '<button class="btn secondary small hw-undo" type="button" disabled>Undo stroke</button>'
-        + '<button class="btn secondary small hw-clear" type="button" disabled>Clear</button>'
+        + (signature ? "" : '<button class="btn secondary small hw-undo" type="button" disabled>Undo stroke</button>'
+          + '<button class="btn secondary small hw-clear" type="button" disabled>Clear</button>')
         + '<label class="hw-pen-only"><input type="checkbox"' + (penOnly ? " checked" : "") + '>'
         + '<span>Pen only</span></label>'
         + '<button class="btn primary hw-reveal" type="button">Reveal answer</button>'
@@ -5623,19 +5764,25 @@ html.has-quiz-popout .utility-controls { display: none; }
       const clear = zone.querySelector(".hw-clear");
       const reveal = zone.querySelector(".hw-reveal");
       const answer = zone.querySelector(".hw-answer");
-      pad = window.HandwritingPad.create(zone.querySelector(".hw-pad"), {
-        penOnly,
-        color: () => getComputedStyle(document.documentElement).getPropertyValue("--surface-text").trim() || "#000",
-        onChange: current => {
-          const empty = current.isEmpty();
-          box.classList.toggle("is-written", !empty);
-          undo.disabled = empty;
-          clear.disabled = empty;
-        }
-      });
-
-      undo.addEventListener("click", () => pad && pad.undo());
-      clear.addEventListener("click", () => pad && pad.clear());
+      if (signature) {
+        pad = window.KoreanUI.signaturePad(zone.querySelector(".hw-sig"), {
+          penOnly,
+          onStrokes: count => box.classList.toggle("is-written", count > 0)
+        });
+      } else {
+        pad = window.HandwritingPad.create(zone.querySelector(".hw-pad"), {
+          penOnly,
+          color: () => getComputedStyle(document.documentElement).getPropertyValue("--surface-text").trim() || "#000",
+          onChange: current => {
+            const empty = current.isEmpty();
+            box.classList.toggle("is-written", !empty);
+            undo.disabled = empty;
+            clear.disabled = empty;
+          }
+        });
+        undo.addEventListener("click", () => pad && pad.undo());
+        clear.addEventListener("click", () => pad && pad.clear());
+      }
       zone.querySelector(".hw-pen-only input").addEventListener("change", event => {
         const on = event.target.checked;
         if (pad) pad.setPenOnly(on);
@@ -5645,8 +5792,8 @@ html.has-quiz-popout .utility-controls { display: none; }
         if (vocabState.locked || vocabState.finished) return;
         if (pad) pad.lock();
         box.classList.add("is-revealed");
-        undo.disabled = true;
-        clear.disabled = true;
+        if (undo) undo.disabled = true;
+        if (clear) clear.disabled = true;
         reveal.classList.add("hidden");
         answer.classList.remove("hidden");
         const got = answer.querySelector(".hw-got");
@@ -5696,6 +5843,7 @@ html.has-quiz-popout .utility-controls { display: none; }
     }
 
     function lockVocabQuestion(correct, given) {
+      vocabState.lastCorrect = Boolean(correct);
       const settings = vocabState.settings;
       const entry = vocabState.words[vocabState.i];
       const direction = vocabState.directions[vocabState.i];
@@ -5800,15 +5948,23 @@ html.has-quiz-popout .utility-controls { display: none; }
       paintVocabScore();
     }
 
+    /* The answered card flies off the deck — right if it went right, left if
+       not — as the next question is drawn (islands/quiz.tsx). */
+    function throwQuestion() {
+      if (window.KoreanUI) window.KoreanUI.throwCard($v(".quiz-card"), vocabState.lastCorrect === false ? -1 : 1);
+    }
+
     function nextVocabQuestion() {
       if (vocabState.retry) {
         vocabState.retry = false;
+        throwQuestion();
         showVocabQuestion();
         return;
       }
       if (vocabState.run === "spaced") {
         if (vocabState.pending !== null) gradeSpacedCard(vocabState.pending);
         if (!queueSpacedQuestion()) { finishVocabTest(""); return; }
+        throwQuestion();
         showVocabQuestion();
         return;
       }
@@ -5817,7 +5973,15 @@ html.has-quiz-popout .utility-controls { display: none; }
         return;
       }
       vocabState.i += 1;
+      throwQuestion();
       showVocabQuestion();
+    }
+
+    /* React pieces mounted into the results, unmounted before the next. */
+    let finishWidgets = [];
+    function dropFinishWidgets() {
+      finishWidgets.forEach(widget => { try { widget.destroy(); } catch (_) {} });
+      finishWidgets = [];
     }
 
     function finishVocabTest(note) {
@@ -5897,21 +6061,80 @@ html.has-quiz-popout .utility-controls { display: none; }
         + '<button class="btn secondary change-setup" type="button">Change setup</button>'
         + '</div>';
 
+      /* With the bundle (islands/quiz.tsx): the summary prints as a Receipt
+         Printer, and the star changes save with a Particle Button. */
+      dropFinishWidgets();
+      const ui = window.KoreanUI;
+      if (ui && ui.receipt) {
+        const host = document.createElement("div");
+        host.className = "finish-receipt";
+        finishEl.querySelector("h4").insertAdjacentElement("afterend", host);
+        finishEl.classList.add("has-receipt");
+        const lines = [
+          { label: "Correct", value: right + " / " + answered },
+          { label: "Questions answered", value: answered + (answered < total ? " of " + total : "") }
+        ];
+        if (spacedStats) lines.push({ label: "Carried through", value: spacedStats.retired + " / " + spacedStats.total });
+        /* Only the words answered wrong: a test ended early leaves the rest unasked. */
+        const wrongIds = new Set();
+        const wrong = vocabState.words.filter((entry, index) => {
+          const result = vocabState.results[index];
+          if (!result || result.correct || wrongIds.has(entry.id)) return false;
+          wrongIds.add(entry.id);
+          return true;
+        });
+        if (wrong.length) {
+          lines.push({ label: "", tone: "rule" }, { label: "Missed", tone: "muted" });
+          wrong.slice(0, 6).forEach(entry => lines.push({ label: entry.ko, value: String(field === "usage" ? entry.us : entry.en).slice(0, 18), lang: "ko" }));
+          if (wrong.length > 6) lines.push({ label: "+ " + (wrong.length - 6) + " more below", tone: "muted" });
+        }
+        lines.push({ label: "", tone: "rule" }, { label: "Score", value: (answered ? Math.round((right / answered) * 100) : 0) + "%", tone: "strong" });
+        finishWidgets.push(ui.receipt(host, {
+          title: FIELD_LABELS[field] + " test",
+          subtitle: note || (vocabState.run === "spaced" ? "Spaced run" : "Regular run"),
+          lines,
+          footer: percent >= 90 ? "잘했어요! Well done" : percent >= 60 ? "Keep going · 화이팅" : "Review and try again"
+        }));
+      } else {
+        finishEl.classList.remove("has-receipt");
+      }
+
       const starActions = finishEl.querySelector(".star-change-actions");
       if (starActions) {
-        const decide = keep => {
-          if (keep) {
-            proposals.forEach(change => setRating(change.entry.id, change.to, {
-              cleanDay: change.cleanDay,
-              manual: change.to === change.from ? undefined : false
-            }));
-            repaintRatings();
-          }
+        const apply = () => {
+          proposals.forEach(change => setRating(change.entry.id, change.to, {
+            cleanDay: change.cleanDay,
+            manual: change.to === change.from ? undefined : false
+          }));
+          repaintRatings();
+        };
+        const settle = keep => {
+          if (!starActions.isConnected) return;
           starActions.outerHTML = '<p class="wordbank-count"><strong>'
             + (keep ? "Star changes saved." : "Star changes rejected — nothing was written.") + "</strong></p>";
         };
-        starActions.querySelector(".confirm-stars").addEventListener("click", () => decide(true));
-        starActions.querySelector(".reject-stars").addEventListener("click", () => decide(false));
+        const confirm = starActions.querySelector(".confirm-stars");
+        if (ui && ui.particle) {
+          const host = document.createElement("span");
+          host.className = "particle-host";
+          confirm.insertAdjacentElement("beforebegin", host);
+          confirm.classList.add("hidden");
+          let saved = false;
+          finishWidgets.push(ui.particle(host, {
+            label: "Save star changes",
+            successLabel: "Saved",
+            onClick: () => {
+              if (saved) return undefined;
+              saved = true;
+              apply();
+              starActions.querySelector(".reject-stars").disabled = true;
+              return new Promise(resolve => setTimeout(resolve, 450));
+            },
+            onSuccess: () => setTimeout(() => settle(true), 1500)
+          }));
+        }
+        confirm.addEventListener("click", () => { apply(); settle(true); });
+        starActions.querySelector(".reject-stars").addEventListener("click", () => settle(false));
       }
       const kind = vocabState.kind;
       finishEl.querySelector(".again").addEventListener("click", () => startVocabTest({ kind }));

@@ -27,6 +27,7 @@ export function mountTabs(host: HTMLElement) {
     title: section.dataset.tabTitle || section.dataset.tab || "",
     content: (
       <div
+        className="ui-page-content"
         ref={(el) => {
           if (el && section.parentElement !== el) el.appendChild(section);
         }}

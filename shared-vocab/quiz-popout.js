@@ -282,6 +282,12 @@
      disappeared, the button beside it would slide under the finger that is
      about to tap again. */
   function confirmEnd(button, onEnd) {
+    /* A Hold Button (islands/quiz.tsx) held to the end is the confirmation
+       already: it marks the button data-held before clicking it. */
+    if (button.dataset.held === "1") {
+      onEnd();
+      return;
+    }
     const bar = button.closest(".runtime-bar");
     const panel = bar && bar.querySelector(".end-confirm");
     if (!panel) {
