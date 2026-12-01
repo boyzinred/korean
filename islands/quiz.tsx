@@ -14,11 +14,13 @@ import { mount } from "./mount";
 
      KoreanUI.throwCard(card, dir)      Throw Deck: the answered card flies off
                                         (right if right, left if missed) and
-                                        the next rises from the deck
+                                        the next rises from the deck (most
+                                        pages get this on their own, through
+                                        islands/quiz-auto.tsx)
      KoreanUI.signaturePad(host, opts)  Signature Pad (no line) for handwriting
      KoreanUI.receipt(host, props)      Receipt Printer for the results
      KoreanUI.particle(host, props)     Particle Button for saving changes
-   Wired on their own:
+   Wired on their own, on every page (see islands/quiz-auto.tsx for more):
      [data-ui-deck]                     the ghost cards behind a quiz card
      .end-early                         Hold Button: hold to end the test
      select.menu-passes                 Cart Button stepper for the length */
@@ -56,15 +58,14 @@ function deckUp(card: HTMLElement) {
   wrap.appendChild(card);
 }
 
-/* Called by the page just before it draws the next question into `card`:
-   a snapshot of the answered card is thrown off, and the card itself (with
-   the new question, drawn right after this returns) rises from slot 1. */
-function throwCard(card: HTMLElement | null, dir: number) {
-  if (!card || !card.isConnected || reduced() || card.offsetParent === null) return;
-  deckUp(card);
+/* A still copy of the card as it is now, to throw once the page has drawn
+   the next question into the card itself. */
+export function snapshot(card: HTMLElement): HTMLElement | null {
+  if (!card.isConnected || reduced() || card.offsetParent === null) return null;
   const box = card.getBoundingClientRect();
   const snap = card.cloneNode(true) as HTMLElement;
   snap.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+  snap.querySelectorAll(".ui-root").forEach((el) => el.classList.remove("ui-root"));
   const inputs = card.querySelectorAll<HTMLInputElement>("input");
   snap.querySelectorAll<HTMLInputElement>("input").forEach((input, i) => {
     input.value = inputs[i]?.value ?? "";
@@ -90,9 +91,15 @@ function throwCard(card: HTMLElement | null, dir: number) {
     zIndex: "60",
     pointerEvents: "none",
   });
+  return snap;
+}
+
+/* Throws the snapshot off (right if the answer went right, left if not)
+   and lets the card, now holding the next question, rise from the deck. */
+export function fly(snap: HTMLElement, card: HTMLElement, dir: number) {
   document.body.appendChild(snap);
   const side = dir >= 0 ? 1 : -1;
-  const distance = window.innerWidth * 0.75 + box.width;
+  const distance = window.innerWidth * 0.75 + snap.offsetWidth;
   animate(snap, { x: side * distance, y: 60, rotate: side * 18, opacity: 0.2 }, { ...FLIGHT, velocity: 1600 }).then(() => snap.remove());
   window.setTimeout(() => snap.remove(), 1600);
   requestAnimationFrame(() => {
@@ -100,15 +107,19 @@ function throwCard(card: HTMLElement | null, dir: number) {
   });
 }
 
-function wireDecks(root: ParentNode = document) {
+function throwCard(card: HTMLElement | null, dir: number) {
+  if (!card) return;
+  deckUp(card);
+  const snap = snapshot(card);
+  if (snap) fly(snap, card, dir);
+}
+
+export function wireDecks(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>("[data-ui-deck]").forEach(deckUp);
 }
 
-/* Only quizzes that opted in with a [data-ui-deck] card get the rest. */
 function scoped<T extends HTMLElement>(root: ParentNode, selector: string): T[] {
-  return Array.from(root.querySelectorAll<HTMLElement>("[data-ui-deck]")).flatMap((card) =>
-    Array.from(card.closest(".exercise")?.querySelectorAll<T>(selector) ?? [])
-  );
+  return Array.from(root.querySelectorAll<T>(selector));
 }
 
 /* ---- hold to end ----------------------------------------------------------- */
@@ -116,7 +127,7 @@ function scoped<T extends HTMLElement>(root: ParentNode, selector: string): T[] 
 /* The page's End test early button stays (its listener runs the end); the
    Hold Button sits over it, and a full hold clicks it marked as already
    confirmed (QuizPopout.confirmEnd skips its Keep going / End test row). */
-function wireHolds(root: ParentNode = document) {
+export function wireHolds(root: ParentNode = document) {
   scoped<HTMLButtonElement>(root, "button.end-early:not([data-ui-held-wired])").forEach((button) => {
     button.dataset.uiHeldWired = "1";
     const host = document.createElement("span");
@@ -183,7 +194,7 @@ function Length({ select }: { select: HTMLSelectElement }) {
   );
 }
 
-function wireLengths(root: ParentNode = document) {
+export function wireLengths(root: ParentNode = document) {
   scoped<HTMLSelectElement>(root, "select.menu-passes:not([data-ui-native])").forEach((select) => {
     select.setAttribute("data-ui-native", "");
     select.classList.add("ui-native-select");
@@ -200,13 +211,18 @@ interface PadOptions {
   penOnly?: boolean;
   hint?: string;
   onStrokes?: (count: number) => void;
+  /** The page's own Undo / Clear buttons drive the pad, so it has no footer. */
+  footer?: boolean;
+  height?: number;
 }
 
-function Pad({ opts, locked }: { opts: PadOptions; locked: boolean }) {
+function Pad({ opts, locked, control }: { opts: PadOptions; locked: boolean; control: PadControl }) {
   return (
     <SignaturePad
       className="max-w-none"
-      height={260}
+      controlRef={control}
+      height={opts.height ?? 260}
+      showFooter={opts.footer !== false}
       hint={opts.hint ?? "Write here"}
       ink={() => getComputedStyle(document.documentElement).getPropertyValue("--surface-text").trim() || "#000"}
       label="Writing area"
@@ -220,8 +236,11 @@ function Pad({ opts, locked }: { opts: PadOptions; locked: boolean }) {
   );
 }
 
+type PadControl = { current: { undo: () => void; clear: () => void } | null };
+
 function signaturePad(host: HTMLElement, opts: PadOptions = {}) {
   let count = 0;
+  const control: PadControl = { current: null };
   const options = {
     ...opts,
     onStrokes: (n: number) => {
@@ -229,13 +248,15 @@ function signaturePad(host: HTMLElement, opts: PadOptions = {}) {
       opts.onStrokes?.(n);
     },
   };
-  const root: Root = mount(host, <Pad locked={false} opts={options} />);
+  const root: Root = mount(host, <Pad control={control} locked={false} opts={options} />);
   return {
     isEmpty: () => count === 0,
-    lock: () => root.render(<Pad locked opts={options} />),
+    undo: () => control.current?.undo(),
+    clear: () => control.current?.clear(),
+    lock: () => root.render(<Pad control={control} locked opts={options} />),
     setPenOnly: (on: boolean) => {
       options.penOnly = on;
-      root.render(<Pad locked={false} opts={options} />);
+      root.render(<Pad control={control} locked={false} opts={options} />);
     },
     destroy: () => root.unmount(),
   };
@@ -249,7 +270,7 @@ interface ReceiptProps {
   footer?: string;
 }
 
-function receipt(host: HTMLElement, props: ReceiptProps) {
+export function receipt(host: HTMLElement, props: ReceiptProps) {
   const root = mount(
     host,
     <ReceiptPrinter
@@ -274,7 +295,7 @@ interface ParticleProps {
   onSuccess?: () => void;
 }
 
-function particle(host: HTMLElement, props: ParticleProps) {
+export function particle(host: HTMLElement, props: ParticleProps) {
   const root = mount(
     host,
     <ParticleButton onClick={props.onClick} onSuccess={props.onSuccess} pendingLabel={props.pendingLabel ?? "Saving"} successLabel={props.successLabel ?? "Saved"}>
@@ -297,7 +318,4 @@ declare global {
 
 export function setUpQuiz() {
   window.KoreanUI = { throwCard, signaturePad, receipt, particle };
-  wireDecks();
-  wireHolds();
-  wireLengths();
 }

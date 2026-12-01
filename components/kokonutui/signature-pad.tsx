@@ -172,6 +172,10 @@ export interface SignaturePadProps {
   penOnly?: boolean;
   /** Edited for this site: called with the stroke count after each change. */
   onStrokes?: (count: number) => void;
+  /** Edited for this site: leave out the footer (status, Undo, Clear). */
+  showFooter?: boolean;
+  /** Edited for this site: Undo and Clear for buttons outside the pad. */
+  controlRef?: { current: { undo: () => void; clear: () => void } | null };
 }
 
 export default function SignaturePad({
@@ -187,6 +191,8 @@ export default function SignaturePad({
   locked = false,
   penOnly = false,
   onStrokes,
+  showFooter = true,
+  controlRef,
 }: SignaturePadProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -497,6 +503,17 @@ export default function SignaturePad({
     }
   };
 
+  // Edited for this site: Undo and Clear for the page's own buttons.
+  useEffect(() => {
+    if (!controlRef) {
+      return;
+    }
+    controlRef.current = { undo, clear };
+    return () => {
+      controlRef.current = null;
+    };
+  }, [controlRef, undo, clear]);
+
   // Edited for this site: a themed ink follows a theme switch.
   useEffect(() => {
     if (!ink) {
@@ -568,6 +585,7 @@ export default function SignaturePad({
           tabIndex={0}
         />
       </div>
+      {showFooter && (
       <div className="flex items-center justify-between gap-3 border-zinc-200 border-t px-4 py-2.5 dark:border-zinc-800">
         <p aria-live="polite" className="truncate text-sm text-zinc-500">
           {count ? statusDone : statusEmpty}
@@ -591,6 +609,7 @@ export default function SignaturePad({
           </button>
         </div>
       </div>
+      )}
     </div>
   );
 }

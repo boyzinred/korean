@@ -38,3 +38,12 @@ After `shadcn add`, a component needs three things before it fits:
 
 Keep `package.json` without `"type": "module"`: the `shared-vocab/*.js`
 scripts and their tests are CommonJS.
+
+### Shared design layer
+
+`shared-vocab/site-design.css` is linked last in every page's `<head>`, after
+the page's own `<style>`, so it wins at equal specificity. Site-wide looks
+(button radius, collapse icons, word lists, quiz cards and menus, the answer
+diff, the nav pair) live there rather than in each page. The islands that
+read the pages' shared markup (quiz card, results, progress, banks) run on
+every DOM change from `islands/main.tsx`; they must stay idempotent.

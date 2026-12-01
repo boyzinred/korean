@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import CarouselCards, { type RailItem } from "@/components/kokonutui/carousel-cards";
 import SmoothTab from "@/components/kokonutui/smooth-tab";
 import { remember, useHostData } from "./bridge";
@@ -131,12 +131,142 @@ function WordBank({ host }: { host: HTMLElement }) {
 
 export function mountWordBank() {
   const host = document.getElementById("wordbankGroups");
-  if (!host || !host.closest("#wordbank")) return;
+  /* Only the TOPIK I Complete Guide hands its bank over (data-ui); the
+     rest go through mountGenericBanks. */
+  if (!host || !host.closest("#wordbank") || host.dataset.ui === undefined) return;
   const root = document.createElement("div");
   root.className = "ui-wordbank";
   host.insertAdjacentElement("beforebegin", root);
   host.classList.add("ui-single");
+  host.parentElement?.classList.add("ui-bank-scope");
+  host.dataset.uiBank = "1";
   mount(root, <WordBank host={host} />);
   /* The page drew before the island was up: show its one section now. */
   host.dispatchEvent(new CustomEvent("ui-select", { detail: "" }));
+}
+
+/* ---- every other bank ------------------------------------------------------
+   The other pages' banks (#…Groups holding .vocab-category sections) get the
+   same view without their scripts handing anything over: the sections are
+   read off the page. Sections filed under an outline (GuideOutline) get a
+   tab per innermost heading; the rest share one rail. Opening the picked
+   section is what makes the page fill its rows (its "toggle" listener). */
+
+interface Found {
+  id: string;
+  tab: string;
+  title: string;
+  sub: string;
+  count: string;
+}
+
+function readSections(host: HTMLElement): Found[] {
+  return Array.from(host.querySelectorAll<HTMLDetailsElement>(".vocab-category")).map((section, i) => {
+    const summary = section.querySelector(":scope > summary");
+    const countEl = summary?.querySelector(".vocab-category-count");
+    const count = countEl?.textContent?.trim() ?? "";
+    const full = (summary?.textContent ?? "").replace(count, "").trim();
+    const [title, ...rest] = full.split(" · ");
+    const node = section.closest(".outline-node");
+    const head = node?.querySelector(":scope > .outline-head");
+    const parentTag = node?.parentElement?.closest(".outline-node")?.querySelector(":scope > .outline-head .outline-tag, :scope > .outline-head");
+    const tab = head ? `${(parentTag?.textContent ?? "").trim().split(/\s+/).slice(0, 2).join(" ")} · ${(head.querySelector(".outline-tag")?.textContent ?? head.childNodes[head.childNodes.length - 1]?.textContent ?? head.textContent ?? "").trim()}`.replace(/^ · /, "") : "";
+    if (!section.dataset.sectionId) section.dataset.sectionId = `section-${i}`;
+    return { id: section.dataset.sectionId, tab, title: title || full, sub: rest.join(" · "), count };
+  });
+}
+
+function useSections(host: HTMLElement) {
+  const [list, setList] = useState(() => readSections(host));
+  useEffect(() => {
+    let frame = 0;
+    const watch = new MutationObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setList(readSections(host)));
+    });
+    watch.observe(host, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, [host]);
+  return list;
+}
+
+function showOnly(host: HTMLElement, id: string) {
+  host.querySelectorAll<HTMLDetailsElement>(".vocab-category").forEach((section) => {
+    const on = section.dataset.sectionId === id;
+    section.classList.toggle("is-selected", on);
+    if (on && !section.open) section.open = true;
+  });
+}
+
+function GenericBank({ host }: { host: HTMLElement }) {
+  const sections = useSections(host);
+  const key = `korean.bankPick:${location.pathname}:${host.id}`;
+  const [picked, setPicked] = useState(() => remember(key) ?? "");
+  const current = sections.some((s) => s.id === picked) ? picked : (sections[0]?.id ?? "");
+  useEffect(() => {
+    if (current) showOnly(host, current);
+  });
+  if (sections.length < 2) return null;
+  const pick = (id: string) => {
+    remember(key, id);
+    setPicked(id);
+  };
+  const tabs = [...new Set(sections.map((s) => s.tab))];
+  const railFor = (list: Found[], name: string) => (
+    <CarouselCards
+      className="py-0"
+      eyebrow={name}
+      initialIndex={Math.max(0, list.findIndex((s) => s.id === current))}
+      items={list.map((s) => ({
+        id: s.id,
+        title: s.title,
+        location: s.sub || s.count,
+        meta: s.sub ? s.count : undefined,
+        art: (
+          <div className="relative flex h-full w-full flex-col justify-end overflow-hidden bg-zinc-100 p-4 dark:bg-zinc-800">
+            <span className="relative line-clamp-3 font-semibold text-xl text-zinc-900 leading-tight tracking-tight dark:text-zinc-50" lang="ko">
+              {s.title}
+            </span>
+          </div>
+        ),
+        selected: s.id === current,
+      }))}
+      key={`${name}-${list.length}-${list[0]?.id ?? ""}`}
+      onSelect={(item) => pick(item.id)}
+      title="Sections"
+    />
+  );
+  if (tabs.length < 2) return railFor(sections, `${sections.length} sections`);
+  const currentTab = sections.find((s) => s.id === current)?.tab ?? tabs[0];
+  return (
+    <SmoothTab
+      className="max-w-none"
+      defaultTabId={currentTab}
+      items={tabs.map((tab) => ({ id: tab, title: tab, content: railFor(sections.filter((s) => s.tab === tab), tab) }))}
+      label="Groups"
+      onChange={(tab) => {
+        const first = sections.find((s) => s.tab === tab);
+        if (first && sections.find((s) => s.id === current)?.tab !== tab) pick(first.id);
+      }}
+      panelClassName="border-0 bg-transparent rounded-none"
+      panelInnerClassName="px-0 pt-1 pb-0"
+    />
+  );
+}
+
+export function mountGenericBanks() {
+  document.querySelectorAll<HTMLElement>('main [id$="Groups"]').forEach((host) => {
+    if (host.dataset.ui !== undefined || host.dataset.uiBank || host.classList.contains("ui-single")) return;
+    host.dataset.uiBank = "1";
+    const root = document.createElement("div");
+    root.className = "ui-wordbank";
+    host.insertAdjacentElement("beforebegin", root);
+    host.classList.add("ui-single");
+    host.parentElement?.classList.add("ui-bank-scope");
+    /* The one section showing can't be folded shut. */
+    host.addEventListener("click", (event) => {
+      if ((event.target as Element).closest(".vocab-category > summary")) event.preventDefault();
+    });
+    mount(root, <GenericBank host={host} />);
+  });
 }

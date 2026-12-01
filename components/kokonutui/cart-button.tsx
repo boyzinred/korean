@@ -256,7 +256,7 @@ export function AddToCartButton({
       <motion.div
         animate={{ width: open ? WIDTH_OPEN : WIDTH_CLOSED }}
         className={cn(
-          "relative h-9 overflow-hidden rounded-full ring-1 transition-colors duration-200 motion-reduce:transition-none",
+          "relative h-9 overflow-hidden rounded-md ring-1 transition-colors duration-200 motion-reduce:transition-none",
           open
             ? "bg-zinc-900 text-white ring-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:ring-zinc-100"
             : "bg-white text-zinc-900 shadow-xs ring-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-800 dark:hover:bg-zinc-800/70"
@@ -286,7 +286,7 @@ export function AddToCartButton({
             <motion.button
               animate={{ opacity: 1, x: 0 }}
               aria-label={value === 1 ? `Remove ${name}` : `One less ${name}`}
-              className="absolute inset-y-0 left-0 flex w-9 items-center justify-center rounded-full outline-none transition-colors duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-inset active:bg-white/20 dark:active:bg-black/10 dark:focus-visible:ring-black/30 dark:hover:bg-black/5"
+              className="absolute inset-y-0 left-0 flex w-9 items-center justify-center rounded-md outline-none transition-colors duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-inset active:bg-white/20 dark:active:bg-black/10 dark:focus-visible:ring-black/30 dark:hover:bg-black/5"
               initial={{ opacity: 0, x: 16 }}
               onClick={keyStep(-1)}
               onLostPointerCapture={stopHold}
@@ -330,7 +330,7 @@ export function AddToCartButton({
               aria-disabled={atMax}
               aria-label={`One more ${name}`}
               className={cn(
-                "absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-full outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-inset dark:focus-visible:ring-black/30",
+                "absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-md outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-inset dark:focus-visible:ring-black/30",
                 atMax
                   ? "text-white/40 dark:text-zinc-900/35"
                   : "hover:bg-white/10 active:bg-white/20 dark:active:bg-black/10 dark:hover:bg-black/5"
@@ -349,7 +349,7 @@ export function AddToCartButton({
         ) : (
           <button
             aria-label={`${label} ${name} to cart`}
-            className="absolute inset-0 flex items-center justify-end rounded-full outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/20 focus-visible:ring-inset dark:focus-visible:ring-white/25"
+            className="absolute inset-0 flex items-center justify-end rounded-md outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/20 focus-visible:ring-inset dark:focus-visible:ring-white/25"
             onClick={add}
             ref={addRef}
             type="button"

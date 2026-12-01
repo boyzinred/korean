@@ -7,7 +7,7 @@
   <script src="./shared-vocab/cloud-config.js"></script>
   <script src="./shared-vocab/cloud-sync.js?v=1.4.0"></script>
   <script src="./shared-vocab/study-log.js?v=1.1.0"></script>
-  <script src="./shared-vocab/bank-edits.js?v=2.0.0"></script>
+  <script src="./shared-vocab/bank-edits.js?v=2.1.0"></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1230,6 +1230,7 @@ html[data-theme='dark'] {
 }
 
 </style>
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.0.0" />
 </head>
 <body id="top">
   <header class="site-header">
@@ -1679,9 +1680,6 @@ html[data-theme='dark'] {
         parts.push("You last studied " + relDay(stats.lastDay) + ", on " + pageTitle(stats.lastPage) + ".");
       } else {
         parts.push("Nothing logged yet. Answer a few questions on any page and they'll show up here.");
-      }
-      if (stats.toReview > 0) {
-        parts.push(plural(stats.toReview, "word", "words") + " on your pages have no star yet.");
       }
       return parts.join(" ");
     }
