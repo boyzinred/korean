@@ -1,11 +1,18 @@
-import { FilePenLine, Home, LogIn, RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
-import ProfileDropdown from "@/components/kokonutui/profile-dropdown";
-import { ThemeMenu } from "./theme-menu";
+import { ChevronsUpDown } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import HoldButton from "@/components/kokonutui/hold-button";
+import { type StackPage, StackPanel } from "@/components/kokonutui/stack-panel";
+import SwitchButton from "@/components/kokonutui/switch-button";
+import { cn } from "@/lib/utils";
+import { Popover } from "./popover";
 
-/* The nav bar on every page: Home, Sign in (or your account, with Manage
-   entries, Sync now and a hold-to-confirm Sign out — Kokonut's Account Menu),
-   and the theme menu. It replaces the header's links, whatever they were. */
+/* The nav bar on every page: one profile badge. Signed out it reads Guest.
+   It opens Kokonut's Stack Panel, a settings panel that drills into pages:
+   the account (Sign in, or Manage entries and Sync now), Appearance (the
+   Switch Button for light and dark, Follow device, and a Themes page), and,
+   signed in, a hold-to-confirm Sign out. The brand on the left goes home,
+   so there is no Home button. It replaces the header's links, whatever they
+   were. */
 
 function readName() {
   try {
@@ -25,55 +32,194 @@ function useCloud() {
   const [state, setState] = useState(read);
   useEffect(() => {
     const on = () => setState(read());
-    window.addEventListener("korean-cloud-status", on);
-    window.addEventListener("storage", on);
-    window.addEventListener("korean-cloud-sync", on);
+    for (const name of ["korean-cloud-status", "storage", "korean-cloud-sync"]) window.addEventListener(name, on);
     return () => {
-      window.removeEventListener("korean-cloud-status", on);
-      window.removeEventListener("storage", on);
-      window.removeEventListener("korean-cloud-sync", on);
+      for (const name of ["korean-cloud-status", "storage", "korean-cloud-sync"]) window.removeEventListener(name, on);
     };
   }, []);
   return state;
 }
 
-export function SiteNav({ home }: { home: string }) {
+function useTheme() {
+  const read = () => ({
+    id: window.SiteTheme?.current() ?? "forest",
+    mode: window.SiteTheme?.mode() ?? "auto",
+    resolved: window.SiteTheme?.resolved() ?? "light",
+  });
+  const [state, setState] = useState(read);
+  useEffect(() => {
+    const on = () => setState(read());
+    window.addEventListener("site-theme-change", on);
+    return () => window.removeEventListener("site-theme-change", on);
+  }, []);
+  return state;
+}
+
+function Swatch({ colors }: { colors: { background: string; surface: string; primary: string } | null }) {
+  if (!colors) return null;
+  return (
+    <span aria-hidden="true" className="relative grid size-6 shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-border" style={{ background: colors.background }}>
+      <span className="absolute inset-y-0 right-0 w-1/2" style={{ background: colors.surface }} />
+      <span className="relative size-2 rounded-full" style={{ background: colors.primary }} />
+    </span>
+  );
+}
+
+function initialsOf(name: string) {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0] ?? "")
+    .join("")
+    .toUpperCase();
+}
+
+function Avatar({ name, guest }: { name: string; guest: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "grid size-8 shrink-0 select-none place-items-center rounded-full font-semibold text-[12px] tracking-wide",
+        guest ? "bg-muted text-muted-foreground ring-1 ring-border ring-inset" : "bg-fill text-on-fill"
+      )}
+    >
+      {guest ? "G" : initialsOf(name) || "?"}
+    </span>
+  );
+}
+
+export function SiteNav() {
+  const uid = useId();
   const cloud = useCloud();
-  const name = cloud.name || "You";
+  const theme = useTheme();
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const guest = !cloud.signedIn;
+  const name = guest ? "Guest" : cloud.name || "You";
+  const sub = guest ? "Not signed in" : cloud.status && cloud.status !== "Sign in" ? cloud.status : "Signed in";
+  const themes = window.SiteTheme?.THEMES ?? [];
+  const current = themes.find((t) => t.id === theme.id);
+  const go = (href: string) => () => {
+    location.href = href;
+  };
+
+  const pages: Record<string, StackPage> = {
+    root: {
+      title: name,
+      sections: [
+        guest
+          ? {
+              title: "Account",
+              rows: [{ id: "sign-in", label: "Sign in", onSelect: go("./login.html") }],
+              footer: "Your stars and progress are kept on this device until you sign in.",
+            }
+          : {
+              title: "Account",
+              rows: [
+                { id: "who", label: name, detail: sub },
+                { id: "manage", label: "Manage entries", onSelect: go("./manage-entries.html") },
+                {
+                  id: "sync",
+                  label: "Sync now",
+                  onSelect: () => {
+                    window.KoreanCloud?.syncNow().catch(() => undefined);
+                  },
+                },
+              ],
+            },
+        {
+          title: "Appearance",
+          rows: [
+            {
+              id: "dark",
+              label: theme.resolved === "dark" ? "Dark mode" : "Light mode",
+              trailing: (
+                <SwitchButton
+                  onThemeChange={(next) => window.SiteTheme?.setMode(next)}
+                  showLabel={false}
+                  size="sm"
+                  theme={theme.resolved}
+                />
+              ),
+            },
+            {
+              id: "auto",
+              label: "Follow device",
+              checked: theme.mode === "auto",
+              onSelect: () => window.SiteTheme?.setMode(theme.mode === "auto" ? theme.resolved : "auto"),
+            },
+            { id: "themes", label: "Theme", detail: current?.label ?? "", to: "themes" },
+          ],
+          footer: theme.mode === "auto" ? `Following your device: ${theme.resolved} right now.` : undefined,
+        },
+      ],
+    },
+    themes: {
+      title: "Theme",
+      sections: [
+        {
+          rows: themes.map((t) => ({
+            id: `theme-${t.id}`,
+            label: t.label,
+            selected: t.id === theme.id,
+            trailing: <Swatch colors={theme.resolved === "dark" ? t.dark : t.light} />,
+            onSelect: () => window.SiteTheme?.set(t.id),
+          })),
+          footer: "Each theme has a light and a dark half; the switch picks which.",
+        },
+      ],
+    },
+  };
+
   return (
     <nav aria-label="Site" className="ui-nav flex items-center gap-2">
-      <a className="ui-nav-button" href={home}>
-        <Home aria-hidden="true" className="size-4" />
-        <span className="ui-nav-label">Home</span>
-      </a>
-      {cloud.signedIn ? (
-        <ProfileDropdown
-          accounts={[{ id: "me", name, email: cloud.status && cloud.status !== "Sign in" ? cloud.status : "Signed in" }]}
-          compact
-          holdDuration={900}
-          items={[
-            { label: "Manage entries", icon: <FilePenLine className="size-4" />, href: "./manage-entries.html" },
-            {
-              label: "Sync now",
-              icon: <RefreshCw className="size-4" />,
-              onSelect: () => {
-                window.KoreanCloud?.syncNow().catch(() => undefined);
-              },
-            },
-          ]}
-          onSignOut={() => {
-            window.KoreanCloud?.signOut().finally(() => location.reload());
-          }}
-          showStatus={false}
-          showTheme={false}
-        />
-      ) : (
-        <a className="ui-nav-button" href="./login.html">
-          <LogIn aria-hidden="true" className="size-4" />
-          <span>Sign in</span>
-        </a>
-      )}
-      <ThemeMenu />
+      <button
+        aria-controls={open ? `${uid}-profile` : undefined}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        className="ui-profile-badge flex max-w-[15rem] items-center gap-2.5 rounded-2xl border border-border bg-background p-1 pr-2.5 text-left outline-none transition-colors duration-150 hover:border-input hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
+        onClick={() => setOpen((o) => !o)}
+        ref={triggerRef}
+        type="button"
+      >
+        <Avatar guest={guest} name={name} />
+        <span className="flex min-w-0 flex-col max-sm:hidden">
+          <span className="truncate font-medium text-foreground text-sm leading-5">{name}</span>
+          <span className="truncate text-muted-foreground text-xs leading-4">{sub}</span>
+        </span>
+        <ChevronsUpDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground max-sm:hidden" />
+      </button>
+      <Popover
+        align="end"
+        anchor={triggerRef.current}
+        className="p-0"
+        closeOnTab={false}
+        id={`${uid}-profile`}
+        label="Profile and settings"
+        onClose={() => {
+          setOpen(false);
+          triggerRef.current?.focus({ preventScroll: true });
+        }}
+        open={open}
+        width={340}
+      >
+        <StackPanel className="max-w-none rounded-none border-0" pages={pages} root="root" />
+        {guest ? null : (
+          <div className="border-border border-t p-2.5">
+            <HoldButton
+              className="w-full"
+              completeLabel="Signing out"
+              holdDuration={900}
+              onHoldComplete={() => {
+                window.KoreanCloud?.signOut().finally(() => location.reload());
+              }}
+              variant="orange"
+            >
+              Hold to sign out
+            </HoldButton>
+          </div>
+        )}
+      </Popover>
     </nav>
   );
 }

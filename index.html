@@ -1157,6 +1157,7 @@ html[data-theme='dark'] {
   border-bottom: 1px solid var(--border);
 }
 .today-tasks .dash-title { color: var(--surface-text); }
+.dashboard .dash-title { color: var(--surface-text); }
 .today-day {
   color: var(--dash-ink-soft);
   font-size: .82rem;
@@ -1235,13 +1236,12 @@ html[data-theme='dark'] {
     <div class="header-inner">
       <a class="brand" href="./index.html" lang="ko">한국어</a>
       <div class="header-actions">
-        <a class="header-link" href="./index.html">Home</a>
         <a class="header-link" href="./login.html" data-cloud-status>Sign in</a>
       </div>
     </div>
   </header>
 
-  <main class="page-main">
+  <main class="page-main" data-ui-scroll-index="h2">
     <section class="greeting" aria-labelledby="page-title">
       <p class="greeting-kicker" id="greetingDate"></p>
       <h1 id="page-title">Hi there,</h1>
@@ -1902,21 +1902,41 @@ html[data-theme='dark'] {
       $("dashReview").href = "./progress-review.html" + (banks.length ? "?bank=" + encodeURIComponent(banks.join(",")) : "");
     }
 
+    /* Hands data to the page's React island (assets/ui, islands/): JSON in
+       data-ui and a "ui-data" event. Without the bundle nothing listens and
+       the HTML written beside it is what shows. */
+    function uiData(el, data) {
+      el.dataset.ui = JSON.stringify(data);
+      el.dispatchEvent(new Event("ui-data"));
+    }
+
+    /* The dashboard's notices: drawn as a Notification Stack by the island,
+       as plain paragraphs without it. Advice from Today's Tasks joins them
+       (todayNotices, set while painting the plans). */
+    let todayNotices = [];
+    window.addEventListener("today-notices", event => {
+      todayNotices = Array.isArray(event.detail) ? event.detail : [];
+      if (state.signedIn) paintNotice();
+    });
     function paintNotice() {
       const notice = $("dashNotice");
       const queued = window.KoreanStudy ? window.KoreanStudy.queued() : 0;
-      let html = "";
+      const list = [];
       if (state.error === "missing-table") {
-        html = "<p><strong>The study log isn't set up yet.</strong> Run <code>supabase/schema.sql</code> in Supabase → SQL Editor once."
-          + " Until then your answers wait on this device"
-          + (queued ? " (" + plural(queued, "answer", "answers") + " so far)" : "") + " and nothing is lost.</p>";
+        list.push({ id: "missing-table", kind: "error", title: "The study log isn't set up yet",
+          body: "Run supabase/schema.sql in Supabase → SQL Editor once. Until then your answers wait on this device"
+            + (queued ? " (" + plural(queued, "answer", "answers") + " so far)" : "") + " and nothing is lost." });
       } else if (state.error === "network") {
-        html = "<p><strong>Couldn't reach Supabase.</strong> The stars below are this device's; the rest comes back once you're online.</p>";
+        list.push({ id: "network", kind: "offline", title: "Couldn't reach Supabase",
+          body: "The stars below are this device's; the rest comes back once you're online." });
       } else if (queued) {
-        html = "<p>" + plural(queued, "answer is", "answers are") + " still waiting to sync from this device.</p>";
+        list.push({ id: "queued-" + queued, kind: "queue", title: plural(queued, "answer", "answers") + " waiting to sync",
+          body: (queued === 1 ? "It is" : "They are") + " saved on this device and go up with the next sync." });
       }
-      notice.innerHTML = html;
-      notice.classList.toggle("hidden", !html);
+      todayNotices.forEach(item => list.push(item));
+      notice.innerHTML = list.map(item => "<p><strong>" + esc(item.title) + ".</strong> " + esc(item.body) + "</p>").join("");
+      notice.classList.toggle("hidden", !list.length);
+      uiData(notice, list);
     }
 
     function tile(label, value, note) {
@@ -1937,18 +1957,32 @@ html[data-theme='dark'] {
         const sign = delta > 0 ? "+" : delta < 0 ? "−" : "±";
         accNote = '<span class="dash-delta">' + sign + Math.abs(delta) + ' pts</span> vs the ' + esc(rangeName) + " before";
       }
-      $("dashTiles").innerHTML = [
-        tile("Streak", plural(stats.streak.current, "day", "days"),
-          "Best " + plural(stats.streak.best, "day", "days")),
-        tile("Days studied", fmtInt(stats.studiedDays) + " / " + fmtInt(state.range), "in the last " + esc(rangeName)),
-        tile("Study time", fmtDuration(t.ms),
-          stats.studiedDays ? fmtDuration(t.ms / stats.studiedDays) + " a study day" : "in the last " + esc(rangeName)),
-        tile("Questions answered", fmtInt(t.answers),
-          t.answers > t.questions ? plural(t.questions, "first try", "first tries") + " · " + plural(t.answers - t.questions, "repeat", "repeats") : "in the last " + esc(rangeName)),
-        tile("Right first time", fmtPct(t.right, t.questions), accNote),
-        tile("Words at ★★★", stats.words ? fmtInt(stats.mastered) : "—",
-          stats.words ? "of " + fmtInt(stats.words) + " · " + fmtPct(stats.mastered, stats.words) : "Pick a word bank in Customize")
-      ].join("");
+      const tiles = [
+        { id: "streak", label: "Streak", value: plural(stats.streak.current, "day", "days"),
+          note: "Best " + plural(stats.streak.best, "day", "days") },
+        { id: "days", label: "Days studied", value: fmtInt(stats.studiedDays) + " / " + fmtInt(state.range), note: "in the last " + esc(rangeName) },
+        { id: "time", label: "Study time", value: fmtDuration(t.ms),
+          note: stats.studiedDays ? fmtDuration(t.ms / stats.studiedDays) + " a study day" : "in the last " + esc(rangeName) },
+        { id: "questions", label: "Questions answered", value: fmtInt(t.answers),
+          note: t.answers > t.questions ? plural(t.questions, "first try", "first tries") + " · " + plural(t.answers - t.questions, "repeat", "repeats") : "in the last " + esc(rangeName) },
+        { id: "accuracy", label: "Right first time", value: fmtPct(t.right, t.questions), note: accNote },
+        { id: "words", label: "Words at ★★★", value: stats.words ? fmtInt(stats.mastered) : "—",
+          note: stats.words ? "of " + fmtInt(stats.words) + " · " + fmtPct(stats.mastered, stats.words) : "Pick a word bank in Customize" }
+      ];
+      $("dashTiles").innerHTML = tiles.map(item => tile(item.label, item.value, item.note)).join("");
+      /* The widget grid's extras: the last fortnight, day by day. */
+      const recent = [];
+      for (let i = 13; i >= 0; i -= 1) recent.push(stats.allDays.get(addDays(today(), -i)) || null);
+      const strip = html => String(html).replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+      const extra = {
+        streak: { kind: "dots", series: recent.map(day => (day && day.answers ? 1 : 0)) },
+        days: { kind: "meter", share: state.range ? stats.studiedDays / state.range : 0 },
+        time: { kind: "bars", series: recent.map(day => (day ? Math.round(day.ms / 60000) : 0)) },
+        questions: { kind: "bars", series: recent.map(day => (day ? day.answers : 0)) },
+        accuracy: { kind: "line", series: recent.map(day => (day && day.questions ? day.right / day.questions : -1)) },
+        words: { kind: "meter", share: stats.words ? stats.mastered / stats.words : 0 }
+      };
+      uiData($("dashTiles"), tiles.map(item => Object.assign({}, item, { note: strip(item.note) }, extra[item.id] || {})));
     }
 
     function paintHeatmap(stats) {
@@ -1976,6 +2010,7 @@ html[data-theme='dark'] {
         return '<div class="heat-cell' + (cell.day === end ? " today" : "") + '" data-level="' + levelOf(n)
           + '" data-tip="' + esc(tip) + '"></div>';
       }).join("");
+      uiData($("dashHeatmap"), { counts: counts.filter(cell => !cell.future).map(cell => (cell.tally ? cell.tally.answers : 0)), end });
       $("dashHeatmap").innerHTML = '<div class="heatmap-wrap"><div class="heatmap" role="img" aria-label="'
         + esc("Studied on " + studied + " of the last " + HEAT_WEEKS * 7 + " days") + '">' + cells + '</div></div>'
         + '<div class="heat-foot"><span>' + esc(fmtShortDate(first)) + " – today · studied " + studied + " days</span>"
@@ -2527,7 +2562,7 @@ html[data-theme='dark'] {
   <script src="./shared-vocab/spaced-session.js?v=1.3.0"></script>
   <script src="./shared-vocab/study-memory.js?v=1.0.0"></script>
   <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
-  <script src="./shared-vocab/study-plan.js?v=3.3.0"></script>
+  <script src="./shared-vocab/study-plan.js?v=3.4.0"></script>
   <script src="./shared-vocab/study-plan-store.js?v=3.1.0"></script>
   <script>
   /* -------------------------------------------------------------------------
@@ -2638,6 +2673,8 @@ html[data-theme='dark'] {
             + (stats.overdue ? " \u00b7 " + stats.overdue + " overdue" : "")
             + (stats.retention !== null ? " \u00b7 est. retention " + Math.round(stats.retention * 100) + "%" : "") + "</span>";
           if (stats.recommendSlowerIntake) {
+            adviceNotices.push({ id: "advice-" + plan.id + "-" + date, kind: "advice", title: "More is due than a review can hold",
+              body: "It has been for a few days. A day or two with just the review would let it catch up." });
             lines += '<span class="task-sub task-advice">More is due than a review can hold, and has been for a few days. A day or two with just the review would let it catch up.</span>';
           }
         }
@@ -2673,6 +2710,12 @@ html[data-theme='dark'] {
         + '<p class="today-summary"><span>Progress: ' + doneCount + " / " + day.tasks.length + " completed</span>"
         + '<span class="today-meter" role="progressbar" aria-label="Today’s tasks completed" aria-valuemin="0" aria-valuemax="' + day.tasks.length + '" aria-valuenow="' + doneCount + '"><span style="width:' + share + '%"></span></span></p>'
         + '<ol class="task-list">' + day.tasks.map(task => taskRow(plan, task, repo, date)).join("") + "</ol>";
+      if (!day.complete && doneCount < day.tasks.length) {
+        const left = day.tasks.length - doneCount;
+        adviceNotices.push({ id: "today-" + plan.id + "-" + date + "-" + left, kind: "info",
+          title: plural(left, "quiz", "quizzes") + " left today",
+          body: (visiblePlans.length > 1 ? plan.title + ": " : "") + "study day " + (day.index + 1) + ", " + doneCount + " of " + day.tasks.length + " done." });
+      }
       if (day.complete) {
         html += '<p class="today-done">All done for today ✓ Study day ' + (day.index + 2) + " opens tomorrow"
           + " — or whenever you next come back; nothing piles up while you’re away.</p>";
@@ -2682,9 +2725,13 @@ html[data-theme='dark'] {
       return html + "</div>";
     }
 
+    /* Advice and what's left today, handed to the dashboard's notices. */
+    let adviceNotices = [];
     function paint() {
       const section = $("todayTasks");
+      adviceNotices = [];
       const html = visiblePlans.map(paintPlan).join("");
+      window.dispatchEvent(new CustomEvent("today-notices", { detail: adviceNotices.slice() }));
       if (!html) { section.classList.add("hidden"); return; }
       $("todayPlans").innerHTML = html;
       const first = $("todayPlans").querySelector(".today-plan[data-day]:not([data-day=''])");

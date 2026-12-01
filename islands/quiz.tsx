@@ -1,0 +1,303 @@
+import { animate } from "motion/react";
+import { useEffect, useState } from "react";
+import type { Root } from "react-dom/client";
+import { AddToCartButton } from "@/components/kokonutui/cart-button";
+import HoldButton from "@/components/kokonutui/hold-button";
+import ParticleButton from "@/components/kokonutui/particle-button";
+import ReceiptPrinter, { type ReceiptLine } from "@/components/kokonutui/receipt-printer";
+import SignaturePad from "@/components/kokonutui/signature-pad";
+import { mount } from "./mount";
+
+/* The quizzes' Kokonut pieces. The quiz logic stays in each page's own
+   script; it reaches these through window.KoreanUI (set up below), and falls
+   back to its plain HTML when the bundle isn't there.
+
+     KoreanUI.throwCard(card, dir)      Throw Deck: the answered card flies off
+                                        (right if right, left if missed) and
+                                        the next rises from the deck
+     KoreanUI.signaturePad(host, opts)  Signature Pad (no line) for handwriting
+     KoreanUI.receipt(host, props)      Receipt Printer for the results
+     KoreanUI.particle(host, props)     Particle Button for saving changes
+   Wired on their own:
+     [data-ui-deck]                     the ghost cards behind a quiz card
+     .end-early                         Hold Button: hold to end the test
+     select.menu-passes                 Cart Button stepper for the length */
+
+/* ---- throw deck ------------------------------------------------------------ */
+
+/* The deck's resting slots and its throw, from Kokonut's Throw Deck
+   (components/kokonutui/card-stack.tsx): each card under the top one sits
+   lower, smaller and turned a little. */
+const TILTS = [0, -2, 1.5];
+const SLOT_Y = 9;
+const SLOT_SCALE = 0.035;
+const FLIGHT = { type: "spring", stiffness: 150, damping: 15 } as const;
+const HOME = { type: "spring", stiffness: 420, damping: 30 } as const;
+const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function slotTransform(slot: number) {
+  return `translate3d(0, ${slot * SLOT_Y}px, 0) rotate(${TILTS[slot] ?? 0}deg) scale(${1 - slot * SLOT_SCALE})`;
+}
+
+function deckUp(card: HTMLElement) {
+  if (card.dataset.uiDeckReady || !card.parentElement) return;
+  card.dataset.uiDeckReady = "1";
+  card.classList.add("ui-deck-card");
+  const wrap = document.createElement("div");
+  wrap.className = "ui-deck";
+  card.parentElement.insertBefore(wrap, card);
+  for (const slot of [2, 1]) {
+    const ghost = document.createElement("div");
+    ghost.className = "ui-deck-ghost";
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.style.transform = slotTransform(slot);
+    wrap.appendChild(ghost);
+  }
+  wrap.appendChild(card);
+}
+
+/* Called by the page just before it draws the next question into `card`:
+   a snapshot of the answered card is thrown off, and the card itself (with
+   the new question, drawn right after this returns) rises from slot 1. */
+function throwCard(card: HTMLElement | null, dir: number) {
+  if (!card || !card.isConnected || reduced() || card.offsetParent === null) return;
+  deckUp(card);
+  const box = card.getBoundingClientRect();
+  const snap = card.cloneNode(true) as HTMLElement;
+  snap.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+  const inputs = card.querySelectorAll<HTMLInputElement>("input");
+  snap.querySelectorAll<HTMLInputElement>("input").forEach((input, i) => {
+    input.value = inputs[i]?.value ?? "";
+  });
+  const pads = card.querySelectorAll("canvas");
+  snap.querySelectorAll("canvas").forEach((canvas, i) => {
+    const from = pads[i];
+    if (!from || !from.width) return;
+    canvas.width = from.width;
+    canvas.height = from.height;
+    canvas.getContext("2d")?.drawImage(from, 0, 0);
+  });
+  snap.classList.add("ui-deck-flying");
+  snap.setAttribute("aria-hidden", "true");
+  snap.inert = true;
+  Object.assign(snap.style, {
+    position: "fixed",
+    left: `${box.left}px`,
+    top: `${box.top}px`,
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+    margin: "0",
+    zIndex: "60",
+    pointerEvents: "none",
+  });
+  document.body.appendChild(snap);
+  const side = dir >= 0 ? 1 : -1;
+  const distance = window.innerWidth * 0.75 + box.width;
+  animate(snap, { x: side * distance, y: 60, rotate: side * 18, opacity: 0.2 }, { ...FLIGHT, velocity: 1600 }).then(() => snap.remove());
+  window.setTimeout(() => snap.remove(), 1600);
+  requestAnimationFrame(() => {
+    animate(card, { y: [SLOT_Y, 0], scale: [1 - SLOT_SCALE, 1], rotate: [TILTS[1], 0], opacity: [0.6, 1] }, HOME);
+  });
+}
+
+function wireDecks(root: ParentNode = document) {
+  root.querySelectorAll<HTMLElement>("[data-ui-deck]").forEach(deckUp);
+}
+
+/* Only quizzes that opted in with a [data-ui-deck] card get the rest. */
+function scoped<T extends HTMLElement>(root: ParentNode, selector: string): T[] {
+  return Array.from(root.querySelectorAll<HTMLElement>("[data-ui-deck]")).flatMap((card) =>
+    Array.from(card.closest(".exercise")?.querySelectorAll<T>(selector) ?? [])
+  );
+}
+
+/* ---- hold to end ----------------------------------------------------------- */
+
+/* The page's End test early button stays (its listener runs the end); the
+   Hold Button sits over it, and a full hold clicks it marked as already
+   confirmed (QuizPopout.confirmEnd skips its Keep going / End test row). */
+function wireHolds(root: ParentNode = document) {
+  scoped<HTMLButtonElement>(root, "button.end-early:not([data-ui-held-wired])").forEach((button) => {
+    button.dataset.uiHeldWired = "1";
+    const host = document.createElement("span");
+    host.className = "ui-hold-host";
+    button.insertAdjacentElement("afterend", host);
+    button.classList.add("ui-hold-source");
+    mount(
+      host,
+      <HoldButton
+        className="h-9 text-sm"
+        completeLabel="Ending"
+        holdDuration={900}
+        holdingLabel="Keep holding"
+        onHoldComplete={() => {
+          button.dataset.held = "1";
+          button.click();
+          delete button.dataset.held;
+        }}
+        resetAfter={1200}
+        variant="orange"
+      >
+        Hold to end test
+      </HoldButton>
+    );
+  });
+}
+
+/* ---- length stepper -------------------------------------------------------- */
+
+function Length({ select }: { select: HTMLSelectElement }) {
+  const read = () => ({ value: Math.max(1, Number(select.value) || 1), disabled: select.disabled });
+  const [state, setState] = useState(read);
+  useEffect(() => {
+    const sync = () => setState(read());
+    select.addEventListener("change", sync);
+    const watch = new MutationObserver(sync);
+    watch.observe(select, { attributes: true, attributeFilter: ["disabled"] });
+    return () => {
+      select.removeEventListener("change", sync);
+      watch.disconnect();
+    };
+  }, [select]);
+  const max = select.options.length;
+  return (
+    <span className="flex items-center justify-between gap-3">
+      <span className="text-sm text-zinc-500 dark:text-zinc-400">
+        {state.value === 1 ? "Every word once" : `Every word ${state.value} times`}
+      </span>
+      <AddToCartButton
+        defaultQuantity={1}
+        disabled={state.disabled}
+        format={(v) => `${v}×`}
+        limitText={`Up to ${max} times`}
+        max={max}
+        min={1}
+        name="repeat"
+        onQuantityChange={(next) => {
+          select.value = String(next);
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        }}
+        quantity={state.value}
+      />
+    </span>
+  );
+}
+
+function wireLengths(root: ParentNode = document) {
+  scoped<HTMLSelectElement>(root, "select.menu-passes:not([data-ui-native])").forEach((select) => {
+    select.setAttribute("data-ui-native", "");
+    select.classList.add("ui-native-select");
+    const host = document.createElement("span");
+    host.className = "ui-length d-block";
+    select.insertAdjacentElement("afterend", host);
+    mount(host, <Length select={select} />);
+  });
+}
+
+/* ---- imperative pieces for the page scripts -------------------------------- */
+
+interface PadOptions {
+  penOnly?: boolean;
+  hint?: string;
+  onStrokes?: (count: number) => void;
+}
+
+function Pad({ opts, locked }: { opts: PadOptions; locked: boolean }) {
+  return (
+    <SignaturePad
+      className="max-w-none"
+      height={260}
+      hint={opts.hint ?? "Write here"}
+      ink={() => getComputedStyle(document.documentElement).getPropertyValue("--surface-text").trim() || "#000"}
+      label="Writing area"
+      locked={locked}
+      onStrokes={opts.onStrokes}
+      penOnly={opts.penOnly}
+      showLine={false}
+      statusDone="Written"
+      statusEmpty="Write the answer"
+    />
+  );
+}
+
+function signaturePad(host: HTMLElement, opts: PadOptions = {}) {
+  let count = 0;
+  const options = {
+    ...opts,
+    onStrokes: (n: number) => {
+      count = n;
+      opts.onStrokes?.(n);
+    },
+  };
+  const root: Root = mount(host, <Pad locked={false} opts={options} />);
+  return {
+    isEmpty: () => count === 0,
+    lock: () => root.render(<Pad locked opts={options} />),
+    setPenOnly: (on: boolean) => {
+      options.penOnly = on;
+      root.render(<Pad locked={false} opts={options} />);
+    },
+    destroy: () => root.unmount(),
+  };
+}
+
+interface ReceiptProps {
+  title: string;
+  subtitle?: string;
+  date?: string;
+  lines: ReceiptLine[];
+  footer?: string;
+}
+
+function receipt(host: HTMLElement, props: ReceiptProps) {
+  const root = mount(
+    host,
+    <ReceiptPrinter
+      againLabel="Print again"
+      className="mx-auto"
+      date={props.date ?? new Date().toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+      footer={props.footer}
+      lines={props.lines}
+      merchant={props.title}
+      order={props.subtitle ?? ""}
+      printLabel="Print results"
+    />
+  );
+  return { destroy: () => root.unmount() };
+}
+
+interface ParticleProps {
+  label: string;
+  pendingLabel?: string;
+  successLabel?: string;
+  onClick: () => unknown;
+  onSuccess?: () => void;
+}
+
+function particle(host: HTMLElement, props: ParticleProps) {
+  const root = mount(
+    host,
+    <ParticleButton onClick={props.onClick} onSuccess={props.onSuccess} pendingLabel={props.pendingLabel ?? "Saving"} successLabel={props.successLabel ?? "Saved"}>
+      {props.label}
+    </ParticleButton>
+  );
+  return { destroy: () => root.unmount() };
+}
+
+declare global {
+  interface Window {
+    KoreanUI?: {
+      throwCard: typeof throwCard;
+      signaturePad: typeof signaturePad;
+      receipt: typeof receipt;
+      particle: typeof particle;
+    };
+  }
+}
+
+export function setUpQuiz() {
+  window.KoreanUI = { throwCard, signaturePad, receipt, particle };
+  wireDecks();
+  wireHolds();
+  wireLengths();
+}
