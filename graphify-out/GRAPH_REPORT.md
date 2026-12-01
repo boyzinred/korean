@@ -1,17 +1,17 @@
 # Graph Report - korean  (2026-12-02)
 
 ## Corpus Check
-- 98 files · ~1,347,290 words
+- 102 files · ~1,355,099 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 1, .csv 1)
 
 ## Summary
-- 1373 nodes · 2386 edges · 84 communities (71 shown, 13 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 151 edges (avg confidence: 0.85)
+- 1470 nodes · 2581 edges · 83 communities (70 shown, 13 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 150 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d9bab40a`
+- Built from commit: `00592ef1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -44,7 +44,7 @@
 - word-notes.js
 - auto-keyboard.js
 - build-topik-i-pdf.js
-- study-memory.js
+- currency-transfer.tsx
 - reading-vocab.js
 - ref_fs
 - test-review-banks.js
@@ -80,53 +80,52 @@
 - signature-pad.tsx
 - stack-panel.tsx
 - GridEngine
-- StackPanel
+- ai-diff-review.tsx
 - WidgetGrid
 - wordbank.tsx
-- scroll-index.tsx
-- HoldButton
-- button.tsx
+- quiz-auto.tsx
+- loader.tsx
+- review-banks.js
 - signaturePad
-- scripts
 - stepBody
 - RevenueWidget
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 88 edges
-2. `react` - 34 edges
+1. `cn()` - 100 edges
+2. `react` - 36 edges
 3. `create()` - 31 edges
 4. `ActionSearchBar()` - 26 edges
 5. `ActivityTerrain()` - 23 edges
 6. `ManageApp()` - 21 edges
-7. `ProfileDropdown()` - 19 edges
-8. `lucide-react` - 19 edges
-9. `LiquidSlider()` - 18 edges
-10. `HoldButton()` - 17 edges
+7. `lucide-react` - 21 edges
+8. `ProfileDropdown()` - 19 edges
+9. `mount()` - 19 edges
+10. `SmoothTab()` - 17 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Structure` --references--> `forSource()`  [INFERRED]
   README.md → shared-vocab/shared-vocab.js
 - `Structure` --references--> `progress()`  [INFERRED]
   README.md → shared-vocab/study-plan.js
-- `Structure` --references--> `primarySourceOf()`  [INFERRED]
-  README.md → shared-vocab/shared-vocab.js
 - `Structure` --references--> `bucketBySource()`  [INFERRED]
   README.md → shared-vocab/shared-vocab.js
 - `Structure` --references--> `forLesson()`  [INFERRED]
+  README.md → shared-vocab/shared-vocab.js
+- `Structure` --references--> `primarySourceOf()`  [INFERRED]
   README.md → shared-vocab/shared-vocab.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (84 total, 13 thin omitted)
+## Communities (83 total, 13 thin omitted)
 
 ### Community 0 - "create"
 Cohesion: 0.11
 Nodes (47): buildCorpus(), addSentence(), distractorsFor(), create(), blankQuestions(), chunkQuestions(), conceptQuestions(), oddOne() (+39 more)
 
 ### Community 1 - "test-study-plan.js"
-Cohesion: 0.05
-Nodes (37): build(), extract(), romanize(), create(), gapFor(), grade(), next(), shuffle() (+29 more)
+Cohesion: 0.06
+Nodes (34): create(), gapFor(), grade(), next(), shuffle(), addDays(), assert, bankConfig (+26 more)
 
 ### Community 2 - "shared-vocab.js"
 Cohesion: 0.06
@@ -149,8 +148,8 @@ Cohesion: 0.07
 Nodes (27): concurrency, cancel-in-progress, group, environment, runs-on, steps, name, url (+19 more)
 
 ### Community 7 - "cloud-sync.js"
-Cohesion: 0.21
-Nodes (20): announce(), better(), client(), clock(), hasSavedSession(), load(), paintSignedIn(), paintStatus() (+12 more)
+Cohesion: 0.14
+Nodes (29): announce(), better(), client(), clock(), hasSavedSession(), load(), paintSignedIn(), paintStatus() (+21 more)
 
 ### Community 8 - "korean-grammar.js"
 Cohesion: 0.08
@@ -181,8 +180,8 @@ Cohesion: 0.15
 Nodes (12): CHO, expected(), fs, JONG, JUNG, offRule, PAGES, path (+4 more)
 
 ### Community 15 - "create"
-Cohesion: 0.29
-Nodes (12): create(), accepts(), changed(), down(), drawSegment(), drawStroke(), fit(), move() (+4 more)
+Cohesion: 0.27
+Nodes (13): create(), accepts(), changed(), down(), drawSegment(), drawStroke(), fit(), move() (+5 more)
 
 ### Community 16 - "quiz-popout.js"
 Cohesion: 0.32
@@ -232,9 +231,9 @@ Nodes (7): compose(), convertValue(), enabled(), jamoFor(), toHangul(), toLatin(
 Cohesion: 0.24
 Nodes (7): body, days, esc(), fs, kr(), path, sizes
 
-### Community 28 - "study-memory.js"
-Cohesion: 0.49
-Nodes (9): apply(), dayNumber(), daysBetween(), difficultyFactor(), interval(), retention(), settings(), state() (+1 more)
+### Community 28 - "currency-transfer.tsx"
+Cohesion: 0.11
+Nodes (28): CurrencyTransfer(), CurrencyTransferProps, DEFAULT_FROM, DEFAULT_TO, face(), formatNumber(), getCurrencySymbol(), initialsOf() (+20 more)
 
 ### Community 29 - "reading-vocab.js"
 Cohesion: 0.39
@@ -261,12 +260,12 @@ Cohesion: 0.09
 Nodes (32): Action, ActionSearchBar(), choose(), finishRun(), handleEnter(), handleNavKey(), moveHighlight(), popPage() (+24 more)
 
 ### Community 45 - "package.json"
-Cohesion: 0.12
-Nodes (21): description, devDependencies, tailwindcss@^4.3.5, @tailwindcss/vite@^4.3.5, @types/node@^26.6.11, @types/react@^19.3.3, @types/react-dom@^19.3.0, typescript@^7.0.2 (+13 more)
+Cohesion: 0.10
+Nodes (25): description, devDependencies, tailwindcss@^4.3.5, @tailwindcss/vite@^4.3.5, @types/node@^26.6.11, @types/react@^19.3.3, @types/react-dom@^19.3.0, typescript@^7.0.2 (+17 more)
 
 ### Community 46 - "liquid-slider.tsx"
-Cohesion: 0.13
-Nodes (23): bodyPath(), Bubble, clamp(), COLUMN_X, DEPTH, f(), FLAT, haptic() (+15 more)
+Cohesion: 0.16
+Nodes (18): bodyPath(), Bubble, clamp(), COLUMN_X, DEPTH, f(), FLAT, haptic() (+10 more)
 
 ### Community 47 - "smooth-tab.tsx"
 Cohesion: 0.10
@@ -281,16 +280,16 @@ Cohesion: 0.09
 Nodes (6): BankChange, BankConfig, BankField, BankSpec, Swatch, Window
 
 ### Community 50 - "ManageApp"
-Cohesion: 0.13
-Nodes (25): Bank, bare, editableBanks(), Entry, getField(), GRAMMAR, Group, loadBank() (+17 more)
+Cohesion: 0.14
+Nodes (28): Bank, bare, editableBanks(), Entry, getField(), GRAMMAR, Group, loadBank() (+20 more)
 
 ### Community 51 - "components.json"
 Cohesion: 0.10
 Nodes (19): aliases, components, hooks, lib, ui, utils, iconLibrary, registries (+11 more)
 
 ### Community 52 - "hold-button.tsx"
-Cohesion: 0.20
-Nodes (9): DrawnCheck(), EASE_OUT, HOLD_KEYS, HoldButtonProps, holdButtonVariants, LABEL_TRANSITION, Phase, Variant (+1 more)
+Cohesion: 0.17
+Nodes (17): DrawnCheck(), EASE_OUT, HOLD_KEYS, HoldButton(), complete(), endHold(), handleKeyDown(), handleKeyUp() (+9 more)
 
 ### Community 53 - "select.tsx"
 Cohesion: 0.11
@@ -301,8 +300,8 @@ Cohesion: 0.06
 Nodes (31): BAR_KEYS, Bars(), Body, CellProps, Check(), DAY_LABELS, DEMO_WIDGETS, DragState (+23 more)
 
 ### Community 55 - "cn"
-Cohesion: 0.17
-Nodes (18): Loader(), LoaderProps, RINGS, SIZE_CONFIG, Drawer(), DrawerContent(), DrawerDescription(), DrawerFooter() (+10 more)
+Cohesion: 0.30
+Nodes (10): Drawer(), DrawerContent(), DrawerDescription(), DrawerFooter(), DrawerHeader(), DrawerOverlay(), DrawerPortal(), DrawerTitle() (+2 more)
 
 ### Community 56 - "compilerOptions"
 Cohesion: 0.14
@@ -310,27 +309,27 @@ Nodes (13): compilerOptions, allowJs, isolatedModules, jsx, lib, module, moduleR
 
 ### Community 57 - "carousel-cards.tsx"
 Cohesion: 0.12
-Nodes (20): CardDetails(), CarouselCards(), CarouselCardsProps, clamp(), DEFAULT_ITEMS, FavoriteButton(), maxScroll(), nearestIndex() (+12 more)
+Nodes (21): CardDetails(), CarouselCards(), CarouselCardsProps, clamp(), DEFAULT_ITEMS, FavoriteButton(), maxScroll(), nearestIndex() (+13 more)
 
 ### Community 58 - "undo-button.tsx"
-Cohesion: 0.21
-Nodes (9): Countdown(), EASE_OUT, isEditable(), Phase, pillPath(), UndoButton(), UndoButtonProps, motion@^14.14.0 (+1 more)
+Cohesion: 0.27
+Nodes (7): Countdown(), EASE_OUT, isEditable(), Phase, pillPath(), UndoButton(), UndoButtonProps
 
 ### Community 59 - "utils.ts"
-Cohesion: 0.20
-Nodes (10): dependencies, clsx@^2.1.1, lucide-react@^1.85.0, react@^19.3.1, tailwind-merge@^3.7.2, vaul@^1.1.2, clsx, lucide-react (+2 more)
+Cohesion: 0.15
+Nodes (13): dependencies, clsx@^2.1.1, lucide-react@^1.85.0, motion@^14.14.0, radix-ui@^1.8.1, tailwind-merge@^3.7.2, vaul@^1.1.2, clsx (+5 more)
 
 ### Community 60 - "main.tsx"
-Cohesion: 0.35
-Nodes (6): mountTabs(), remember(), mount(), ready(), mountScrollRail(), mountWordBank()
+Cohesion: 0.24
+Nodes (12): mountTabs(), remember(), enhance(), titleIcons(), mount(), ready(), scoped(), wireHolds() (+4 more)
 
 ### Community 61 - "site-nav.tsx"
-Cohesion: 0.26
-Nodes (9): StackPage, Avatar(), initialsOf(), readName(), SiteNav(), Swatch(), useCloud(), read() (+1 more)
+Cohesion: 0.19
+Nodes (14): StackPage, Avatar(), dismissed(), initialsOf(), NOTICE_LOOK, readName(), SiteNav(), Swatch() (+6 more)
 
 ### Community 62 - "Agent notes"
-Cohesion: 0.50
-Nodes (3): Agent notes, How it fits this site, Kokonut UI
+Cohesion: 0.40
+Nodes (4): Agent notes, How it fits this site, Kokonut UI, Shared design layer
 
 ### Community 64 - "NotificationStack"
 Cohesion: 0.15
@@ -338,19 +337,19 @@ Nodes (21): DEFAULT_NOTIFICATIONS, dismissDirection(), Drag, NotificationContent
 
 ### Community 65 - "quiz.tsx"
 Cohesion: 0.13
-Nodes (20): ReceiptLine, deckUp(), FLIGHT, HOME, Length(), PadOptions, particle(), ParticleProps (+12 more)
+Nodes (15): ReceiptLine, deckUp(), FLIGHT, HOME, Length(), PadControl, PadOptions, ParticleProps (+7 more)
 
 ### Community 66 - "dashboard.tsx"
-Cohesion: 0.15
-Nodes (21): WidgetGridItem, WidgetLayoutItem, WidgetSize, readData(), siblingRoot(), useHostData(), Bars(), dismissedSet() (+13 more)
+Cohesion: 0.14
+Nodes (20): WidgetGridItem, WidgetLayoutItem, WidgetSize, readData(), siblingRoot(), useHostData(), Bars(), Dots() (+12 more)
 
 ### Community 67 - "receipt-printer.tsx"
 Cohesion: 0.14
 Nodes (17): BARS, damp(), DEFAULT_ITEMS, haptic(), Phase, Receipt(), ReceiptItem, ReceiptPrinter() (+9 more)
 
 ### Community 68 - "particle-button.tsx"
-Cohesion: 0.17
-Nodes (16): Burst(), burstColor(), Check(), createParticles(), EASE_OUT, isPromiseLike(), LABEL_TRANSITION, Particle (+8 more)
+Cohesion: 0.13
+Nodes (22): Burst(), burstColor(), Check(), createParticles(), EASE_OUT, isPromiseLike(), LABEL_TRANSITION, Particle (+14 more)
 
 ### Community 69 - "switch-button.tsx"
 Cohesion: 0.17
@@ -361,44 +360,40 @@ Cohesion: 0.18
 Nodes (10): AddToCartButton(), AddToCartButtonProps, CartButton(), CartButtonProps, CartItem, DEFAULT_ITEMS, EASE_OUT, MinusGlyph() (+2 more)
 
 ### Community 71 - "signature-pad.tsx"
-Cohesion: 0.21
-Nodes (12): clamp(), paint(), Point, quad(), SignaturePad(), handlePointerDown(), handlePointerMove(), localPoint() (+4 more)
+Cohesion: 0.12
+Nodes (19): easeInOut(), markTicks(), SampleArticle(), ScrollIndex(), schedule(), ScrollIndexProps, Section, clamp() (+11 more)
 
 ### Community 72 - "stack-panel.tsx"
-Cohesion: 0.16
-Nodes (12): EASE_OUT, HEIGHT, Origin, Page(), PUSH, RowView(), StackPanelProps, StackRow (+4 more)
+Cohesion: 0.11
+Nodes (19): EASE_OUT, HEIGHT, Origin, Page(), PUSH, RowView(), StackPanel(), onDragEnd() (+11 more)
 
 ### Community 73 - "GridEngine"
 Cohesion: 0.18
 Nodes (7): createBody(), GridEngine, isSettled(), near(), r2(), r3(), snapBody()
 
-### Community 74 - "StackPanel"
-Cohesion: 0.21
-Nodes (9): StackPanel(), onDragEnd(), onKeyDown(), pop(), StackPanelDemo(), choice(), flip(), toggleRow() (+1 more)
+### Community 74 - "ai-diff-review.tsx"
+Cohesion: 0.09
+Nodes (24): AIDiffReview(), decide(), decideAll(), AIDiffReviewProps, blockColor(), ChangeBar(), Collapse(), countLines() (+16 more)
 
 ### Community 75 - "WidgetGrid"
 Cohesion: 0.24
 Nodes (8): clampSpan(), contains(), moveItem(), narrowSpan(), normalizeLayout(), sizeForSpan(), WidgetCell(), WidgetGrid()
 
 ### Community 76 - "wordbank.tsx"
-Cohesion: 0.29
-Nodes (9): RailItem, remember(), Art(), BankData, Book, Group, WordBank(), pick() (+1 more)
+Cohesion: 0.21
+Nodes (15): remember(), Art(), BankData, Book, Found, GenericBank(), pick(), railFor() (+7 more)
 
-### Community 77 - "scroll-index.tsx"
-Cohesion: 0.31
-Nodes (7): easeInOut(), markTicks(), SampleArticle(), ScrollIndex(), schedule(), ScrollIndexProps, Section
+### Community 77 - "quiz-auto.tsx"
+Cohesion: 0.13
+Nodes (24): armThrow(), autoParticles(), autoReceipts(), CARD_START(), diff(), diffAnswers(), diffHtml(), enhanceQuizzes() (+16 more)
 
-### Community 78 - "HoldButton"
-Cohesion: 0.50
-Nodes (8): HoldButton(), complete(), endHold(), handleKeyDown(), handleKeyUp(), handlePointerDown(), startHold(), updatePhase()
-
-### Community 79 - "button.tsx"
+### Community 78 - "loader.tsx"
 Cohesion: 0.33
-Nodes (6): Button(), buttonVariants, class-variance-authority@^0.7.1, radix-ui@^1.8.1, class-variance-authority, radix-ui
+Nodes (4): Loader(), LoaderProps, RINGS, SIZE_CONFIG
 
-### Community 81 - "scripts"
-Cohesion: 0.50
-Nodes (4): scripts, build, dev, typecheck
+### Community 79 - "review-banks.js"
+Cohesion: 0.60
+Nodes (3): build(), extract(), romanize()
 
 ### Community 82 - "stepBody"
 Cohesion: 0.67
@@ -410,17 +405,17 @@ Nodes (3): clampTilt(), integrate(), stepBody()
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `cn` to `card-stack.tsx`, `profile-dropdown.tsx`, `activity-terrain.tsx`, `action-search-bar.tsx`, `liquid-slider.tsx`, `smooth-tab.tsx`, `promise-toast.tsx`, `ManageApp`, `hold-button.tsx`, `select.tsx`, `bento-grid.tsx`, `carousel-cards.tsx`, `undo-button.tsx`, `site-nav.tsx`, `NotificationStack`, `dashboard.tsx`, `receipt-printer.tsx`, `particle-button.tsx`, `switch-button.tsx`, `cart-button.tsx`, `signature-pad.tsx`, `stack-panel.tsx`, `StackPanel`, `WidgetGrid`, `scroll-index.tsx`, `HoldButton`, `button.tsx`, `RevenueWidget`?**
-  _High betweenness centrality (0.139) - this node is a cross-community bridge._
+- **Why does `cn()` connect `cn` to `card-stack.tsx`, `profile-dropdown.tsx`, `activity-terrain.tsx`, `currency-transfer.tsx`, `action-search-bar.tsx`, `liquid-slider.tsx`, `smooth-tab.tsx`, `promise-toast.tsx`, `ManageApp`, `hold-button.tsx`, `select.tsx`, `bento-grid.tsx`, `carousel-cards.tsx`, `undo-button.tsx`, `utils.ts`, `site-nav.tsx`, `NotificationStack`, `dashboard.tsx`, `receipt-printer.tsx`, `particle-button.tsx`, `switch-button.tsx`, `cart-button.tsx`, `signature-pad.tsx`, `stack-panel.tsx`, `ai-diff-review.tsx`, `WidgetGrid`, `loader.tsx`, `RevenueWidget`?**
+  _High betweenness centrality (0.137) - this node is a cross-community bridge._
 - **Are the 14 inferred relationships involving `create()` (e.g. with `drill-questions.js` and `blankQuestions()`) actually correct?**
   _`create()` has 14 INFERRED edges - model-reasoned connections that need verification._
 - **Should `create` be split into smaller, more focused modules?**
   _Cohesion score 0.1138763197586727 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `cn` to `card-stack.tsx`, `profile-dropdown.tsx`, `activity-terrain.tsx`, `action-search-bar.tsx`, `package.json`, `liquid-slider.tsx`, `smooth-tab.tsx`, `promise-toast.tsx`, `hold-button.tsx`, `select.tsx`, `bento-grid.tsx`, `carousel-cards.tsx`, `undo-button.tsx`, `utils.ts`, `main.tsx`, `site-nav.tsx`, `NotificationStack`, `quiz.tsx`, `dashboard.tsx`, `receipt-printer.tsx`, `particle-button.tsx`, `switch-button.tsx`, `cart-button.tsx`, `signature-pad.tsx`, `stack-panel.tsx`, `wordbank.tsx`, `scroll-index.tsx`, `button.tsx`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
+- **Why does `react` connect `particle-button.tsx` to `card-stack.tsx`, `profile-dropdown.tsx`, `activity-terrain.tsx`, `currency-transfer.tsx`, `action-search-bar.tsx`, `package.json`, `liquid-slider.tsx`, `smooth-tab.tsx`, `promise-toast.tsx`, `ManageApp`, `hold-button.tsx`, `select.tsx`, `bento-grid.tsx`, `cn`, `carousel-cards.tsx`, `undo-button.tsx`, `main.tsx`, `site-nav.tsx`, `NotificationStack`, `quiz.tsx`, `dashboard.tsx`, `receipt-printer.tsx`, `switch-button.tsx`, `cart-button.tsx`, `signature-pad.tsx`, `stack-panel.tsx`, `ai-diff-review.tsx`, `wordbank.tsx`, `loader.tsx`?**
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
 - **Should `test-study-plan.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.05064935064935065 - nodes in this community are weakly interconnected._
-- **Why does `NotificationStack()` connect `NotificationStack` to `dashboard.tsx`, `cn`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+  _Cohesion score 0.05568627450980392 - nodes in this community are weakly interconnected._
+- **Why does `lucide-react` connect `utils.ts` to `card-stack.tsx`, `profile-dropdown.tsx`, `currency-transfer.tsx`, `action-search-bar.tsx`, `package.json`, `smooth-tab.tsx`, `promise-toast.tsx`, `ManageApp`, `hold-button.tsx`, `select.tsx`, `bento-grid.tsx`, `carousel-cards.tsx`, `undo-button.tsx`, `site-nav.tsx`, `NotificationStack`, `dashboard.tsx`, `particle-button.tsx`, `cart-button.tsx`, `stack-panel.tsx`, `ai-diff-review.tsx`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **Should `shared-vocab.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05550416281221091 - nodes in this community are weakly interconnected._

@@ -25,8 +25,41 @@
     return 5.5;
   }
 
+  /* With the islands bundle (assets/ui), the writing area is Kokonut's
+     Signature Pad, without its line: the canvas and its hint step aside and
+     the pad takes their place, behind the same API, so the page's own Undo,
+     Clear, Pen only and Reveal work as before. */
+  function signatureCreate(canvas, settings) {
+    const wrap = canvas.closest(".hw-pad-wrap") || canvas.parentElement;
+    const host = document.createElement("div");
+    host.className = "hw-sig";
+    wrap.classList.add("has-signature");
+    wrap.appendChild(host);
+    let api = null;
+    const pad = window.KoreanUI.signaturePad(host, {
+      penOnly: settings.penOnly,
+      footer: false,
+      height: Math.max(220, wrap.clientHeight || 0),
+      onStrokes: () => { if (settings.onChange && api) settings.onChange(api); }
+    });
+    api = {
+      undo() { pad.undo(); },
+      clear() { pad.clear(); },
+      isEmpty() { return pad.isEmpty(); },
+      lock() { pad.lock(); },
+      setPenOnly(on) { pad.setPenOnly(Boolean(on)); },
+      destroy() {
+        pad.destroy();
+        host.remove();
+        wrap.classList.remove("has-signature");
+      }
+    };
+    return api;
+  }
+
   function create(canvas, options) {
     const settings = Object.assign({ penOnly: false, color: () => "#000", onChange: null }, options);
+    if (typeof window !== "undefined" && window.KoreanUI && window.KoreanUI.signaturePad) return signatureCreate(canvas, settings);
     const context = canvas.getContext("2d");
     const strokes = [];
     let current = null;

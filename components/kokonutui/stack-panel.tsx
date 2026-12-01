@@ -53,6 +53,8 @@ export interface StackRow {
 export interface StackSection {
   title?: string;
   rows: StackRow[];
+  /** Edited for this site: anything else, drawn in place of the rows. */
+  content?: ReactNode;
   /** Small print under the section. */
   footer?: string;
 }
@@ -170,13 +172,15 @@ function Page({
               {section.title}
             </h3>
           )}
-          <ul className="divide-y divide-border overflow-hidden rounded-xl bg-muted">
-            {section.rows.map((row) => (
-              <li key={row.id}>
-                <RowView onOpen={onOpen} row={row} />
-              </li>
-            ))}
-          </ul>
+          {section.content ?? (
+            <ul className="divide-y divide-border overflow-hidden rounded-xl bg-muted">
+              {section.rows.map((row) => (
+                <li key={row.id}>
+                  <RowView onOpen={onOpen} row={row} />
+                </li>
+              ))}
+            </ul>
+          )}
           {section.footer && (
             <p className="mt-1.5 px-3 text-xs text-muted-foreground leading-5">
               {section.footer}

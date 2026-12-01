@@ -16,7 +16,7 @@
     })();
   </script>
   <script src="./shared-vocab/study-log.js?v=1.1.0"></script>
-  <script src="./shared-vocab/bank-edits.js?v=2.0.0"></script>
+  <script src="./shared-vocab/bank-edits.js?v=2.1.0"></script>
   <script src="./shared-vocab/auto-keyboard.js?v=1.0.0"></script>
 
   <meta charset="UTF-8" />
@@ -1703,197 +1703,8 @@ html.has-quiz-popout .utility-controls { display: none; }
 .field-note { margin-top: 8px; }
 [hidden] { display: none !important; }
 
-/* ---- Word list, Kokonut style ------------------------------------------------
-   Neutral rounded cards with a hairline border, a quiet header, rows that
-   light up under the pointer, and pill buttons, the way Kokonut UI draws
-   its lists. Colours stay the theme's. */
-.vocab-category {
-  border-radius: 20px;
-  border-color: color-mix(in srgb, var(--surface-text) 12%, var(--surface));
-  box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -16px rgb(0 0 0 / .18);
-}
-.vocab-category > summary {
-  min-height: 0;
-  padding: 18px 22px 14px;
-  color: var(--surface-text);
-  background: var(--surface);
-  font-size: 1.05rem;
-  letter-spacing: -.01em;
-}
-.vocab-category > summary::after {
-  width: 1.75rem; height: 1.75rem; flex-basis: 1.75rem;
-  color: var(--surface-text);
-  background: var(--surface-muted);
-  border-radius: 999px;
-  font-size: .95rem;
-}
-.vocab-category-count { color: color-mix(in srgb, var(--surface-text) 58%, var(--surface)); font-weight: 600; }
-.vocab-category .section-toolbar {
-  gap: 6px;
-  padding: 0 22px 14px;
-  background: var(--surface);
-  border: 0;
-}
-.vocab-category .section-toolbar .blur-toggle {
-  min-height: 34px;
-  padding: 0 14px;
-  color: var(--surface-text);
-  background: var(--surface-muted);
-  border: 1px solid transparent;
-  border-radius: 999px;
-  box-shadow: none;
-  font-size: .72rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
-.vocab-category .section-toolbar .blur-toggle:hover { border-color: color-mix(in srgb, var(--surface-text) 20%, var(--surface)); }
-.vocab-category .section-toolbar .blur-toggle[aria-pressed="true"] { color: var(--on-primary); background: var(--primary); }
-.vocab-category .table-wrap { margin: 0 10px 10px; border-radius: 14px; background: var(--surface); }
-.vocab-category table { border-collapse: separate; border-spacing: 0; }
-.vocab-category thead th {
-  padding: 10px 12px;
-  color: color-mix(in srgb, var(--surface-text) 58%, var(--surface));
-  background: var(--surface-muted);
-  border: 0;
-  font-size: .68rem;
-  font-weight: 600;
-  letter-spacing: .02em;
-  text-transform: none;
-}
-.vocab-category thead th:first-child { border-radius: 12px 0 0 12px; }
-.vocab-category thead th:last-child { border-radius: 0 12px 12px 0; }
-.vocab-category tbody td {
-  padding: 12px;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--surface-text) 8%, var(--surface));
-  transition: background-color 120ms ease;
-}
-.vocab-category tbody tr:not(.vocab-note-row):hover > td { background: color-mix(in srgb, var(--surface-muted) 70%, var(--surface)); }
-.vocab-category tbody tr:not(.vocab-note-row):hover > td:first-child { border-radius: 12px 0 0 12px; }
-.vocab-category tbody tr:not(.vocab-note-row):hover > td:last-child { border-radius: 0 12px 12px 0; }
-.vocab-category tbody tr:last-child > td { border-bottom: 0; }
-.vocab-category .vocab-note-toggle {
-  width: 28px; height: 28px; min-height: 28px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--surface-text) 14%, var(--surface));
-  background: var(--surface);
-  box-shadow: none;
-}
-.vocab-category .vocab-note-row > td { background: color-mix(in srgb, var(--surface-muted) 55%, var(--surface)); border-radius: 12px; }
-
-
-/* ---- The quiz, Kokonut style ------------------------------------------------
-   A question is a card on a Throw Deck (islands/quiz.tsx adds the two cards
-   underneath and throws the answered one off). */
-.quiz-card {
-  position: relative;
-  padding: 22px 22px 18px;
-  color: var(--surface-text);
-  background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface));
-  border-radius: 22px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 18px 40px -24px rgb(0 0 0 / .35);
-}
-.ui-deck { position: relative; isolation: isolate; margin: 6px 0 22px; }
-.ui-deck > .quiz-card { z-index: 2; will-change: transform; }
-.ui-deck-ghost {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: color-mix(in srgb, var(--surface-muted) 70%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--surface-text) 10%, var(--surface));
-  border-radius: 22px;
-  box-shadow: 0 10px 24px -18px rgb(0 0 0 / .3);
-  transform-origin: 50% 100%;
-}
-.ui-deck-ghost + .ui-deck-ghost { background: color-mix(in srgb, var(--surface-muted) 35%, var(--surface)); }
-.ui-deck-flying { box-shadow: 0 30px 60px -20px rgb(0 0 0 / .45); }
-.exercise.is-popout .ui-deck { flex: 1 0 auto; display: flex; flex-direction: column; }
-.exercise.is-popout .ui-deck > .quiz-card { flex: 1 0 auto; }
-
-/* Hold to end: the Hold Button stands where the button was. */
-.ui-hold-source { display: none !important; }
-.ui-hold-host { display: inline-flex; }
-
-/* Handwriting on the Signature Pad. */
-.hw-signature .hw-sig { width: 100%; }
-.hw-signature.is-revealed .hw-sig { opacity: .85; }
-
-/* The results print as a receipt; its tiles step aside. */
-.finish.has-receipt .summary-grid { display: none; }
-.finish-receipt { display: flex; justify-content: center; padding: 6px 0 4px; }
-.particle-host { display: inline-flex; }
-
-/* The test setup's options, laid out like Kokonut's cart: a row per option
-   with its name on the left and an Add pill on the right that turns into a
-   filled "Added" once it is in the test. */
-#vocabExercise .exercise-menu .group-grid { gap: 8px; }
-#vocabExercise .exercise-menu .exercise-option {
-  position: relative;
-  min-height: 58px;
-  padding: 10px 12px 10px 16px;
-  background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface));
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / .04);
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
-}
-#vocabExercise .exercise-menu .exercise-option:hover { border-color: color-mix(in srgb, var(--surface-text) 24%, var(--surface)); }
-#vocabExercise .exercise-menu .exercise-option input[type="checkbox"] {
-  position: absolute;
-  opacity: 0;
-  width: 1px; height: 1px;
-  pointer-events: none;
-}
-#vocabExercise .exercise-menu .exercise-option::after {
-  content: "+ Add";
-  flex: none;
-  margin-left: auto;
-  min-width: 84px;
-  height: 36px;
-  display: inline-grid;
-  place-items: center;
-  padding: 0 14px;
-  color: var(--surface-text);
-  background: var(--surface);
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--surface-text) 16%, var(--surface)), 0 1px 2px rgb(0 0 0 / .05);
-  font-size: .72rem;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
-}
-#vocabExercise .exercise-menu .exercise-option:has(input:checked)::after {
-  content: "✓ Added";
-  color: var(--on-primary);
-  background: var(--primary);
-  box-shadow: none;
-}
-#vocabExercise .exercise-menu .exercise-option:has(input:checked) { border-color: color-mix(in srgb, var(--primary) 45%, var(--surface)); }
-#vocabExercise .exercise-menu .exercise-option:has(input:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
-#vocabExercise .exercise-menu .exercise-option:has(input:disabled) { opacity: .45; cursor: default; }
-#vocabExercise .exercise-menu-grid .ui-length { min-height: 56px; display: flex; align-items: center; padding: 8px 12px 8px 16px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface)); border-radius: 16px; }
-#vocabExercise .exercise-menu-grid .ui-length > span { width: 100%; }
-#vocabExercise .exercise-menu-grid .ui-length { text-transform: none; letter-spacing: normal; font-weight: 600; white-space: nowrap; }
-
-/* One section at a time: the island's tabs and rail pick which, so the
-   outline's headings and the other sections step aside, and the section
-   can't be folded shut. */
-#wordbankGroups.ui-single .outline-head { display: none; }
-#wordbankGroups.ui-single .outline-tree,
-#wordbankGroups.ui-single .outline-node,
-#wordbankGroups.ui-single .outline-children,
-#wordbankGroups.ui-single .vocab-category-stack { display: block; padding: 0; border: 0; }
-#wordbankGroups.ui-single .vocab-category:not(.is-selected) { display: none; }
-#wordbankGroups.ui-single .vocab-category > summary { cursor: default; }
-#wordbankGroups.ui-single .vocab-category > summary::after { display: none; }
-.ui-wordbank { margin: 4px 0 18px; }
 </style>
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.0.0" />
 </head>
 <body id="top">
 
@@ -1911,7 +1722,6 @@ html.has-quiz-popout .utility-controls { display: none; }
       <div class="hero-inner">
         <p class="hero-kicker">TOPIK I &middot; 일주일 종합 학습지 &middot; 어휘</p>
         <h1 id="page-title">Complete Guide to the TOPIK I &middot; Vocabulary</h1>
-        <p>Every word in the eight one-week workbooks that go with <em>Complete Guide to the TOPIK I</em> (3rd edition): Part 1 and Part 2, and the two mock tests, each in a listening and a reading book. Each book has eight question types, and each type is one unit: its 1536 headwords (24 a unit, with the book&rsquo;s expression, example sentence and translation), then the 767 words of its 유형별 보충 어휘 list. Group them by unit, filed under the book&rsquo;s own parts, or by part of speech. Star what you know, and test yourself on the translation, on each example sentence with the word taken out, or on the workbook&rsquo;s own 문맥 어휘 fill-ins.</p>
       </div>
     </section>
 
@@ -2087,7 +1897,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   </div>
 
   <script src="./shared-vocab/spaced-session.js?v=1.3.0"></script>
-  <script src="./shared-vocab/handwriting-pad.js?v=1.0.0"></script>
+  <script src="./shared-vocab/handwriting-pad.js?v=1.1.0"></script>
   <script src="./shared-vocab/quiz-popout.js?v=1.3.0"></script>
   <script src="./shared-vocab/topik-i-guide-outline.js?v=1.0.0"></script>
   <script>
@@ -5735,17 +5545,12 @@ html.has-quiz-popout .utility-controls { display: none; }
     function showHandwritingPad(zone, entry, direction) {
       let penOnly = false;
       try { penOnly = localStorage.getItem(PEN_ONLY_KEY) === "1"; } catch (_) {}
-      /* With the bundle, Kokonut's Signature Pad (no line) is the writing
-         area and carries its own Undo and Clear; without it, the canvas. */
-      const signature = Boolean(window.KoreanUI && window.KoreanUI.signaturePad);
-      zone.innerHTML = '<div class="hw' + (signature ? " hw-signature" : "") + '">'
-        + (signature
-          ? '<div class="hw-sig"></div>'
-          : '<div class="hw-pad-wrap"><canvas class="hw-pad" aria-label="Writing area"></canvas>'
-            + '<span class="hw-hint" aria-hidden="true">Write here</span></div>')
+      zone.innerHTML = '<div class="hw">'
+        + '<div class="hw-pad-wrap"><canvas class="hw-pad" aria-label="Writing area"></canvas>'
+        + '<span class="hw-hint" aria-hidden="true">Write here</span></div>'
         + '<div class="hw-tools">'
-        + (signature ? "" : '<button class="btn secondary small hw-undo" type="button" disabled>Undo stroke</button>'
-          + '<button class="btn secondary small hw-clear" type="button" disabled>Clear</button>')
+        + '<button class="btn secondary small hw-undo" type="button" disabled>Undo stroke</button>'
+        + '<button class="btn secondary small hw-clear" type="button" disabled>Clear</button>'
         + '<label class="hw-pen-only"><input type="checkbox"' + (penOnly ? " checked" : "") + '>'
         + '<span>Pen only</span></label>'
         + '<button class="btn primary hw-reveal" type="button">Reveal answer</button>'
@@ -5764,25 +5569,18 @@ html.has-quiz-popout .utility-controls { display: none; }
       const clear = zone.querySelector(".hw-clear");
       const reveal = zone.querySelector(".hw-reveal");
       const answer = zone.querySelector(".hw-answer");
-      if (signature) {
-        pad = window.KoreanUI.signaturePad(zone.querySelector(".hw-sig"), {
-          penOnly,
-          onStrokes: count => box.classList.toggle("is-written", count > 0)
-        });
-      } else {
-        pad = window.HandwritingPad.create(zone.querySelector(".hw-pad"), {
-          penOnly,
-          color: () => getComputedStyle(document.documentElement).getPropertyValue("--surface-text").trim() || "#000",
-          onChange: current => {
-            const empty = current.isEmpty();
-            box.classList.toggle("is-written", !empty);
-            undo.disabled = empty;
-            clear.disabled = empty;
-          }
-        });
-        undo.addEventListener("click", () => pad && pad.undo());
-        clear.addEventListener("click", () => pad && pad.clear());
-      }
+      pad = window.HandwritingPad.create(zone.querySelector(".hw-pad"), {
+        penOnly,
+        color: () => getComputedStyle(document.documentElement).getPropertyValue("--surface-text").trim() || "#000",
+        onChange: current => {
+          const empty = current.isEmpty();
+          box.classList.toggle("is-written", !empty);
+          undo.disabled = empty;
+          clear.disabled = empty;
+        }
+      });
+      undo.addEventListener("click", () => pad && pad.undo());
+      clear.addEventListener("click", () => pad && pad.clear());
       zone.querySelector(".hw-pen-only input").addEventListener("change", event => {
         const on = event.target.checked;
         if (pad) pad.setPenOnly(on);
@@ -5792,8 +5590,8 @@ html.has-quiz-popout .utility-controls { display: none; }
         if (vocabState.locked || vocabState.finished) return;
         if (pad) pad.lock();
         box.classList.add("is-revealed");
-        if (undo) undo.disabled = true;
-        if (clear) clear.disabled = true;
+        undo.disabled = true;
+        clear.disabled = true;
         reveal.classList.add("hidden");
         answer.classList.remove("hidden");
         const got = answer.querySelector(".hw-got");
@@ -5843,7 +5641,6 @@ html.has-quiz-popout .utility-controls { display: none; }
     }
 
     function lockVocabQuestion(correct, given) {
-      vocabState.lastCorrect = Boolean(correct);
       const settings = vocabState.settings;
       const entry = vocabState.words[vocabState.i];
       const direction = vocabState.directions[vocabState.i];
@@ -5948,23 +5745,15 @@ html.has-quiz-popout .utility-controls { display: none; }
       paintVocabScore();
     }
 
-    /* The answered card flies off the deck — right if it went right, left if
-       not — as the next question is drawn (islands/quiz.tsx). */
-    function throwQuestion() {
-      if (window.KoreanUI) window.KoreanUI.throwCard($v(".quiz-card"), vocabState.lastCorrect === false ? -1 : 1);
-    }
-
     function nextVocabQuestion() {
       if (vocabState.retry) {
         vocabState.retry = false;
-        throwQuestion();
         showVocabQuestion();
         return;
       }
       if (vocabState.run === "spaced") {
         if (vocabState.pending !== null) gradeSpacedCard(vocabState.pending);
         if (!queueSpacedQuestion()) { finishVocabTest(""); return; }
-        throwQuestion();
         showVocabQuestion();
         return;
       }
@@ -5973,7 +5762,6 @@ html.has-quiz-popout .utility-controls { display: none; }
         return;
       }
       vocabState.i += 1;
-      throwQuestion();
       showVocabQuestion();
     }
 

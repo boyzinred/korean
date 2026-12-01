@@ -1,0 +1,517 @@
+/* ===========================================================================
+   site-design.css
+   The site's shared design layer, loaded last on every page (after each
+   page's own <style>), so one set of rules makes the pages match:
+
+     · buttons keep one radius, the pages' own boxy --radius-md
+     · collapse / expand controls are small icons that flip
+     · word lists, quiz cards and quiz menus in the Kokonut UI style the
+       React islands use (assets/ui), in the theme's colours
+     · the same spacing inside every card and menu
+
+   Without the islands bundle these rules still apply; the pieces that only
+   exist with it (.ui-*) simply never match.
+   ========================================================================== */
+
+:root {
+  --gap-1: 6px;
+  --gap-2: 10px;
+  --gap-3: 14px;
+  --gap-4: 20px;
+  --line: color-mix(in srgb, var(--surface-text) 12%, var(--surface));
+  --line-strong: color-mix(in srgb, var(--surface-text) 22%, var(--surface));
+  --muted-text: color-mix(in srgb, var(--surface-text) 60%, var(--surface));
+}
+
+/* ---- One radius for every button --------------------------------------- */
+.btn, .mode-btn, .blur-toggle, .toc-link, .header-link, .utility-button,
+.export-sep, .ref-filter, .exercise-option, .dash-toggle,
+.ui-root button, .ui-portal button {
+  border-radius: var(--radius-md, 6px);
+}
+/* Kokonut's round buttons and segmented tabs take the same corner; avatars,
+   dots and switches (their round shapes are not buttons) are left alone. */
+:is(.ui-root, .ui-portal) :is(button, [role="tab"], [role="tablist"]).rounded-full:not([role="switch"]),
+:is(.ui-root, .ui-portal) :is(button, [role="tab"], [role="tablist"]).rounded-2xl,
+:is(.ui-root, .ui-portal) :is(button, [role="tab"], [role="tablist"]).rounded-xl,
+:is(.ui-root, .ui-portal) [role="tablist"] > div.rounded-full,
+:is(.ui-root, .ui-portal) [role="tablist"] > span.rounded-full {
+  border-radius: var(--radius-md, 6px) !important;
+}
+
+/* ---- Collapse / expand: a small icon that flips --------------------------
+   The summaries and toggles keep their text for screen readers; what shows
+   is a chevron, pointing up while open and down while closed. */
+details.section > summary::after,
+details.block > summary::after,
+details.quiz-section > summary::after,
+.vocab-category > summary::after {
+  content: "" !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  flex: 0 0 36px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: currentColor !important;
+  opacity: .8;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 15 6-6 6 6'/%3E%3C/svg%3E") center / 22px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 15 6-6 6 6'/%3E%3C/svg%3E") center / 22px no-repeat;
+  transition: transform 200ms ease, opacity 150ms ease;
+}
+details.section > summary:hover::after,
+details.block > summary:hover::after,
+details.quiz-section > summary:hover::after,
+.vocab-category > summary:hover::after { opacity: 1; }
+details.section:not([open]) > summary::after,
+details.block:not([open]) > summary::after,
+details.quiz-section:not([open]) > summary::after,
+.vocab-category:not([open]) > summary::after { transform: rotate(180deg); }
+
+/* The dashboard's Collapse buttons on the home page: the same icon. */
+.dash-toggle {
+  position: relative;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  overflow: hidden;
+  color: inherit !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 35%, transparent) !important;
+  font-size: 0 !important;
+  letter-spacing: 0 !important;
+}
+.dash-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 15 6-6 6 6'/%3E%3C/svg%3E") center / 18px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 15 6-6 6 6'/%3E%3C/svg%3E") center / 18px no-repeat;
+  transition: transform 200ms ease;
+}
+.dash-toggle[aria-expanded="false"]::before { transform: rotate(180deg); }
+.dash-toggle:hover { box-shadow: inset 0 0 0 1.5px currentColor !important; }
+
+/* ---- Heroes: the title and its kicker, no paragraph ----------------------- */
+.hero p:not(.hero-kicker) { display: none; }
+
+/* ---- Word bank toolbar: Edit entries sits in it ---------------------------- */
+.ref-toolbar { align-items: center; gap: var(--gap-2); }
+.ref-toolbar .bank-edit-bar { display: contents; }
+.ref-toolbar .bank-edit-bar .bank-edit-count:empty { display: none; }
+.btn.edit-entries,
+.ref-toolbar .bank-edit-bar a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  margin-left: auto;
+  color: var(--on-accent);
+  background: var(--accent);
+  line-height: 1;
+  text-align: center;
+  vertical-align: middle;
+}
+.ref-toolbar .bank-edit-bar a.btn:hover { filter: brightness(1.06); }
+
+/* ---- Word list, Kokonut style ------------------------------------------------
+   Neutral rounded cards with a hairline border, a quiet header, rows that
+   light up under the pointer, and pill buttons, the way Kokonut UI draws
+   its lists. Colours stay the theme's. */
+.vocab-category {
+  border-radius: var(--radius-lg, 12px);
+  border-color: color-mix(in srgb, var(--surface-text) 12%, var(--surface));
+  box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -16px rgb(0 0 0 / .18);
+}
+.vocab-category > summary {
+  min-height: 0;
+  padding: 18px 22px 14px;
+  color: var(--surface-text);
+  background: var(--surface);
+  font-size: 1.05rem;
+  letter-spacing: -.01em;
+}
+.vocab-category > summary::after {
+  width: 1.75rem; height: 1.75rem; flex-basis: 1.75rem;
+  color: var(--surface-text);
+  background: var(--surface-muted);
+  border-radius: var(--radius-md, 6px);
+  font-size: .95rem;
+}
+.vocab-category-count { color: color-mix(in srgb, var(--surface-text) 58%, var(--surface)); font-weight: 600; }
+.vocab-category .section-toolbar {
+  gap: 6px;
+  padding: 0 22px 14px;
+  background: var(--surface);
+  border: 0;
+}
+.vocab-category .section-toolbar .blur-toggle {
+  min-height: 34px;
+  padding: 0 14px;
+  color: var(--surface-text);
+  background: var(--surface-muted);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md, 6px);
+  box-shadow: none;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.vocab-category .section-toolbar .blur-toggle:hover { border-color: color-mix(in srgb, var(--surface-text) 20%, var(--surface)); }
+.vocab-category .section-toolbar .blur-toggle[aria-pressed="true"] { color: var(--on-primary); background: var(--primary); }
+.vocab-category .table-wrap { margin: 0 10px 10px; border-radius: 14px; background: var(--surface); }
+.vocab-category table { border-collapse: separate; border-spacing: 0; }
+.vocab-category thead th {
+  padding: 10px 12px;
+  color: color-mix(in srgb, var(--surface-text) 58%, var(--surface));
+  background: var(--surface-muted);
+  border: 0;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+.vocab-category thead th:first-child { border-radius: 12px 0 0 12px; }
+.vocab-category thead th:last-child { border-radius: 0 12px 12px 0; }
+.vocab-category tbody td {
+  padding: 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--surface-text) 8%, var(--surface));
+  transition: background-color 120ms ease;
+}
+.vocab-category tbody tr:not(.vocab-note-row):hover > td { background: color-mix(in srgb, var(--surface-muted) 70%, var(--surface)); }
+.vocab-category tbody tr:not(.vocab-note-row):hover > td:first-child { border-radius: 12px 0 0 12px; }
+.vocab-category tbody tr:not(.vocab-note-row):hover > td:last-child { border-radius: 0 12px 12px 0; }
+.vocab-category tbody tr:last-child > td { border-bottom: 0; }
+.vocab-category .vocab-note-toggle {
+  width: 28px; height: 28px; min-height: 28px;
+  border-radius: var(--radius-md, 6px);
+  border: 1px solid color-mix(in srgb, var(--surface-text) 14%, var(--surface));
+  background: var(--surface);
+  box-shadow: none;
+}
+.vocab-category .vocab-note-row > td { background: color-mix(in srgb, var(--surface-muted) 55%, var(--surface)); border-radius: 12px; }
+
+
+/* ---- The quiz, Kokonut style ------------------------------------------------
+   A question is a card on a Throw Deck (islands/quiz.tsx adds the two cards
+   underneath and throws the answered one off). */
+.quiz-card {
+  position: relative;
+  padding: 22px 22px 18px;
+  color: var(--surface-text);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface));
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 18px 40px -24px rgb(0 0 0 / .35);
+}
+.ui-deck { position: relative; isolation: isolate; margin: 6px 0 22px; }
+.ui-deck > .quiz-card { z-index: 2; will-change: transform; }
+.ui-deck-ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--surface-muted) 70%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--surface-text) 10%, var(--surface));
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: 0 10px 24px -18px rgb(0 0 0 / .3);
+  transform-origin: 50% 100%;
+}
+.ui-deck-ghost + .ui-deck-ghost { background: color-mix(in srgb, var(--surface-muted) 35%, var(--surface)); }
+.ui-deck-flying { box-shadow: 0 30px 60px -20px rgb(0 0 0 / .45); }
+.exercise.is-popout .ui-deck { flex: 1 0 auto; display: flex; flex-direction: column; }
+.exercise.is-popout .ui-deck > .quiz-card { flex: 1 0 auto; }
+
+/* Hold to end: the Hold Button stands where the button was. */
+.ui-hold-source { display: none !important; }
+.ui-hold-host { display: inline-flex; }
+
+/* Handwriting on the Signature Pad. */
+.hw-signature .hw-sig { width: 100%; }
+.hw-signature.is-revealed .hw-sig { opacity: .85; }
+
+/* The results print as a receipt; its tiles step aside. */
+.finish.has-receipt .summary-grid { display: none; }
+.finish-receipt { display: flex; justify-content: center; padding: 6px 0 4px; }
+.particle-host { display: inline-flex; }
+
+/* The test setup's options, laid out like Kokonut's cart: a row per option
+   with its name on the left and an Add pill on the right that turns into a
+   filled "Added" once it is in the test. */
+main .exercise-menu .group-grid { gap: 8px; }
+main .exercise-menu .exercise-option {
+  position: relative;
+  min-height: 58px;
+  padding: 10px 12px 10px 16px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface));
+  border-radius: var(--radius-md, 8px);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .04);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+main .exercise-menu .exercise-option:hover { border-color: color-mix(in srgb, var(--surface-text) 24%, var(--surface)); }
+main .exercise-menu .exercise-option input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px; height: 1px;
+  pointer-events: none;
+}
+main .exercise-menu .exercise-option::after {
+  content: "+ Add";
+  flex: none;
+  margin-left: auto;
+  min-width: 84px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 14px;
+  color: var(--surface-text);
+  background: var(--surface);
+  border-radius: var(--radius-md, 6px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--surface-text) 16%, var(--surface)), 0 1px 2px rgb(0 0 0 / .05);
+  font-size: .72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+main .exercise-menu .exercise-option:has(input:checked)::after {
+  content: "✓ Added";
+  color: var(--on-primary);
+  background: var(--primary);
+  box-shadow: none;
+}
+main .exercise-menu .exercise-option:has(input:checked) { border-color: color-mix(in srgb, var(--primary) 45%, var(--surface)); }
+main .exercise-menu .exercise-option:has(input:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+main .exercise-menu .exercise-option:has(input:disabled) { opacity: .45; cursor: default; }
+main .exercise-menu-grid .ui-length { min-height: 56px; display: flex; align-items: center; padding: 8px 12px 8px 16px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface)); border-radius: var(--radius-md, 8px); }
+main .exercise-menu-grid .ui-length > span { width: 100%; }
+main .exercise-menu-grid .ui-length { text-transform: none; letter-spacing: normal; font-weight: 600; white-space: nowrap; }
+
+/* One section at a time: the island's tabs and rail pick which, so the
+   outline's headings and the other sections step aside, and the section
+   can't be folded shut. */
+main .ui-single .outline-head { display: none; }
+main .ui-single .outline-tree,
+main .ui-single .outline-node,
+main .ui-single .outline-children,
+main .ui-single .vocab-category-stack { display: block; padding: 0; border: 0; }
+main .ui-single .vocab-category:not(.is-selected) { display: none; }
+main .ui-single .vocab-category > summary { cursor: default; }
+main .ui-single .vocab-category > summary::after { display: none; }
+.ui-wordbank { margin: 4px 0 18px; }
+
+
+/* ---- Quiz menus: simpler, and the same spacing throughout ----------------- */
+main .exercise-menu { display: grid; gap: var(--gap-4); }
+main .exercise-menu > h4 { margin: 0; }
+main .exercise-menu fieldset.group-picker {
+  margin: 0;
+  padding: var(--gap-3) var(--gap-4) var(--gap-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 12px);
+}
+main .exercise-menu fieldset.group-picker > legend {
+  padding: 0 var(--gap-1);
+  font-size: .72rem;
+  letter-spacing: .06em;
+}
+main .exercise-menu .lang-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--gap-3); }
+main .exercise-menu .exercise-menu-grid { gap: var(--gap-3); }
+main .exercise-menu .exercise-menu-actions { display: flex; flex-wrap: wrap; gap: var(--gap-2); align-items: center; }
+main .exercise-menu .mode-note, main .exercise-menu .field-note { margin: var(--gap-1) 0 0; }
+
+/* The many group checkboxes ("What to test") are compact chips, not cart
+   rows: a tick and a name. */
+main .exercise-menu .group-outline .exercise-option,
+main .exercise-menu .group-grid:has(> .exercise-option > input[class$="-group"]) .exercise-option {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: .8rem;
+  box-shadow: none;
+}
+main .exercise-menu .group-outline .exercise-option::after,
+main .exercise-menu .group-grid:has(> .exercise-option > input[class$="-group"]) .exercise-option::after {
+  content: "" !important;
+  min-width: 22px !important;
+  width: 22px;
+  height: 22px !important;
+  padding: 0 !important;
+  font-size: 0 !important;
+}
+main .exercise-menu .group-outline .exercise-option:has(input:checked)::after,
+main .exercise-menu .group-grid:has(> .exercise-option > input[class$="-group"]) .exercise-option:has(input:checked)::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17 19 7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px;
+}
+
+/* "What to test", folded (islands/quiz.tsx): a summary line with how many
+   groups are picked, and the picker under it once opened. */
+.ui-picker-head {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  width: 100%;
+  min-height: 48px;
+  padding: 0 4px 0 0;
+  color: var(--surface-text);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.ui-picker-head .ui-picker-count { color: var(--muted-text); font-weight: 600; font-size: .85rem; }
+.ui-picker-head .ui-picker-icon {
+  width: 36px; height: 36px; margin-left: auto; flex: none;
+  border-radius: var(--radius-md, 6px);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 35%, transparent);
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 18px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 18px no-repeat;
+  transition: transform 200ms ease;
+}
+.ui-picker[data-open="true"] .ui-picker-head .ui-picker-icon { transform: rotate(180deg); }
+.ui-picker:not([data-open="true"]) > :not(legend):not(.ui-picker-head) { display: none !important; }
+
+/* ---- The answer diff (islands/quiz.tsx) -------------------------------------
+   A miss shows what was typed against the answer, the way Kokonut's Diff
+   Review shows a change: a red line taken out, a green line put in, and the
+   letters that differ marked inside each. */
+.ui-diff {
+  display: grid;
+  margin: var(--gap-2) 0 var(--gap-1);
+  overflow: hidden;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: .9rem;
+  line-height: 1.6;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 6px);
+}
+.ui-diff-line { display: flex; gap: 10px; padding: 4px 12px; white-space: pre-wrap; word-break: break-word; }
+.ui-diff-sign { flex: none; width: 1ch; opacity: .6; user-select: none; }
+.ui-diff-label { flex: none; min-width: 5.5em; opacity: .65; font-family: inherit; font-size: .78rem; align-self: center; }
+.ui-diff-line.is-del { color: color-mix(in srgb, #b42318 80%, var(--surface-text)); background: color-mix(in srgb, #ef4444 10%, var(--surface)); }
+.ui-diff-line.is-add { color: color-mix(in srgb, #067647 80%, var(--surface-text)); background: color-mix(in srgb, #10b981 11%, var(--surface)); }
+.ui-diff del { text-decoration: line-through; background: color-mix(in srgb, #ef4444 26%, transparent); border-radius: 3px; }
+.ui-diff ins { text-decoration: none; background: color-mix(in srgb, #10b981 30%, transparent); border-radius: 3px; }
+:root[data-theme="dark"] .ui-diff-line.is-del { color: #fecaca; background: color-mix(in srgb, #ef4444 16%, var(--surface)); }
+:root[data-theme="dark"] .ui-diff-line.is-add { color: #a7f3d0; background: color-mix(in srgb, #10b981 16%, var(--surface)); }
+.feedback .ui-diff ~ small.ui-diff-source, .feedback small.ui-diff-source { display: none; }
+
+/* ---- Progress: Kokonut's step rail (islands/progress.tsx) replaces the bar */
+.ui-progress-source { display: none !important; }
+.ui-progress { min-width: 0; }
+.today-summary .ui-progress { flex: 1 1 220px; max-width: 420px; }
+.task-item .ui-progress { width: min(280px, 100%); margin-top: 6px; }
+
+/* ---- Banks shown one section at a time (islands/wordbank.tsx) ------------
+   The rail picks the section, so search, sort and Open / Close all go. */
+.ui-bank-scope .ref-toolbar .ref-filter,
+.ui-bank-scope .ref-toolbar [id$="Expand"],
+.ui-bank-scope .ref-toolbar [id$="Collapse"],
+.ui-bank-scope .sort-field,
+.ui-bank-scope .section-toolbar .toolbar-break { display: none !important; }
+.ui-wordbank { margin: var(--gap-1) 0 var(--gap-4); }
+
+/* ---- The quiz card on every page ------------------------------------------ */
+.quiz-card {
+  position: relative;
+  display: grid;
+  gap: var(--gap-3);
+  padding: var(--gap-4);
+  color: var(--surface-text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 18px 40px -24px rgb(0 0 0 / .35);
+}
+.quiz-card > * { margin-top: 0; margin-bottom: 0; }
+.quiz-card .feedback:empty { display: none; }
+.quiz-card .next-row:has(> .hidden:only-child) { display: none; }
+
+/* Handwriting on Kokonut's Signature Pad (shared-vocab/handwriting-pad.js). */
+.hw-pad-wrap.has-signature { height: auto !important; min-height: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; }
+.hw-pad-wrap.has-signature > canvas,
+.hw-pad-wrap.has-signature > .hw-hint { display: none !important; }
+.hw-sig { width: 100%; }
+
+/* ---- The nav bar: the brand and the profile badge as one pair -------------
+   Same height, same corner, same hairline, so the two ends of the bar read
+   as one set of controls. */
+.site-header .header-inner { gap: var(--gap-3); }
+.site-header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  color: var(--surface-text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 6px);
+  font-size: 1rem;
+  line-height: 1;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.site-header .brand:hover { border-color: var(--line-strong); background: var(--surface-muted); }
+.site-header .brand::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  background: var(--primary);
+  border-radius: 2px;
+}
+.site-header .header-actions .ui-profile-badge { border-color: var(--line) !important; background: var(--surface) !important; }
+.site-header .header-actions .ui-profile-badge:hover { border-color: var(--line-strong) !important; background: var(--surface-muted) !important; }
+.site-header .header-link { height: 44px; display: inline-flex; align-items: center; }
+
+/* ---- "Open all notes": an icon that flips, like the other toggles -------- */
+.section-toolbar .notes-toggle {
+  position: relative;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  overflow: hidden;
+  font-size: 0 !important;
+}
+.section-toolbar .notes-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E") center / 18px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E") center / 18px no-repeat;
+}
+.section-toolbar .notes-toggle[aria-pressed="true"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 20 5-5 5 5'/%3E%3Cpath d='m7 4 5 5 5-5'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 20 5-5 5 5'/%3E%3Cpath d='m7 4 5 5 5-5'/%3E%3C/svg%3E");
+}
+.site-header .brand { flex: 0 0 auto; width: auto; max-width: max-content; }
+.site-header .header-inner { justify-content: space-between; }
+
+/* Language picks: one option per row, so the Add pill always has room. */
+main .exercise-menu .lang-picks .group-grid { grid-template-columns: 1fr; }
+main .exercise-menu .lang-picks .exercise-option { min-height: 50px; }
+/* Notes under the menu read as small print, not as a heading. */
+main .exercise-menu .mode-note,
+main .exercise-menu .field-note,
+main .exercise-menu .vocab-pool-note,
+main .exercise-menu .assistant-status { font-size: .8rem; font-weight: 500; color: var(--muted-text); line-height: 1.5; }
+main .exercise-menu .mode-note ul { margin: 0; padding-left: 1.1em; }

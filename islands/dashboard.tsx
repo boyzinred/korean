@@ -1,8 +1,7 @@
-import { BellRing, CalendarDays, Clock3, Flame, ListChecks, Star, Target, TriangleAlert, WifiOff } from "lucide-react";
+import { CalendarDays, Clock3, Flame, ListChecks, Star, Target } from "lucide-react";
 import type { ReactNode } from "react";
 import ActivityTerrain from "@/components/kokonutui/activity-terrain";
 import WidgetGrid, { type WidgetGridItem, type WidgetLayoutItem, type WidgetSize } from "@/components/kokonutui/bento-grid";
-import NotificationStack, { type StackNotification } from "@/components/kokonutui/notification-stack";
 import { cn } from "@/lib/utils";
 import { remember, siblingRoot, useHostData } from "./bridge";
 import { mount } from "./mount";
@@ -11,7 +10,8 @@ import { mount } from "./mount";
      #dashTiles    the stat tiles → Widget Grid (drag to reorder, resize
                    from the corner; the layout is kept on this browser)
      #dashHeatmap  the 26-week activity grid → Activity Terrain
-     #dashNotice   the dashboard's notices → Notification Stack
+     #dashNotice   the dashboard's notices → the profile badge's
+                   Notification Stack (islands/site-nav.tsx)
    index.html writes each one's data with uiData() and keeps its own HTML
    underneath as the fallback. */
 
@@ -158,66 +158,37 @@ function Terrain({ host }: { host: HTMLElement }) {
   );
 }
 
-/* ---- notifications -------------------------------------------------------- */
+/* ---- notifications ----------------------------------------------------------
+   The dashboard's notices (and Today's Tasks advice) are published for the
+   profile badge's Notifications page (islands/site-nav.tsx), on every page,
+   and the dashboard's own notice box is hidden. */
 
-interface Notice {
+export interface Notice {
   id: string;
   kind: "error" | "offline" | "queue" | "advice" | "info";
   title: string;
   body: string;
   time?: string;
 }
+export const NOTICES_KEY = "korean.notices";
 
-const NOTICE_ICON: Record<Notice["kind"], { icon: ReactNode; tone: string }> = {
-  error: { icon: <TriangleAlert className="size-4" />, tone: "bg-warn text-on-warn" },
-  offline: { icon: <WifiOff className="size-4" />, tone: "bg-warn text-on-warn" },
-  queue: { icon: <Clock3 className="size-4" />, tone: "bg-fill text-on-fill" },
-  advice: { icon: <CalendarDays className="size-4" />, tone: "bg-fill text-on-fill" },
-  info: { icon: <BellRing className="size-4" />, tone: "bg-ink text-background" },
-};
-const DISMISSED_KEY = "korean.dashboard.dismissed";
-
-function dismissedSet(): Set<string> {
-  try {
-    return new Set(JSON.parse(sessionStorage.getItem(DISMISSED_KEY) || "[]"));
-  } catch {
-    return new Set();
-  }
-}
-
-function Notices({ host }: { host: HTMLElement }) {
-  const list = useHostData<Notice[]>(host);
-  const gone = dismissedSet();
-  const shown = (list || []).filter((n) => !gone.has(n.id));
-  if (!shown.length) return null;
-  const notifications: StackNotification[] = shown.map((n) => ({
-    id: n.id,
-    app: n.kind === "advice" ? "Today's Tasks" : "Study log",
-    title: n.title,
-    body: n.body,
-    time: n.time ?? "now",
-    icon: (
-      <span className={cn("flex size-8 items-center justify-center rounded-lg", NOTICE_ICON[n.kind].tone)}>
-        {NOTICE_ICON[n.kind].icon}
-      </span>
-    ),
-  }));
-  return (
-    <NotificationStack
-      className="max-w-none"
-      key={notifications.map((n) => n.id).join("|")}
-      notifications={notifications}
-      onDismiss={(id) => {
-        const next = dismissedSet();
-        next.add(id);
-        try {
-          sessionStorage.setItem(DISMISSED_KEY, JSON.stringify([...next]));
-        } catch {
-          // The card is gone for this view either way.
-        }
-      }}
-    />
-  );
+function publishNotices(host: HTMLElement) {
+  const sync = () => {
+    let list: Notice[] = [];
+    try {
+      list = JSON.parse(host.dataset.ui || "[]") || [];
+    } catch {
+      list = [];
+    }
+    try {
+      localStorage.setItem(NOTICES_KEY, JSON.stringify({ at: Date.now(), list }));
+    } catch {
+      // Private mode: this page still shows them.
+    }
+    window.dispatchEvent(new CustomEvent("korean-notices", { detail: list }));
+  };
+  host.addEventListener("ui-data", sync);
+  if (host.dataset.ui) sync();
 }
 
 export function mountDashboard() {
@@ -226,5 +197,8 @@ export function mountDashboard() {
   const heat = document.getElementById("dashHeatmap");
   if (heat) mount(siblingRoot(heat, "ui-dash-terrain"), <Terrain host={heat} />);
   const notice = document.getElementById("dashNotice");
-  if (notice) mount(siblingRoot(notice, "ui-dash-notices"), <Notices host={notice} />);
+  if (notice) {
+    notice.classList.add("ui-replaced");
+    publishNotices(notice);
+  }
 }

@@ -247,10 +247,18 @@
     }
     const bar = document.createElement("div");
     bar.className = "bank-edit-bar";
-    bar.innerHTML = '<a class="btn secondary small" href="./manage-entries.html?bank=' + encodeURIComponent(bank) + '">'
+    bar.innerHTML = '<a class="btn small edit-entries" href="./manage-entries.html?bank=' + encodeURIComponent(bank) + '">'
       + (signedIn() ? "Edit entries" : "Your changes") + "</a>"
       + '<span class="bank-edit-count">' + (n ? n + (n === 1 ? " change" : " changes") + " of yours in this bank" : "") + "</span>";
-    host.parentNode.insertBefore(bar, host);
+    /* In the bank's own toolbar (the Group by row just above it) when there
+       is one, else on its own line above the bank. */
+    let toolbar = null;
+    for (let node = host.previousElementSibling; node && !toolbar; node = node.previousElementSibling) {
+      if (node.classList && node.classList.contains("ref-toolbar")) toolbar = node;
+      else if (node.querySelector) toolbar = node.querySelector(".ref-toolbar");
+    }
+    if (toolbar) toolbar.appendChild(bar);
+    else host.parentNode.insertBefore(bar, host);
     return { setMode() {} };
   }
 

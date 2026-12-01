@@ -6,7 +6,7 @@
   <script src="./shared-vocab/cloud-config.js"></script>
   <script src="./shared-vocab/cloud-sync.js?v=1.4.0"></script>
   <script src="./shared-vocab/study-log.js?v=1.1.0"></script>
-  <script src="./shared-vocab/bank-edits.js?v=2.0.0"></script>
+  <script src="./shared-vocab/bank-edits.js?v=2.1.0"></script>
   <script src="./shared-vocab/auto-keyboard.js?v=1.0.0"></script>
 
   <meta charset="UTF-8" />
@@ -1773,6 +1773,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   .next-row .btn { width: 100%; }
 }
   </style>
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.0.0" />
 </head>
 <body id="top">
 
@@ -1790,7 +1791,6 @@ html.has-quiz-popout .utility-controls { display: none; }
       <div class="hero-inner">
         <p class="hero-kicker" id="heroKicker">Today's Tasks</p>
         <h1 id="page-title">Quiz</h1>
-        <p id="heroText">Loading…</p>
         <div class="task-meta" id="heroMeta"></div>
       </div>
     </section>
@@ -1864,7 +1864,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   </div>
 
   <script src="./shared-vocab/spaced-session.js?v=1.3.0"></script>
-  <script src="./shared-vocab/handwriting-pad.js?v=1.0.0"></script>
+  <script src="./shared-vocab/handwriting-pad.js?v=1.1.0"></script>
   <script src="./shared-vocab/quiz-popout.js?v=1.3.0"></script>
   <script src="./shared-vocab/review-banks.js?v=1.3.0"></script>
   <script src="./shared-vocab/answer-check.js?v=1.2.0"></script>
@@ -1997,7 +1997,8 @@ html.has-quiz-popout .utility-controls { display: none; }
       document.title = task.label + " · " + unitsLabel();
       $("heroKicker").textContent = "Today's Tasks · Study day " + (task.day + 1);
       $("page-title").textContent = task.label;
-      $("heroText").textContent = isReview()
+      /* The hero has no paragraph any more; the line lives in the title tag. */
+      if ($("heroText")) $("heroText").textContent = isReview()
         ? plan.title + " — " + plural(sessionWords(), "word", "words") + " picked from " + unitsLabel() + (state.selection ? " (" + tierCounts(state.selection) + ")" : "")
         : plan.title + " — " + state.units.map(unit => "Unit " + unit.number + ": " + unit.label).join("; ");
       $("heroMeta").innerHTML = '<span class="task-chip">' + esc(unitsLabel()) + '</span>'

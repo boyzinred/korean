@@ -160,93 +160,7 @@
   clip-path: inset(50%) !important;
   margin: 0 !important;
 }
-.ui-select { position: relative; }
-.ui-select-trigger { box-sizing: border-box; }
-
-/* The nav bar's buttons wear the header links' look (each page's
-   .header-link): the same height, fill, radius and weight, so the island
-   reads as the same nav, a little more polished. */
-.ui-root .ui-nav-button {
-  min-height: 40px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0 13px;
-  color: var(--surface-text);
-  background: var(--surface-muted);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md, 6px);
-  font-weight: 700;
-  font-size: inherit;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
-}
-.ui-root .ui-nav-button:hover { border-color: var(--primary); }
-.ui-nav-button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
-.ui-root .ui-nav-button[aria-expanded="true"] { border-color: var(--primary); background: var(--surface); }
-@media (max-width: 520px) {
-  .ui-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .ui-root .ui-nav-button { padding: 0 11px; }
-}
-/* The account trigger sits in the nav at the links' height. */
-.ui-nav [aria-haspopup="menu"] { min-height: 40px; border-radius: var(--radius-md, 6px); }
-
 @layer components {
-
-}
-
-/* The two ends of the zinc scale: in light mode the card colour is the
-   light end and its text the dark end; in dark mode they swap, so
-   bg-white / dark:bg-zinc-900 both land on the card colour. */
-:root { --tone-light: var(--surface, #fff); --tone-dark: var(--surface-text, #18181b); }
-:root[data-theme="dark"] { --tone-light: var(--surface-text, #fafafa); --tone-dark: var(--surface, #18181b); }
-
-/* Islands are mounted inside the pages' own markup. In the base layer, so
-   Tailwind's utilities (a later layer) win over this reset, while the pages'
-   own unlayered rules never reach past it into a component. */
-@layer base {
-  .ui-root, .ui-portal { font-size: 18.5px; line-height: 1.5; }
-  .ui-root, .ui-root *, .ui-portal, .ui-portal * {
-    box-sizing: border-box;
-    border-width: 0;
-    border-style: solid;
-    border-color: var(--color-border);
-  }
-  .ui-root button, .ui-portal button {
-    font: inherit;
-    color: inherit;
-    background: none;
-    margin: 0;
-    padding: 0;
-    min-height: 0;
-    box-shadow: none;
-    text-transform: none;
-    letter-spacing: inherit;
-    cursor: pointer;
-  }
-  .ui-root svg, .ui-portal svg { display: inline-block; vertical-align: middle; flex: none; }
-  .ui-root ul, .ui-portal ul, .ui-root ol, .ui-portal ol { list-style: none; margin: 0; padding: 0; }
-  .ui-root input, .ui-portal input, .ui-root textarea, .ui-portal textarea { font: inherit; }
-  /* The pages give p, headings and lists their own margins and sizes;
-     inside an island the components' utilities decide. */
-  .ui-root :where(p, h1, h2, h3, h4, h5, h6, figure, dl, dd, blockquote),
-  .ui-portal :where(p, h1, h2, h3, h4, h5, h6, figure, dl, dd, blockquote) {
-    margin: 0; font-size: inherit; font-weight: inherit; line-height: inherit; letter-spacing: inherit; text-transform: none;
-  }
-}
-
-/* A select replaced by its dropdown (islands/select.tsx): kept in the page,
-   with its own colours and borders, but out of sight and out of the way. */
-.ui-native-select {
-  position: absolute !important;
-  width: 1px !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  clip-path: inset(50%) !important;
-  margin: 0 !important;
-}
 .ui-select { position: relative; }
 .ui-select-trigger { box-sizing: border-box; }
 
@@ -279,23 +193,6 @@
 }
 /* The account trigger sits in the nav at the links' height. */
 .ui-nav [aria-haspopup="menu"] { min-height: 40px; border-radius: var(--radius-md, 6px); }
-
-/* The popped-out quiz's progress glass (islands/popout-progress.tsx): in
-   place of the bar on a narrow screen, beside the question on a wide one. */
-.ui-popout-hidden { display: none !important; }
-.ui-popout-progress { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; }
-.ui-popout-glass { display: flex; align-items: center; gap: 8px; color: var(--surface-text); }
-.ui-popout-glass-label { font-weight: 800; font-size: .85rem; font-variant-numeric: tabular-nums; }
-@media (min-width: 1000px) {
-  .ui-popout-progress {
-    position: fixed;
-    left: clamp(16px, calc((100vw - 760px) / 2 - 120px), 120px);
-    top: calc(var(--popout-top, 0px) + var(--popout-height, 100dvh) / 2);
-    transform: translateY(-50%);
-    margin: 0;
-    z-index: 2;
-  }
-  .ui-popout-glass { flex-direction: column; gap: 6px; }
 }
 
 /* A page element an island has taken over (islands/bridge.ts): kept, and

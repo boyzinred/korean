@@ -2,32 +2,60 @@ import "./index.css";
 import { mountDashboard } from "./dashboard";
 import { mountTabs } from "./dashboard-tabs";
 import { mount, ready } from "./mount";
-import { watchPopouts } from "./popout-progress";
-import { setUpQuiz } from "./quiz";
+import { enhanceProgress } from "./progress";
+import { setUpQuiz, wireHolds, wireLengths } from "./quiz";
+import { enhanceQuizzes, watchThrows } from "./quiz-auto";
 import { mountScrollRail } from "./scroll-rail";
-import { mountWordBank } from "./wordbank";
 import { enhanceSelects } from "./select";
 import { SiteNav } from "./site-nav";
+import { mountGenericBanks, mountWordBank } from "./wordbank";
 
 /* The site's React islands (Kokonut UI, shadcn/ui), mounted into the plain
    HTML pages. Every page loads assets/ui/ui.js and ui.css; each island looks
    for its own hook and does nothing where there is none, and every page
    still works without this bundle.
 
-     .site-header .header-actions   the profile badge (islands/site-nav.tsx)
+     .site-header .header-actions   the profile badge: account, notifications,
+                                    appearance (islands/site-nav.tsx)
      <select>                       custom dropdowns (islands/select.tsx)
      [data-ui-tabs]                 Swipe Tabs (islands/dashboard-tabs.tsx)
      #dashTiles #dashHeatmap #dashNotice
                                     the home dashboard: Widget Grid, Activity
-                                    Terrain, Notification Stack (islands/dashboard.tsx)
-     .is-popout .progress           the Liquid Slider glass (islands/popout-progress.tsx)
-     #wordbank #wordbankGroups      workbook tabs + Momentum Rails, one section shown (islands/wordbank.tsx)
-     [data-ui-deck] .end-early select.menu-passes, window.KoreanUI
-                                    the quizzes: Throw Deck, Hold Button, Cart
-                                    Button, Signature Pad, Receipt Printer,
-                                    Particle Button (islands/quiz.tsx)
+                                    Terrain; its notices go to the profile
+                                    badge (islands/dashboard.tsx)
+     #wordbank #wordbankGroups      the TOPIK I guide's workbook tabs + rails
+     main [id$=Groups]              every other bank: tabs/rail, one section
+                                    shown (islands/wordbank.tsx)
+     the quiz markup                Throw Deck card, Hold Button, Cart Button,
+                                    folded "What to test", Signature Pad (via
+                                    handwriting-pad.js), answer diff, Receipt
+                                    Printer, Particle Button (islands/quiz.tsx,
+                                    islands/quiz-auto.tsx)
+     progress bars                  Kokonut's step rail (islands/progress.tsx)
      main[data-ui-scroll-index]     Scroll Index rail in place of the scroll bar (islands/scroll-rail.tsx)
-     #manage-root                   manage-entries.html (islands/manage/) */
+     #manage-root                   manage-entries.html (islands/manage/)
+
+   The pages draw much of their markup from script (quizzes, results, Today's
+   Tasks), so the markup-driven pieces run again on every DOM change, each
+   skipping what it has already done. */
+
+/* Toggles drawn as icons (shared-vocab/site-design.css) keep their words
+   as a tooltip. */
+function titleIcons() {
+  document.querySelectorAll<HTMLElement>(".dash-toggle, .notes-toggle").forEach((el) => {
+    const text = (el.textContent || "").trim();
+    if (text && el.title !== text) el.title = text;
+  });
+}
+
+function enhance() {
+  titleIcons();
+  enhanceQuizzes();
+  wireHolds();
+  wireLengths();
+  enhanceProgress(document);
+  mountGenericBanks();
+}
 
 ready(() => {
   const actions = document.querySelector<HTMLElement>(".site-header .header-actions");
@@ -43,7 +71,16 @@ ready(() => {
   if (manage) import("./manage/manage-app").then(({ ManageApp }) => mount(manage, <ManageApp />));
   setUpQuiz();
   mountWordBank();
+  enhance();
+  watchThrows();
   mountScrollRail();
   enhanceSelects();
-  watchPopouts();
+
+  let frame = 0;
+  new MutationObserver((records) => {
+    /* Changes inside the islands themselves don't need another pass. */
+    if (records.every((r) => (r.target as Element).closest?.(".ui-root, .ui-portal, .ui-deck-flying"))) return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(enhance);
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 });
