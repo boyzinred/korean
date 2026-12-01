@@ -311,6 +311,9 @@ export default function SmoothTab({
   const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const rects = useRef<TabRect[]>([]);
   const size = useRef({ width: 0, height: 0 });
+  // Edited for this site: the indicator's corner follows the strip's own
+  // corner (less its padding) instead of always being a pill.
+  const corner = useRef(6);
   const anim = useRef<AnimationPlaybackControls | null>(null);
   const target = useRef(selected);
   const drag = useRef<Drag | null>(null);
@@ -336,7 +339,7 @@ export default function SmoothTab({
       if (overlay && r) {
         const right = size.current.width - r.left - r.width;
         const bottom = size.current.height - r.top - r.height;
-        overlay.style.clipPath = `inset(${r.top}px ${right}px ${bottom}px ${r.left}px round ${r.height / 2}px)`;
+        overlay.style.clipPath = `inset(${r.top}px ${right}px ${bottom}px ${r.left}px round ${Math.min(corner.current, r.height / 2)}px)`;
       }
     },
     [count]
@@ -395,6 +398,9 @@ export default function SmoothTab({
       // offsetWidth is rounded: only a real transform counts as a scale.
       const scale = Math.abs(ratio - 1) < 0.01 ? 1 : ratio;
       size.current = { width: box.width / scale, height: box.height / scale };
+      const outer = Number.parseFloat(getComputedStyle(tablist).borderTopLeftRadius) || 0;
+      const pad = Number.parseFloat(getComputedStyle(tablist).paddingTop) || 0;
+      corner.current = Math.max(2, outer - pad);
       rects.current = tabRefs.current.slice(0, count).map((tab) => {
         const r = tab?.getBoundingClientRect();
         return r
@@ -588,7 +594,7 @@ export default function SmoothTab({
       >
         <div
           aria-label={label}
-          className="relative mx-auto inline-flex shrink-0 rounded-full bg-muted p-1"
+          className="relative mx-auto inline-flex shrink-0 rounded-md bg-muted p-1"
           ref={tablistRef}
           role="tablist"
         >
@@ -600,7 +606,7 @@ export default function SmoothTab({
                 aria-controls={panelId(i)}
                 aria-selected={isSelected}
                 className={cn(
-                  "relative flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-medium text-sm",
+                  "relative flex shrink-0 items-center gap-1.5 rounded-sm px-3.5 py-1.5 font-medium text-sm",
                   "text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground",
                   "outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
                 )}

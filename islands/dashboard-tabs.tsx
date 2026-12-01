@@ -47,7 +47,7 @@ export function mountTabs(host: HTMLElement) {
       label={host.dataset.uiTabsLabel || "Sections"}
       onChange={(id) => remember(key, id)}
       panelClassName="border-0 bg-transparent rounded-none"
-      panelInnerClassName="px-0 pt-3 pb-1"
+      panelInnerClassName="pl-8 pr-1 pt-3 pb-1"
     />
   );
   host.hidden = true;

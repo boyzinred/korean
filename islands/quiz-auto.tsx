@@ -103,7 +103,44 @@ function pickerCount(fieldset: HTMLElement) {
   return boxes.length ? `${on} of ${boxes.length} picked` : "";
 }
 
+/* Inside the picker, each heading of a filed outline (a part, a book) folds
+   its own groups away: a book's groups start folded, a part's books show. */
+function foldGroups(fieldset: HTMLElement) {
+  fieldset.querySelectorAll<HTMLElement>(".outline-node").forEach((node) => {
+    if (node.dataset.uiFold) return;
+    const inner = node.querySelector<HTMLElement>(":scope > .outline-leaves, :scope > .outline-children");
+    const head = node.querySelector<HTMLElement>(":scope > .outline-head");
+    if (!inner || !head) return;
+    const leaves = inner.classList.contains("outline-leaves");
+    node.dataset.uiFold = leaves ? "closed" : "open";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ui-group-toggle";
+    button.setAttribute("aria-expanded", String(!leaves));
+    button.setAttribute("aria-label", `Show or hide ${(head.textContent || "this group").trim()}`);
+    button.title = "Show or hide";
+    const count = document.createElement("span");
+    count.className = "ui-group-count";
+    const paint = () => {
+      const boxes = Array.from(inner.querySelectorAll<HTMLInputElement>("input[type=checkbox]:not(.outline-box)"));
+      count.textContent = `${boxes.filter((b) => b.checked).length}/${boxes.length}`;
+    };
+    paint();
+    node.addEventListener("change", () => window.setTimeout(paint, 0));
+    button.addEventListener("click", () => {
+      const open = node.dataset.uiFold !== "open";
+      node.dataset.uiFold = open ? "open" : "closed";
+      button.setAttribute("aria-expanded", String(open));
+    });
+    const row = document.createElement("div");
+    row.className = "ui-group-row";
+    head.insertAdjacentElement("beforebegin", row);
+    row.append(head, count, button);
+  });
+}
+
 export function foldPickers(root: ParentNode = document) {
+  root.querySelectorAll<HTMLElement>("fieldset.group-picker.ui-picker").forEach(foldGroups);
   root.querySelectorAll<HTMLElement>("fieldset.group-picker").forEach((fieldset) => {
     if (fieldset.dataset.uiPicker || !fieldset.querySelector(".group-actions")) return;
     fieldset.dataset.uiPicker = "1";

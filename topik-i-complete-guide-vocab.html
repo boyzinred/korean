@@ -1704,7 +1704,7 @@ html.has-quiz-popout .utility-controls { display: none; }
 [hidden] { display: none !important; }
 
 </style>
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.0.0" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.1.0" />
 </head>
 <body id="top">
 
@@ -1835,8 +1835,8 @@ html.has-quiz-popout .utility-controls { display: none; }
 
               <div class="exercise-menu-actions">
                 <button class="btn primary begin" type="button">Typed test</button>
-                <button class="btn handwrite begin-handwriting" type="button">&#9998; Handwriting test</button>
-                <button class="btn speak begin-speaking" type="button">&#127908; Speaking test</button>
+                <button class="btn handwrite begin-handwriting" type="button">Handwriting test</button>
+                <button class="btn speak begin-speaking" type="button">Speaking test</button>
                 <button class="btn secondary export-md" type="button">Export as .md</button>
                 <label class="sr-only" for="vocabSep">Separator between question and answer</label>
                 <select class="export-sep" id="vocabSep">
@@ -1899,7 +1899,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   <script src="./shared-vocab/spaced-session.js?v=1.3.0"></script>
   <script src="./shared-vocab/handwriting-pad.js?v=1.1.0"></script>
   <script src="./shared-vocab/quiz-popout.js?v=1.3.0"></script>
-  <script src="./shared-vocab/topik-i-guide-outline.js?v=1.0.0"></script>
+  <script src="./shared-vocab/topik-i-guide-outline.js?v=1.1.0"></script>
   <script>
   (() => {
     "use strict";
@@ -4704,11 +4704,6 @@ html.has-quiz-popout .utility-controls { display: none; }
         });
       }
       host.addEventListener("ui-select", event => paintSelected(String(event.detail || "")));
-      /* A closed summary in single mode would hide the only section. */
-      host.addEventListener("click", event => {
-        const summary = event.target.closest(".vocab-category > summary");
-        if (summary && host.classList.contains("ui-single")) event.preventDefault();
-      });
 
       /* ---- one delegated listener for the whole bank ----------------------- */
       host.addEventListener("click", event => {

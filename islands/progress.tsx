@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { animate } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { StepNode, type StepState } from "@/components/kokonutui/currency-transfer";
 import { cn } from "@/lib/utils";
 import { mount } from "./mount";
@@ -54,7 +55,8 @@ export function StepRail({
   compact?: boolean;
 }) {
   const next = marks.findIndex((m) => share < m - 1e-9);
-  const stateOf = (i: number): StepState => (next === -1 || i < next ? "done" : i === next && share > 0 ? "active" : "pending");
+  /* No turning arc: a node is done or still to come. */
+  const stateOf = (i: number): StepState => (next === -1 || i < next ? "done" : "pending");
   return (
     <div className={cn("flex items-center gap-3", compact ? "py-0.5" : "py-1.5")}>
       <div className="relative h-5 min-w-0 flex-1">
@@ -82,9 +84,70 @@ export function StepRail({
 
 const QUARTERS = [0.25, 0.5, 0.75, 1];
 
+/* Where the quiz is, in words: the page's own count line ("Question 3 of
+   36", "Word 2 of 12 · …") when it has one, else the bar's own numbers. */
+function positionText(bar: HTMLElement, r: Reading) {
+  const live = bar.closest(".live, .exercise-body, .exercise") ?? bar.parentElement;
+  const count = live?.querySelector<HTMLElement>(".status .count, #count, [id^=question-number]");
+  const text = (count?.textContent ?? "").trim();
+  const nums = text.match(/(\d+)\s*(?:of|\/)\s*(\d+)/);
+  if (nums) return { at: `${nums[1]} / ${nums[2]}`, note: text.replace(nums[0], "").replace(/^[\s·:-]+|[\s·:-]+$/g, "").replace(/^(Question|Word)$/i, "") };
+  if (r.max && r.max !== 100) return { at: `${Math.min(r.now + 1, r.max)} / ${r.max}`, note: "" };
+  return { at: text, note: "" };
+}
+
+/* A quiz's progress: a plain rail and a marker that springs to where the
+   quiz is. A right answer nudges it forward, a miss knocks it back a little
+   (and the rail itself goes back wherever the quiz does, as a spaced run
+   can), so it moves with the answers instead of spinning. */
 function QuizRail({ bar }: { bar: HTMLElement }) {
   const r = useReading(bar);
-  return <StepRail label={`${Math.round(r.share * 100)}%`} marks={QUARTERS} share={r.share} />;
+  const knob = useRef<HTMLSpanElement>(null);
+  const [mood, setMood] = useState<"" | "good" | "bad">("");
+  useEffect(() => {
+    const live = bar.closest(".live, .exercise-body, .exercise");
+    const feedback = live?.querySelector<HTMLElement>(".feedback");
+    if (!feedback) return;
+    let last = "";
+    const watch = new MutationObserver(() => {
+      const bad = feedback.classList.contains("bad");
+      const good = feedback.classList.contains("good");
+      const now = bad ? "bad" : good ? "good" : "";
+      if (now === last) return;
+      last = now;
+      setMood(now);
+      const el = knob.current;
+      if (!el || !now || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      animate(el, { x: now === "good" ? [0, 6, 0] : [0, -10, 3, 0] }, { duration: now === "good" ? 0.35 : 0.5, ease: "easeOut" });
+    });
+    watch.observe(feedback, { attributes: true, attributeFilter: ["class"] });
+    return () => watch.disconnect();
+  }, [bar]);
+  const pos = positionText(bar, r);
+  const tone = mood === "bad" ? "bg-warn" : "bg-fill";
+  return (
+    <div className="flex items-center gap-3 py-1.5">
+      <span className="shrink-0 font-semibold text-sm text-zinc-900 tabular-nums dark:text-zinc-100">{pos.at}</span>
+      <div className="relative h-4 min-w-0 flex-1">
+        <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 overflow-hidden rounded-[3px] bg-zinc-200 dark:bg-zinc-800">
+          <div
+            className={cn("h-full origin-left transition-[transform,background-color] duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none", tone)}
+            style={{ transform: `scaleX(${r.share})` }}
+          />
+        </div>
+        <span
+          className="absolute top-1/2 -ml-2 d-block size-4 -translate-y-1/2 transition-[left] duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none"
+          style={{ left: `${r.share * 100}%` }}
+        >
+          <span className={cn("d-block size-4 rounded-[4px] ring-2 ring-background transition-colors duration-300", tone)} ref={knob} />
+        </span>
+      </div>
+      <span className="shrink-0 text-sm text-zinc-500 tabular-nums dark:text-zinc-400">
+        {pos.note ? `${pos.note} · ` : ""}
+        {Math.round(r.share * 100)}% done
+      </span>
+    </div>
+  );
 }
 
 function TodayRail({ bar }: { bar: HTMLElement }) {
