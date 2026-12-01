@@ -121,7 +121,8 @@
 
   /* Heading boxes, deepest first, so a part reads its sections' new state. */
   function sync(container) {
-    const boxes = [...container.querySelectorAll(".outline-node > .outline-head > .outline-box")].reverse();
+    /* A heading may sit in a row of its own (the islands add a fold button). */
+    const boxes = [...container.querySelectorAll(".outline-head > .outline-box")].reverse();
     boxes.forEach(box => {
       const node = box.closest(".outline-node");
       const leaves = [...node.querySelectorAll('input[type="checkbox"]:not(.outline-box)')];

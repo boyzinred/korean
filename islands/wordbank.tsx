@@ -46,7 +46,7 @@ function Art({ group }: { group: Group }) {
         {group.ko}
       </span>
       <span aria-hidden="true" className="relative h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
-        <span className="block h-full rounded-full bg-fill" style={{ width: `${Math.round(share * 100)}%` }} />
+        <span className="d-block h-full rounded-full bg-fill" style={{ width: `${Math.round(share * 100)}%` }} />
       </span>
     </div>
   );
@@ -190,11 +190,17 @@ function useSections(host: HTMLElement) {
   return list;
 }
 
+/* Shows the picked section, opened the first time it is picked; after
+   that its own summary folds and unfolds it. */
 function showOnly(host: HTMLElement, id: string) {
   host.querySelectorAll<HTMLDetailsElement>(".vocab-category").forEach((section) => {
     const on = section.dataset.sectionId === id;
     section.classList.toggle("is-selected", on);
-    if (on && !section.open) section.open = true;
+    if (on && section.dataset.uiShown !== "1") {
+      section.dataset.uiShown = "1";
+      section.open = true;
+    }
+    if (!on) delete section.dataset.uiShown;
   });
 }
 
@@ -263,10 +269,6 @@ export function mountGenericBanks() {
     host.insertAdjacentElement("beforebegin", root);
     host.classList.add("ui-single");
     host.parentElement?.classList.add("ui-bank-scope");
-    /* The one section showing can't be folded shut. */
-    host.addEventListener("click", (event) => {
-      if ((event.target as Element).closest(".vocab-category > summary")) event.preventDefault();
-    });
     mount(root, <GenericBank host={host} />);
   });
 }

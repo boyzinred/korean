@@ -2007,7 +2007,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   .end-confirm-actions .restart-top-btn { flex: 1 1 0; }
 }
 </style>
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.0.0" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.1.0" />
 </head>
 <body id="top">
   <header class="site-header">
@@ -3409,8 +3409,8 @@ html.has-quiz-popout .utility-controls { display: none; }
           <p class="menu-error hidden" id="menu-error-${id}">${esc(exercise.emptyMessage)}</p>
           <div class="exercise-menu-actions">
             <button class="primary-btn" type="button" data-start="${id}">Typed test</button>
-            <button class="btn handwrite" type="button" data-start-handwriting="${id}">&#9998; Handwriting test</button>
-            <button class="btn speak" type="button" data-start-speaking="${id}">&#127908; Speaking test</button>
+            <button class="btn handwrite" type="button" data-start-handwriting="${id}">Handwriting test</button>
+            <button class="btn speak" type="button" data-start-speaking="${id}">Speaking test</button>
             <button class="btn secondary" type="button" data-export-menu="${id}">Export as .md</button>
             <label class="sr-only" for="menu-sep-${id}">Separator between question and answer</label>
             <select class="export-sep" id="menu-sep-${id}">${SEPARATORS.map(sep => `<option value="${sep.key}">Separator: ${esc(sep.label)}</option>`).join("")}</select>
