@@ -600,3 +600,93 @@ main .exercise-menu-actions > label.sr-only { order: 1; }
 .ui-group-toggle[aria-expanded="false"] { transform: rotate(180deg); }
 .outline-node[data-ui-fold="closed"] > .outline-leaves,
 .outline-node[data-ui-fold="closed"] > .outline-children { display: none !important; }
+
+/* ===========================================================================
+   Round 4 — one nav bar and one scale, the TOPIK I vocab page's
+   ========================================================================== */
+html body .site-header {
+  color: var(--surface-text);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+html body .header-inner,
+html body .page-main { width: min(1320px, calc(100% - 40px)); margin-inline: auto; }
+html body .header-inner {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+html body .hero-inner { padding: clamp(48px, 7vw, 82px); }
+html body :is(.hero, .greeting) h1 {
+  max-width: 16ch;
+  margin: 0;
+  font-size: clamp(2.6rem, 6vw, 4.8rem);
+  line-height: .95;
+  letter-spacing: -.02em;
+}
+html body .hero .hero-kicker { margin: 0 0 18px; font-size: .76rem; letter-spacing: .16em; }
+@media (max-width: 640px) {
+  html body .header-inner { min-height: 60px; }
+}
+
+/* ---- Quiz menu: the repeat / length row is a card like the fieldsets ----- */
+main .exercise-menu .exercise-menu-grid {
+  padding: var(--gap-3) var(--gap-4) var(--gap-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 12px);
+}
+main .exercise-menu .exercise-menu-grid > label { display: grid; gap: var(--gap-2); }
+main .exercise-menu .ui-select-trigger { padding-left: 16px !important; padding-right: 14px !important; }
+main .exercise-menu-grid .ui-length { padding: 8px 10px 8px 16px !important; }
+
+/* ---- Export: one dropdown (islands/export-menu.tsx) ----------------------- */
+.ui-export-source { display: none !important; }
+main .exercise-menu-actions .ui-export-menu { order: 3; margin-left: auto; display: inline-flex; }
+.ui-export-trigger { display: inline-flex !important; align-items: center; gap: 8px; min-height: 48px; }
+
+/* ---- The popped-out quiz ----------------------------------------------------
+   As wide as the pages' main column, no deck behind the card, and a top bar
+   built like the site's nav bar: what is being asked on the left, the way
+   back and Hold to end on the right. */
+.exercise.is-popout > .exercise-body { width: min(1320px, calc(100% - 40px)) !important; padding-inline: 0 !important; }
+.exercise.is-popout .ui-deck-ghost { display: none !important; }
+.exercise.is-popout .ui-deck { margin: var(--gap-2) 0; }
+.exercise.is-popout .quiz-card { box-shadow: none; }
+.exercise.is-popout .runtime-bar,
+.exercise.is-popout.popout-results > .popout-exit-bar {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-3);
+  min-height: 64px;
+  margin: 0 calc((100vw - 100%) / -2) var(--gap-3) !important;
+  padding: 0 max(20px, calc((100vw - 1320px) / 2)) !important;
+  color: var(--surface-text);
+  background: var(--surface) !important;
+  border-bottom: 1px solid var(--border);
+}
+.exercise.is-popout .runtime-bar > .wordbank-count {
+  display: block !important;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted-text);
+  font-size: .8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.exercise.is-popout .runtime-actions { display: flex; align-items: center; gap: var(--gap-2); margin-left: auto; flex: none; }
+.exercise.is-popout .runtime-actions .btn,
+.exercise.is-popout .popout-exit-bar .btn {
+  min-height: 40px !important;
+  padding: 0 14px !important;
+  color: var(--surface-text) !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line-strong) !important;
+  font-size: .76rem !important;
+}
+.exercise.is-popout .runtime-actions .ui-hold-host button { height: 40px; }
+.exercise.is-popout .end-confirm { flex-basis: 100%; }
+a.btn, a.btn:hover { text-decoration: none; }

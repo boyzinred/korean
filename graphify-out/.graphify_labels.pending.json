@@ -78,12 +78,13 @@
   "76": "wordbank.tsx",
   "77": "quiz-auto.tsx",
   "78": "scroll-index.tsx",
-  "79": "review-banks.js",
+  "79": "progress.tsx",
   "80": "signaturePad",
-  "81": "button.tsx",
+  "81": "HoldButton",
   "82": "stepBody",
   "83": "RevenueWidget",
   "84": "StackPanelDemo",
   "85": "scripts",
-  "86": "react-dom"
+  "86": "loader.tsx",
+  "87": "Check"
 }

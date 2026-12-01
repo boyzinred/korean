@@ -172,7 +172,7 @@ function Length({ select }: { select: HTMLSelectElement }) {
   }, [select]);
   const max = select.options.length;
   return (
-    <span className="flex items-center justify-between gap-3">
+    <span className="flex w-full items-center justify-between gap-3">
       <span className="text-sm text-zinc-500 dark:text-zinc-400">
         {state.value === 1 ? "Every word once" : `Every word ${state.value} times`}
       </span>

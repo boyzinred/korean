@@ -96,14 +96,69 @@ function positionText(bar: HTMLElement, r: Reading) {
   return { at: text, note: "" };
 }
 
+/* The group the quiz is in, from its group line ("Group 2 of 8 · … · word
+   3 of 5"), when it builds up in groups or checkpoints. */
+interface GroupAt {
+  index: number;
+  count: number;
+  pos: number;
+  size: number;
+}
+function groupOf(bar: HTMLElement): GroupAt | null {
+  const live = bar.closest(".live, .exercise-body, .exercise");
+  const text = live?.querySelector(".group-note")?.textContent ?? "";
+  const g = text.match(/Group (\d+) of (\d+)/i);
+  const w = text.match(/word (\d+) of (\d+)/i);
+  if (!g || !w || Number(g[2]) < 2) return null;
+  return { index: Number(g[1]), count: Number(g[2]), pos: Number(w[1]), size: Number(w[2]) };
+}
+
 /* A quiz's progress: a plain rail and a marker that springs to where the
    quiz is. A right answer nudges it forward, a miss knocks it back a little
    (and the rail itself goes back wherever the quiz does, as a spaced run
-   can), so it moves with the answers instead of spinning. */
+   can), so it moves with the answers instead of spinning.
+
+   Popped out, a quiz that builds up in groups shows the group it is in;
+   finishing a group swings the rail out to the whole quiz for a moment,
+   then back to the next group. */
 function QuizRail({ bar }: { bar: HTMLElement }) {
   const r = useReading(bar);
   const knob = useRef<HTMLSpanElement>(null);
   const [mood, setMood] = useState<"" | "good" | "bad">("");
+  const [group, setGroup] = useState<GroupAt | null>(() => groupOf(bar));
+  const [popout, setPopout] = useState(() => Boolean(bar.closest(".is-popout")));
+  const [overall, setOverall] = useState(false);
+  const lastGroup = useRef(group?.index ?? 0);
+  useEffect(() => {
+    const live = bar.closest(".live, .exercise-body, .exercise");
+    const exercise = bar.closest(".exercise");
+    const note = live?.querySelector(".group-note");
+    const watchers: MutationObserver[] = [];
+    if (note) {
+      const w = new MutationObserver(() => setGroup(groupOf(bar)));
+      w.observe(note, { childList: true, characterData: true, subtree: true });
+      watchers.push(w);
+    }
+    if (exercise) {
+      const w = new MutationObserver(() => setPopout(exercise.classList.contains("is-popout")));
+      w.observe(exercise, { attributes: true, attributeFilter: ["class"] });
+      watchers.push(w);
+    }
+    return () => {
+      for (const w of watchers) w.disconnect();
+    };
+  }, [bar]);
+  useEffect(() => {
+    if (!group) return;
+    if (group.index > lastGroup.current && popout) {
+      setOverall(true);
+      const t = window.setTimeout(() => setOverall(false), 1700);
+      lastGroup.current = group.index;
+      return () => window.clearTimeout(t);
+    }
+    lastGroup.current = group.index;
+    return undefined;
+  }, [group, popout]);
   useEffect(() => {
     const live = bar.closest(".live, .exercise-body, .exercise");
     const feedback = live?.querySelector<HTMLElement>(".feedback");
@@ -123,29 +178,34 @@ function QuizRail({ bar }: { bar: HTMLElement }) {
     watch.observe(feedback, { attributes: true, attributeFilter: ["class"] });
     return () => watch.disconnect();
   }, [bar]);
+  const focusGroup = Boolean(popout && group && !overall);
+  const share = focusGroup && group ? (group.pos - 1) / group.size : r.share;
   const pos = positionText(bar, r);
   const tone = mood === "bad" ? "bg-warn" : "bg-fill";
+  const left = focusGroup && group ? `${group.pos} / ${group.size}` : pos.at;
+  const right = overall && group
+    ? `Group ${group.index - 1} done · ${Math.round(r.share * 100)}% of the quiz`
+    : focusGroup && group
+      ? `Group ${group.index} of ${group.count} · ${Math.round(r.share * 100)}% overall`
+      : `${pos.note ? `${pos.note} · ` : ""}${Math.round(r.share * 100)}% done`;
   return (
-    <div className="flex items-center gap-3 py-1.5">
-      <span className="shrink-0 font-semibold text-sm text-zinc-900 tabular-nums dark:text-zinc-100">{pos.at}</span>
-      <div className="relative h-4 min-w-0 flex-1">
-        <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 overflow-hidden rounded-[3px] bg-zinc-200 dark:bg-zinc-800">
+    <div className={cn("flex items-center gap-3 py-1.5 transition-opacity duration-300", overall && "ui-rail-overall")}>
+      <span className="shrink-0 font-semibold text-sm text-zinc-900 tabular-nums dark:text-zinc-100">{left}</span>
+      <div className="relative mx-2 h-4 min-w-0 flex-1">
+        <div className={cn("absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 overflow-hidden rounded-[3px] bg-zinc-200 transition-[height] duration-300 dark:bg-zinc-800", overall && "h-2.5")}>
           <div
-            className={cn("h-full origin-left transition-[transform,background-color] duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none", tone)}
-            style={{ transform: `scaleX(${r.share})` }}
+            className={cn("h-full origin-left transition-[transform,background-color] duration-700 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none", tone)}
+            style={{ transform: `scaleX(${share})` }}
           />
         </div>
         <span
-          className="absolute top-1/2 -ml-2 d-block size-4 -translate-y-1/2 transition-[left] duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none"
-          style={{ left: `${r.share * 100}%` }}
+          className="absolute top-1/2 -ml-2 d-block size-4 -translate-y-1/2 transition-[left] duration-700 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none"
+          style={{ left: `${share * 100}%` }}
         >
           <span className={cn("d-block size-4 rounded-[4px] ring-2 ring-background transition-colors duration-300", tone)} ref={knob} />
         </span>
       </div>
-      <span className="shrink-0 text-sm text-zinc-500 tabular-nums dark:text-zinc-400">
-        {pos.note ? `${pos.note} · ` : ""}
-        {Math.round(r.share * 100)}% done
-      </span>
+      <span className="shrink-0 text-sm text-zinc-500 tabular-nums dark:text-zinc-400">{right}</span>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import "./index.css";
 import { mountDashboard } from "./dashboard";
 import { mountTabs } from "./dashboard-tabs";
+import { wireExportMenus } from "./export-menu";
 import { mount, ready } from "./mount";
 import { enhanceProgress } from "./progress";
 import { setUpQuiz, wireHolds, wireLengths } from "./quiz";
@@ -32,6 +33,7 @@ import { mountGenericBanks, mountWordBank } from "./wordbank";
                                     Printer, Particle Button (islands/quiz.tsx,
                                     islands/quiz-auto.tsx)
      progress bars                  Kokonut's step rail (islands/progress.tsx)
+     .export-md + .export-sep       one Export dropdown (islands/export-menu.tsx)
      main[data-ui-scroll-index]     Scroll Index rail in place of the scroll bar (islands/scroll-rail.tsx)
      #manage-root                   manage-entries.html (islands/manage/)
 
@@ -51,6 +53,7 @@ function titleIcons() {
 function enhance() {
   titleIcons();
   enhanceQuizzes();
+  wireExportMenus();
   wireHolds();
   wireLengths();
   enhanceProgress(document);
