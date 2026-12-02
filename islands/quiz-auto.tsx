@@ -14,6 +14,9 @@ import { fly, particle, receipt, snapshot, wireDecks } from "./quiz";
      autoReceipts   the results' tiles print on a Receipt Printer
      autoParticles  "Confirm these changes" saves with a Particle Button
      diffAnswers    a miss shows what you typed against the answer, as a diff
+     emptyPickers   "What to test" starts with nothing picked; the start
+                    buttons wait until something is
+     addDontKnow    an "I don't know" button on every typed answer
 
    Each runs on every DOM change (main.tsx), skipping what it has done. */
 
@@ -317,7 +320,7 @@ function diffHtml(given: string, answer: string) {
 
 export function diffAnswers(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>(".feedback").forEach((feedback) => {
-    if (feedback.querySelector(".ui-diff") || !missed(feedback)) return;
+    if (feedback.querySelector(".ui-diff") || !missed(feedback) || feedback.classList.contains("ui-idk")) return;
     const answer = feedback.querySelector("em")?.textContent?.trim() ?? "";
     const wrote = Array.from(feedback.querySelectorAll("small")).find((el) => /^You wrote:/.test(el.textContent || ""));
     const card = feedback.closest(".quiz-card, .live, .exercise-body") ?? feedback.parentElement;
@@ -334,8 +337,163 @@ export function diffAnswers(root: ParentNode = document) {
   });
 }
 
+/* ---- nothing picked to start ------------------------------------------------
+   A quiz menu's "What to test" starts empty: the page's own Select none
+   runs once its boxes are drawn (and again when they are drawn anew, say
+   grouped another way), so the page's own state follows. Until a box is
+   ticked the menu's start buttons are off and say why. */
+
+const WHAT_TO_TEST = /what to test|groups?|units?|sections?|lessons?|chapters?|days?/i;
+
+function testPickers(scope: ParentNode) {
+  return Array.from(scope.querySelectorAll<HTMLFieldSetElement>("fieldset.group-picker")).filter((fieldset) => {
+    const legend = fieldset.querySelector(":scope > legend")?.textContent ?? "";
+    return WHAT_TO_TEST.test(legend) && Boolean(noneButton(fieldset));
+  });
+}
+
+function noneButton(fieldset: HTMLElement) {
+  return fieldset.querySelector<HTMLButtonElement>(".group-actions .select-none, .group-actions .groups-none, .group-actions [class*='-none']");
+}
+
+function boxesOf(fieldset: HTMLElement) {
+  return Array.from(fieldset.querySelectorAll<HTMLInputElement>("input[type=checkbox]"));
+}
+
+function gateStarts() {
+  document.querySelectorAll<HTMLElement>(".exercise-menu").forEach((menu) => {
+    const pickers = testPickers(menu);
+    if (!pickers.length) return;
+    const picked = pickers.every((fieldset) => boxesOf(fieldset).some((box) => box.checked));
+    menu.querySelectorAll<HTMLButtonElement>(".begin, .begin-handwriting, .begin-speaking, button[data-mode]").forEach((button) => {
+      if (!picked && !button.disabled) {
+        button.disabled = true;
+        button.dataset.uiGated = "1";
+      } else if (picked && button.dataset.uiGated) {
+        button.disabled = false;
+        delete button.dataset.uiGated;
+      }
+    });
+    let hint = menu.querySelector<HTMLElement>(".ui-pick-hint");
+    if (!picked && !hint) {
+      hint = document.createElement("p");
+      hint.className = "ui-pick-hint";
+      hint.setAttribute("role", "status");
+      hint.textContent = "Pick what to test to start.";
+      const actions = menu.querySelector(".exercise-menu-actions");
+      if (actions) actions.insertAdjacentElement("beforebegin", hint);
+      else menu.appendChild(hint);
+    }
+    if (hint) hint.hidden = picked;
+  });
+}
+
+let gateWired = false;
+export function emptyPickers(root: ParentNode = document) {
+  testPickers(root).forEach((fieldset) => {
+    const boxes = boxesOf(fieldset);
+    if (!boxes.length) return;
+    /* The set of boxes drawn: a new set starts empty again. */
+    const drawn = boxes.map((box) => `${box.name}:${box.dataset.group ?? ""}:${box.value}`).join("|");
+    if (fieldset.dataset.uiEmptied === drawn) return;
+    fieldset.dataset.uiEmptied = drawn;
+    noneButton(fieldset)?.click();
+  });
+  if (!gateWired) {
+    gateWired = true;
+    const later = () => window.setTimeout(gateStarts, 0);
+    document.addEventListener("change", later, true);
+    document.addEventListener("click", later, true);
+  }
+  gateStarts();
+}
+
+/* ---- I don't know -------------------------------------------------------------
+   Every typed answer gets an "I don't know" beside Check (Cmd/Ctrl+I), on
+   pages whose script has none. It hands the page an empty answer through
+   its own Check, so the page marks the miss its usual way; the feedback then
+   reads "Here it is." rather than as a wrong guess. */
+
+function dontKnowIn(row: Element) {
+  return Array.from(row.querySelectorAll("button")).some((button) => button.id === "dontKnow" || /don.t know/i.test(button.textContent || ""));
+}
+
+function giveUp(button: HTMLButtonElement) {
+  const row = button.closest(".answer-row");
+  const input = row?.querySelector<HTMLInputElement>("input.answer-input, input[type=text], textarea");
+  const check = row?.querySelector<HTMLButtonElement>(".submit, button.primary");
+  if (!row || !input || !check || input.disabled || check.disabled) return;
+  const card = row.closest<HTMLElement>(".quiz-card, .live, .exercise-body") ?? row.parentElement;
+  const feedback = card?.querySelector<HTMLElement>(".feedback");
+  card?.setAttribute("data-ui-idk", "");
+  input.value = "";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  check.click();
+  /* A page that will not check an empty box gets a mark that can't be right. */
+  if (feedback && !(feedback.textContent || "").trim() && !input.disabled) {
+    input.value = "?";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    check.click();
+  }
+}
+
+function markGivenUp(root: ParentNode) {
+  root.querySelectorAll<HTMLElement>("[data-ui-idk]").forEach((card) => {
+    const feedback = card.querySelector<HTMLElement>(".feedback");
+    if (!feedback) return;
+    if (!(feedback.textContent || "").trim()) {
+      /* A new question: the mark goes. */
+      if (card.dataset.uiIdkShown) card.removeAttribute("data-ui-idk");
+      delete card.dataset.uiIdkShown;
+      return;
+    }
+    if (card.dataset.uiIdkShown) return;
+    card.dataset.uiIdkShown = "1";
+    feedback.classList.add("bad", "ui-idk");
+    const head = feedback.querySelector(".feedback-head strong, strong");
+    if (head && /아니에요|not quite|wrong|incorrect/i.test(head.textContent || "")) head.textContent = "Here it is.";
+    /* Nothing was answered, so there is nothing to count as correct. */
+    feedback.querySelectorAll(".count-correct").forEach((el) => el.remove());
+    feedback.querySelectorAll("small").forEach((small) => {
+      if (/^You wrote:/.test(small.textContent || "")) small.remove();
+    });
+  });
+}
+
+let idkKeys = false;
+export function addDontKnow(root: ParentNode = document) {
+  root.querySelectorAll<HTMLElement>(".answer-row").forEach((row) => {
+    if (row.dataset.uiIdk || dontKnowIn(row)) return;
+    const check = row.querySelector<HTMLButtonElement>(".submit");
+    if (!check || !row.querySelector("input.answer-input, input[type=text], textarea")) return;
+    row.dataset.uiIdk = "1";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn secondary ui-dont-know";
+    button.textContent = "I don\u2019t know";
+    button.title = "I don\u2019t know (\u2318I / Ctrl+I)";
+    button.setAttribute("aria-keyshortcuts", "Meta+I Control+I");
+    button.addEventListener("click", () => giveUp(button));
+    check.insertAdjacentElement("afterend", button);
+  });
+  markGivenUp(root);
+  if (!idkKeys) {
+    idkKeys = true;
+    document.addEventListener("keydown", (event) => {
+      if (event.key.toLowerCase() !== "i" || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+      const row = (document.activeElement as HTMLElement | null)?.closest(".answer-row");
+      const button = row?.querySelector<HTMLButtonElement>(".ui-dont-know");
+      if (!button) return;
+      event.preventDefault();
+      giveUp(button);
+    });
+  }
+}
+
 export function enhanceQuizzes(root: ParentNode = document) {
   wrapCards(root);
+  emptyPickers(root);
+  addDontKnow(root);
   foldPickers(root);
   autoReceipts(root);
   autoParticles(root);

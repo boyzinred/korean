@@ -1230,7 +1230,7 @@ html[data-theme='dark'] {
 }
 
 </style>
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.4.0" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.5.0" />
 </head>
 <body id="top">
   <header class="site-header">
@@ -1972,16 +1972,24 @@ html[data-theme='dark'] {
           note: stats.words ? "of " + fmtInt(stats.words) + " · " + fmtPct(stats.mastered, stats.words) : "No TOPIK I word bank yet" }
       ];
       $("dashTiles").innerHTML = tiles.map(item => tile(item.label, item.value, item.note)).join("");
-      /* The widget grid's extras: the last fortnight, day by day. */
+      /* The widget grid's extras: the last fortnight, day by day, and for the
+         time-series widgets the last 90 days, which they cut to 7, 30 or 90
+         and show day by day on hover (islands/dashboard.tsx). */
       const recent = [];
       for (let i = 13; i >= 0; i -= 1) recent.push(stats.allDays.get(addDays(today(), -i)) || null);
+      const days = [];
+      for (let i = 89; i >= 0; i -= 1) {
+        const day = addDays(today(), -i);
+        const tally = stats.allDays.get(day);
+        days.push({ d: day, answers: tally ? tally.answers : 0, questions: tally ? tally.questions : 0, right: tally ? tally.right : 0, ms: tally ? tally.ms : 0 });
+      }
       const strip = html => String(html).replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
       const extra = {
-        streak: { kind: "dots", series: recent.map(day => (day && day.answers ? 1 : 0)) },
+        streak: { kind: "dots", series: recent.map(day => (day && day.answers ? 1 : 0)), metric: "studied", days },
         days: { kind: "meter", share: state.range ? stats.studiedDays / state.range : 0 },
-        time: { kind: "bars", series: recent.map(day => (day ? Math.round(day.ms / 60000) : 0)) },
-        questions: { kind: "bars", series: recent.map(day => (day ? day.answers : 0)) },
-        accuracy: { kind: "line", series: recent.map(day => (day && day.questions ? day.right / day.questions : -1)) },
+        time: { kind: "bars", series: recent.map(day => (day ? Math.round(day.ms / 60000) : 0)), metric: "minutes", days },
+        questions: { kind: "bars", series: recent.map(day => (day ? day.answers : 0)), metric: "answers", days },
+        accuracy: { kind: "line", series: recent.map(day => (day && day.questions ? day.right / day.questions : -1)), metric: "accuracy", days },
         words: { kind: "meter", share: stats.words ? stats.mastered / stats.words : 0 }
       };
       uiData($("dashTiles"), tiles.map(item => Object.assign({}, item, { note: strip(item.note) }, extra[item.id] || {})));
@@ -2554,6 +2562,8 @@ html[data-theme='dark'] {
   <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
   <script src="./shared-vocab/study-plan.js?v=3.4.0"></script>
   <script src="./shared-vocab/study-plan-store.js?v=3.1.0"></script>
+  <script src="./shared-vocab/korean-grammar.js?v=1.0.0"></script>
+  <script src="./shared-vocab/grammar-drill.js?v=1.0.0"></script>
   <script>
   /* -------------------------------------------------------------------------
      TODAY'S TASKS
@@ -2682,6 +2692,46 @@ html[data-theme='dark'] {
     }
     const CONFIG_TARGET = plan => StudyPlan.configFor(plan).adaptiveReview.targetUniqueWords;
 
+    /* The grammar quiz that goes with a vocabulary plan (grammar-quiz.html,
+       shared-vocab/grammar-drill.js): its own track, its own store, one task
+       a day beside the vocabulary's, two units a day until it has caught up
+       with the vocabulary's unit for the day. */
+    const GRAMMAR_FOR = { "topik-i-guide-vocab": "topik-i-guide-grammar" };
+    function grammarTask(plan, day, list) {
+      const grammarPlan = GRAMMAR_FOR[plan.id];
+      if (!grammarPlan || !window.GrammarDrill || !list.length) return null;
+      const repo = StudyPlanStore.open(grammarPlan);
+      const now = GrammarDrill.today({
+        unitCount: list.length, records: repo.tasks(),
+        vocabUnit: Math.min(day.index, list.length - 1), today: StudyPlan.localDate()
+      });
+      return now.task;
+    }
+    function grammarRow(plan, task, list) {
+      const record = task.record || {};
+      const done = task.status === "completed";
+      const going = task.status === "in-progress";
+      const percent = going ? Math.max(record.n ? 1 : 0, Math.floor((Number(record.p) || 0) * 100)) : 0;
+      const first = list[task.from] || { number: task.from + 1, label: "" };
+      const range = task.to - task.from > 1 ? "Units " + (task.from + 1) + "\u2013" + task.to : "Unit " + task.to;
+      const name = "Grammar Practice";
+      const action = done ? "Results" : going ? "Continue" : "Start";
+      const href = "./grammar-quiz.html?task=" + encodeURIComponent(task.id);
+      const asked = record.run && record.run.items ? record.run.items.length : GrammarDrill.TARGET_ITEMS;
+      return '<li class="task-item' + (done ? " is-done" : going ? " is-going" : "") + '">'
+        + '<span class="task-check" aria-hidden="true">' + (done ? "\u2713" : "") + "</span>"
+        + "<div>"
+        + '<span class="task-name">' + name + "</span>"
+        + '<span class="task-sub">TOPIK I \u00b7 Complete Guide grammar' + (task.catchUp ? " \u00b7 catching up, two units today" : "") + "</span>"
+        + '<span class="task-unit">' + range + (task.to - task.from === 1 && first.label ? " \u00b7 " + esc(first.label) : "") + " \u00b7 " + plural((task.to - task.from) * 4, "grammar point", "grammar points") + "</span>"
+        + '<span class="task-sub">' + (done && record.outcome ? Math.round((record.outcome.mean || 0) * 100) + "% average match" : "About " + asked + " sentences from your words") + "</span>"
+        + '<span class="task-status">' + STATUS_TEXT[task.status] + (going ? " \u00b7 " + percent + "%" : "") + "</span>"
+        + (going ? '<span class="task-bar" role="progressbar" aria-label="' + name + ' progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + percent + '"><span style="width:' + percent + '%"></span></span>' : "")
+        + "</div>"
+        + '<a class="btn ' + (done ? "secondary" : "primary") + '" href="' + href + '" aria-label="' + esc(action + " " + name + ", " + range) + '">' + esc(action) + "</a>"
+        + "</li>";
+    }
+
     function paintPlan(plan) {
       const list = units.get(plan.id);
       if (!list || !list.length) return "";
@@ -2693,20 +2743,24 @@ html[data-theme='dark'] {
       const held = repo.state();
       if (!held || held.day < day.index) repo.setState({ day: day.index, on: date, startedOn: (held && held.startedOn) || date });
       if (day.finished) return "";
-      const doneCount = day.tasks.filter(task => task.status === "completed").length;
-      const share = Math.round((doneCount / day.tasks.length) * 100);
+      const grammar = grammarTask(plan, day, list);
+      const allTasks = day.tasks.length + (grammar ? 1 : 0);
+      const doneCount = day.tasks.filter(task => task.status === "completed").length + (grammar && grammar.status === "completed" ? 1 : 0);
+      const share = Math.round((doneCount / allTasks) * 100);
       let html = '<div class="today-plan" data-day="' + (day.index + 1) + '">'
         + (visiblePlans.length > 1 ? '<h3 class="today-plan-title">' + esc(plan.title) + "</h3>" : "")
-        + '<p class="today-summary"><span>Progress: ' + doneCount + " / " + day.tasks.length + " completed</span>"
-        + '<span class="today-meter" role="progressbar" aria-label="Today’s tasks completed" aria-valuemin="0" aria-valuemax="' + day.tasks.length + '" aria-valuenow="' + doneCount + '"><span style="width:' + share + '%"></span></span></p>'
-        + '<ol class="task-list">' + day.tasks.map(task => taskRow(plan, task, repo, date)).join("") + "</ol>";
-      if (!day.complete && doneCount < day.tasks.length) {
-        const left = day.tasks.length - doneCount;
+        + '<p class="today-summary"><span>Progress: ' + doneCount + " / " + allTasks + " completed</span>"
+        + '<span class="today-meter" role="progressbar" aria-label="Today’s tasks completed" aria-valuemin="0" aria-valuemax="' + allTasks + '" aria-valuenow="' + doneCount + '"><span style="width:' + share + '%"></span></span></p>'
+        + '<ol class="task-list">' + day.tasks.map(task => taskRow(plan, task, repo, date)).join("")
+        + (grammar ? grammarRow(plan, grammar, list) : "") + "</ol>";
+      const allDone = day.complete && (!grammar || grammar.status === "completed");
+      if (!allDone && doneCount < allTasks) {
+        const left = allTasks - doneCount;
         adviceNotices.push({ id: "today-" + plan.id + "-" + date + "-" + left, kind: "info",
           title: plural(left, "quiz", "quizzes") + " left today",
-          body: (visiblePlans.length > 1 ? plan.title + ": " : "") + "study day " + (day.index + 1) + ", " + doneCount + " of " + day.tasks.length + " done." });
+          body: (visiblePlans.length > 1 ? plan.title + ": " : "") + "study day " + (day.index + 1) + ", " + doneCount + " of " + allTasks + " done." });
       }
-      if (day.complete) {
+      if (allDone) {
         html += '<p class="today-done">All done for today ✓ Study day ' + (day.index + 2) + " opens tomorrow"
           + " — or whenever you next come back; nothing piles up while you’re away.</p>";
       } else if (day.index >= list.length) {

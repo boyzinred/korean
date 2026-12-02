@@ -47,3 +47,14 @@ the page's own `<style>`, so it wins at equal specificity. Site-wide looks
 diff, the nav pair) live there rather than in each page. The islands that
 read the pages' shared markup (quiz card, results, progress, banks) run on
 every DOM change from `islands/main.tsx`; they must stay idempotent.
+
+## Grammar Practice (Today's Tasks)
+
+- `shared-vocab/grammar-drill.js` is the grammar task's model. It has no DOM and no storage, and is tested by `shared-vocab/test-grammar-drill.js`. It covers four things:
+  - **Schedule:** two grammar units a day until the grammar reaches the vocabulary's unit, then one a day. Task ids look like `g<k>:grammar:<from>-<to>`.
+  - **Sentence templates:** they fill your 2-star-plus words into TOPIK I grammar points and conjugate them with `korean-grammar.js`.
+  - **Book fallback:** points without a template use the book's own example sentences.
+  - **Similarity scoring:** typed answers are compared at the jamo level.
+- `grammar-quiz.html` runs the quiz, and `index.html` adds the row to Today's Tasks (`grammarTask` / `grammarRow`).
+- Progress lives in its own plan store, `korean.studyPlan:topik-i-guide-grammar:v1`, so cloud-sync carries it. Task records are `t:…` and each grammar point's record is `w:<point id>`.
+- A new template is one `T(match, needs, build)` line in `TEMPLATES`. The test builds every template with every eligible word, so a bad conjugation shows up there.

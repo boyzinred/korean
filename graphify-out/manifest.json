@@ -12,8 +12,8 @@
     "semantic_hash": ""
   },
   "shared-vocab/auto-keyboard.js": {
-    "mtime": 1796195524.9886467,
-    "seen": 1796196287.7177181,
+    "mtime": 1796198823.9577994,
+    "seen": 1796199809.419989,
     "ast_hash": "5647e062e5c063d0f1b4c840b18be5b2",
     "semantic_hash": ""
   },
@@ -138,8 +138,8 @@
     "semantic_hash": ""
   },
   "shared-vocab/review-banks.js": {
-    "mtime": 1796195798.6171896,
-    "seen": 1796196287.718005,
+    "mtime": 1796198823.957979,
+    "seen": 1796199809.420316,
     "ast_hash": "861516b3c5c1ebc291db6e3243abb724",
     "semantic_hash": ""
   },
@@ -486,21 +486,21 @@
     "semantic_hash": ""
   },
   "custom-word-list-practice.html": {
-    "mtime": 1796195810.1691937,
-    "seen": 1796196287.7189372,
-    "ast_hash": "11e3c94cb5c7f22c4d62d33a162cfe1f",
+    "mtime": 1796199091.2693894,
+    "seen": 1796199809.4212391,
+    "ast_hash": "01fbf2b0bc2474dd41b87f7d0c37ad74",
     "semantic_hash": ""
   },
   "howtostudykorean-unit-1.html": {
-    "mtime": 1796195810.1711905,
-    "seen": 1796196287.718938,
-    "ast_hash": "63d07a53e6602e5f9733b69bcc9e2da2",
+    "mtime": 1796199091.2719476,
+    "seen": 1796199809.42124,
+    "ast_hash": "c686367f5e3fc338b72b45cd2bdb6c1b",
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1796195810.1723897,
-    "seen": 1796196287.7189388,
-    "ast_hash": "15f3e12dc949d05a009fc1c3643a09fc",
+    "mtime": 1796199694.1539567,
+    "seen": 1796199809.421241,
+    "ast_hash": "f07fd21c7832c3146bbda0c965a6fafc",
     "semantic_hash": ""
   },
   "korean-ui-design-system.md": {
@@ -510,27 +510,27 @@
     "semantic_hash": ""
   },
   "login.html": {
-    "mtime": 1796195810.1731288,
-    "seen": 1796196287.718955,
-    "ast_hash": "e297de60d0c796fd43b456ac92480647",
+    "mtime": 1796199091.274937,
+    "seen": 1796199809.4212558,
+    "ast_hash": "37d6de37d1a9b24f7453e55df549f4c1",
     "semantic_hash": ""
   },
   "progress-review.html": {
-    "mtime": 1796195810.1746485,
-    "seen": 1796196287.718956,
-    "ast_hash": "397fe358778334f70c5db9da4b4001fa",
+    "mtime": 1796199091.277233,
+    "seen": 1796199809.421257,
+    "ast_hash": "7338131dacbf2bb842320c479de699f8",
     "semantic_hash": ""
   },
   "reading-comprehension-grade-1.html": {
-    "mtime": 1796195810.1779084,
-    "seen": 1796196287.718957,
-    "ast_hash": "c34d892d0e93e01dca50b05d3f5cd0f1",
+    "mtime": 1796199091.2812254,
+    "seen": 1796199809.421258,
+    "ast_hash": "2653a89e41587a5e675eb52be12d9f0f",
     "semantic_hash": ""
   },
   "reading-comprehension-grade-2.html": {
-    "mtime": 1796195810.1811438,
-    "seen": 1796196287.7189581,
-    "ast_hash": "4dce30d1c14d9f497776254ec75579b4",
+    "mtime": 1796199091.285401,
+    "seen": 1796199809.421259,
+    "ast_hash": "742eb2e73b819adb289220fbbaab5fa6",
     "semantic_hash": ""
   },
   "shared-vocab/shared-vocab-usage.md": {
@@ -540,75 +540,75 @@
     "semantic_hash": ""
   },
   "soongsil-advanced-korean-for-engineering.html": {
-    "mtime": 1796195810.1826766,
-    "seen": 1796196287.718976,
-    "ast_hash": "2220c280de65ec15acdff27f8bce7eb1",
+    "mtime": 1796199091.2881002,
+    "seen": 1796199809.4212759,
+    "ast_hash": "9a21f356e35bc8be37a4b3fd0e3c95ab",
     "semantic_hash": ""
   },
   "soongsil-kang-tae-hong.html": {
-    "mtime": 1796195810.1842566,
-    "seen": 1796196287.718976,
-    "ast_hash": "90cc5f9b2b5fe6f07a423d2630ee3460",
+    "mtime": 1796199091.290019,
+    "seen": 1796199809.421277,
+    "ast_hash": "b7fe24773dcbaa17804867e01840c971",
     "semantic_hash": ""
   },
   "soongsil-moon-ji-hyeon.html": {
-    "mtime": 1796195810.1857922,
-    "seen": 1796196287.718977,
-    "ast_hash": "0059c788909d5c5c6bda849601c8218d",
+    "mtime": 1796199091.2922146,
+    "seen": 1796199809.421277,
+    "ast_hash": "feb07a512d78fc504a1cfc54abefbb84",
     "semantic_hash": ""
   },
   "study-quiz.html": {
-    "mtime": 1796195810.187086,
-    "seen": 1796196287.718977,
-    "ast_hash": "20001b28e3cab77f9d0d2e5b77875dce",
+    "mtime": 1796199091.2938824,
+    "seen": 1796199809.421278,
+    "ast_hash": "1276bdd1a998f6c2cfb38bd13de9d57b",
     "semantic_hash": ""
   },
   "topik-i-complete-guide-grammar.html": {
-    "mtime": 1796195810.1918764,
-    "seen": 1796196287.7189782,
-    "ast_hash": "610ade7440b64c4592423bc51e69e257",
+    "mtime": 1796199091.2999425,
+    "seen": 1796199809.421279,
+    "ast_hash": "e779646a756ae8f8c37ff157c5cee360",
     "semantic_hash": ""
   },
   "topik-i-complete-guide-vocab.html": {
-    "mtime": 1796195810.19811,
-    "seen": 1796196287.7189791,
-    "ast_hash": "77024e5797b372fff3f8cb6004791407",
+    "mtime": 1796199091.3068686,
+    "seen": 1796199809.421279,
+    "ast_hash": "1a804d25f68ebd93b7887e77aef09136",
     "semantic_hash": ""
   },
   "topik-ii-workbook-grammar.html": {
-    "mtime": 1796195810.2002528,
-    "seen": 1796196287.7189791,
-    "ast_hash": "891a6b3b14d8bd5bc25dd6e9e8854d90",
+    "mtime": 1796199091.3097396,
+    "seen": 1796199809.42128,
+    "ast_hash": "dee4ead99802e82486fb718b2d3b3e4b",
     "semantic_hash": ""
   },
   "topik-ii-workbook-vocab.html": {
-    "mtime": 1796195810.2030993,
-    "seen": 1796196287.71898,
-    "ast_hash": "baf2cd86dec6e7226d2a0f193bf75915",
+    "mtime": 1796199091.3132277,
+    "seen": 1796199809.421281,
+    "ast_hash": "b9abe60073cf790b35b14a2314a1adac",
     "semantic_hash": ""
   },
   "tue-wed-korean.html": {
-    "mtime": 1796195810.205001,
-    "seen": 1796196287.718981,
-    "ast_hash": "9838656da6cd38d185d14fe369a528fc",
+    "mtime": 1796199091.318444,
+    "seen": 1796199809.421281,
+    "ast_hash": "99de4bdae33166a9428e8715221c3c50",
     "semantic_hash": ""
   },
   "tutoring-topik-i-word-bank.html": {
-    "mtime": 1796195810.2072458,
-    "seen": 1796196287.718981,
-    "ast_hash": "462ba35eb4002a60136bb3643bbcbe66",
+    "mtime": 1796199091.3212137,
+    "seen": 1796199809.421282,
+    "ast_hash": "d8635e6bdf56c5ded4ee2f230a00d616",
     "semantic_hash": ""
   },
   "tutoring-topik-multiple-choice-test-library.html": {
-    "mtime": 1796195810.2088685,
-    "seen": 1796196287.718982,
-    "ast_hash": "4e0b1ace4d16cf84efe1ce0873d19c17",
+    "mtime": 1796199091.3234851,
+    "seen": 1796199809.421283,
+    "ast_hash": "58cc0784ee169fd428a0df37f8ae98ca",
     "semantic_hash": ""
   },
   "yonsei-university-press-beginner.html": {
-    "mtime": 1796195810.2145395,
-    "seen": 1796196287.718983,
-    "ast_hash": "57a73fb29799bfcf629073fb2d21cf96",
+    "mtime": 1796199091.3301313,
+    "seen": 1796199809.421283,
+    "ast_hash": "02a2370403cde2a902b699240aff6c5d",
     "semantic_hash": ""
   },
   "apple-touch-icon.png": {
@@ -696,14 +696,14 @@
     "semantic_hash": ""
   },
   "islands/index.css": {
-    "mtime": 1796195674.5173733,
-    "seen": 1796196287.7175848,
+    "mtime": 1796198823.9536824,
+    "seen": 1796199809.4198122,
     "ast_hash": "5b8a040bb815a29b642046afb2bc2e71",
     "semantic_hash": ""
   },
   "islands/main.tsx": {
-    "mtime": 1796195922.3350625,
-    "seen": 1796196287.7175848,
+    "mtime": 1796198823.9538767,
+    "seen": 1796199809.4198132,
     "ast_hash": "d1275442e41728bcbacc0a5d0a1b03a1",
     "semantic_hash": ""
   },
@@ -738,8 +738,8 @@
     "semantic_hash": ""
   },
   "islands/site-nav.tsx": {
-    "mtime": 1796195922.3351946,
-    "seen": 1796196287.7176619,
+    "mtime": 1796198823.9549935,
+    "seen": 1796199809.419907,
     "ast_hash": "2ccb5aa884f1cca9b530b3b5c38b1e4a",
     "semantic_hash": ""
   },
@@ -774,15 +774,15 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796195492.1989844,
-    "seen": 1796196287.71839,
-    "ast_hash": "72b2ebd67691dab878c701d38d210aa5",
+    "mtime": 1796199808.3594549,
+    "seen": 1796199809.420726,
+    "ast_hash": "f27cad2cf1819514ef94f735a707ac43",
     "semantic_hash": ""
   },
   "manage-entries.html": {
-    "mtime": 1796195810.1733394,
-    "seen": 1796196287.718956,
-    "ast_hash": "9ecb056c9ca972b8e97e68ff12d0259b",
+    "mtime": 1796199091.2754025,
+    "seen": 1796199809.421257,
+    "ast_hash": "ce4b50e1ad201b942f33ab52413d4741",
     "semantic_hash": ""
   },
   "components/kokonutui/activity-terrain.tsx": {
@@ -828,8 +828,8 @@
     "semantic_hash": ""
   },
   "components/kokonutui/receipt-printer.tsx": {
-    "mtime": 1796195738.095406,
-    "seen": 1796196287.717522,
+    "mtime": 1796198823.948096,
+    "seen": 1796199809.419598,
     "ast_hash": "070866532599a11a608d64782f508977",
     "semantic_hash": ""
   },
@@ -870,20 +870,20 @@
     "semantic_hash": ""
   },
   "islands/dashboard.tsx": {
-    "mtime": 1796195492.2204459,
-    "seen": 1796196287.717566,
-    "ast_hash": "6cf1dc85d0acba0cffe76970e3031dda",
+    "mtime": 1796199226.1871076,
+    "seen": 1796199809.41978,
+    "ast_hash": "193144fa7a4ab3762e083c185ea9868e",
     "semantic_hash": ""
   },
   "islands/quiz.tsx": {
-    "mtime": 1796195937.5305648,
-    "seen": 1796196287.7176409,
+    "mtime": 1796198823.95442,
+    "seen": 1796199809.419886,
     "ast_hash": "a418b6d0631716b5a1839ff72508bc61",
     "semantic_hash": ""
   },
   "islands/scroll-rail.tsx": {
-    "mtime": 1796196272.614935,
-    "seen": 1796196287.717642,
+    "mtime": 1796198823.9545782,
+    "seen": 1796199809.419887,
     "ast_hash": "327ee3a17df3fea4c8b68dcadf50931a",
     "semantic_hash": ""
   },
@@ -906,21 +906,21 @@
     "semantic_hash": ""
   },
   "islands/progress.tsx": {
-    "mtime": 1796195932.6640964,
-    "seen": 1796196287.71764,
+    "mtime": 1796198823.9540615,
+    "seen": 1796199809.4198852,
     "ast_hash": "c5f1b73354c49c6ade5d0d504606d3ee",
     "semantic_hash": ""
   },
   "islands/quiz-auto.tsx": {
-    "mtime": 1796195929.4737697,
-    "seen": 1796196287.7176409,
-    "ast_hash": "f41f2edab6238aa665c80f3a5be6bd9b",
+    "mtime": 1796199109.1923807,
+    "seen": 1796199809.419886,
+    "ast_hash": "ab7db6c653587c6df0f9f1c98fb9f9df",
     "semantic_hash": ""
   },
   "shared-vocab/site-design.css": {
-    "mtime": 1796195810.2225096,
-    "seen": 1796196287.718056,
-    "ast_hash": "ba35601ba95f3d88ff8aaf9a9053857d",
+    "mtime": 1796199699.1680899,
+    "seen": 1796199809.4203641,
+    "ast_hash": "43a06d404bd63bb88af587fdd830361e",
     "semantic_hash": ""
   },
   "islands/export-menu.tsx": {
@@ -930,33 +930,51 @@
     "semantic_hash": ""
   },
   "islands/settings-app.tsx": {
-    "mtime": 1796195959.8839183,
-    "seen": 1796196287.71766,
+    "mtime": 1796198823.9547255,
+    "seen": 1796199809.419905,
     "ast_hash": "ea73500fc1142d6f44058ad71d9edf3b",
     "semantic_hash": ""
   },
   "islands/settings.ts": {
-    "mtime": 1796195851.848745,
-    "seen": 1796196287.717661,
+    "mtime": 1796198823.9548516,
+    "seen": 1796199809.4199061,
     "ast_hash": "86d39634bbfd3a622d6f49323c68d2f0",
     "semantic_hash": ""
   },
   "islands/sounds.ts": {
-    "mtime": 1796196039.9525592,
-    "seen": 1796196287.717663,
+    "mtime": 1796198823.9551742,
+    "seen": 1796199809.419907,
     "ast_hash": "4cdd6f39434ae3e6d2e95b0cfbb82fc8",
     "semantic_hash": ""
   },
   "shared-vocab/test-auto-keyboard.js": {
-    "mtime": 1796195524.6822999,
-    "seen": 1796196287.718146,
+    "mtime": 1796198823.958311,
+    "seen": 1796199809.420456,
     "ast_hash": "06f80f107b778e6ed5471cf76886f965",
     "semantic_hash": ""
   },
   "settings.html": {
-    "mtime": 1796195922.334904,
-    "seen": 1796196287.7189581,
-    "ast_hash": "ae5855e9b8e207350f6a9fc73628fab7",
+    "mtime": 1796199091.2858953,
+    "seen": 1796199809.421259,
+    "ast_hash": "6ca1508e60f0902540a1070bebac9050",
+    "semantic_hash": ""
+  },
+  "shared-vocab/grammar-drill.js": {
+    "mtime": 1796199757.6728828,
+    "seen": 1796199809.42015,
+    "ast_hash": "922a0fed00b8e4958a8b2769c2cd81bd",
+    "semantic_hash": ""
+  },
+  "shared-vocab/test-grammar-drill.js": {
+    "mtime": 1796199542.9290879,
+    "seen": 1796199809.4204748,
+    "ast_hash": "5f7ff2e18ec9a30e174218c12c84e50f",
+    "semantic_hash": ""
+  },
+  "grammar-quiz.html": {
+    "mtime": 1796199782.2523742,
+    "seen": 1796199809.4212391,
+    "ast_hash": "19e71d4ca31dce7f6f047867b33e0fcf",
     "semantic_hash": ""
   },
   "package-lock.json": {

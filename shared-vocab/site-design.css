@@ -742,3 +742,22 @@ html.ui-no-quiz-motion :is(.exercise, .finish, .quiz-card) {
   animation-duration: 0s !important;
   transition-duration: 0s !important;
 }
+
+/* ---- Quiz menus: nothing picked yet (islands/quiz-auto.tsx) ------------- */
+.ui-pick-hint { margin: 0; color: var(--subtle, currentColor); font-size: .82rem; font-weight: 600; }
+.ui-pick-hint[hidden] { display: none; }
+.exercise-menu button[data-ui-gated] { opacity: .45; cursor: not-allowed; }
+
+/* ---- "I don't know" beside Check ---------------------------------------- */
+.answer-row .ui-dont-know { white-space: nowrap; }
+
+/* ---- Grammar Practice: the cue and translation under a gapped sentence -- */
+#prompt .prompt-sub {
+  display: block;
+  margin-top: 8px;
+  color: var(--subtle, currentColor);
+  font-size: .5em;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.35;
+}

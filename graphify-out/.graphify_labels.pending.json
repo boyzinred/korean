@@ -77,18 +77,13 @@
   "75": "WidgetGrid",
   "76": "wordbank.tsx",
   "77": "quiz-auto.tsx",
-  "78": "cn",
+  "78": "grammar-drill.js",
   "79": "motion",
   "80": "signaturePad",
-  "81": "data.ts",
-  "82": "create",
+  "81": "test-grammar-drill.js",
+  "82": "remember",
   "83": "test-auto-keyboard.js",
-  "84": "StackPanelDemo",
+  "84": "button.tsx",
   "85": "scripts",
-  "86": "loader.tsx",
-  "87": "notification-stack.tsx",
-  "88": "runTask",
-  "89": "StackPanel",
-  "90": "review-banks.js",
-  "91": "world"
+  "90": "review-banks.js"
 }
