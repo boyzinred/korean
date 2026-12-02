@@ -1,4 +1,5 @@
 import { animate } from "motion/react";
+import { quizMotion } from "./settings";
 import { useEffect, useState } from "react";
 import type { Root } from "react-dom/client";
 import { AddToCartButton } from "@/components/kokonutui/cart-button";
@@ -110,6 +111,7 @@ export function fly(snap: HTMLElement, card: HTMLElement, dir: number) {
 function throwCard(card: HTMLElement | null, dir: number) {
   if (!card) return;
   deckUp(card);
+  if (!quizMotion()) return;
   const snap = snapshot(card);
   if (snap) fly(snap, card, dir);
 }
@@ -270,10 +272,24 @@ interface ReceiptProps {
   footer?: string;
 }
 
+/* Results drawn again (a page repaints its finish panel, say after the star
+   changes are saved) show the receipt already printed: the same title and
+   lines on this page within a few minutes print only once. */
+const printedAt = new Map<string, number>();
+const REPRINT_AFTER = 5 * 60 * 1000;
+
 export function receipt(host: HTMLElement, props: ReceiptProps) {
+  const key = `${location.pathname}|${props.title}|${props.subtitle ?? ""}|${JSON.stringify(props.lines)}`;
+  const seen = printedAt.get(key);
+  const printed = (seen !== undefined && Date.now() - seen < REPRINT_AFTER) || !quizMotion();
+  printedAt.set(key, seen && printed ? seen : Date.now());
+  const wide = Math.min(420, Math.max(300, (host.parentElement?.clientWidth ?? 480) - 60));
   const root = mount(
     host,
     <ReceiptPrinter
+      paperWidth={wide}
+      printed={printed}
+      printerWidth={wide + 80}
       againLabel="Print again"
       className="mx-auto"
       date={props.date ?? new Date().toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}

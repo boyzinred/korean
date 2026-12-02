@@ -7,6 +7,8 @@ import { enhanceProgress } from "./progress";
 import { setUpQuiz, wireHolds, wireLengths } from "./quiz";
 import { enhanceQuizzes, watchThrows } from "./quiz-auto";
 import { mountScrollRail } from "./scroll-rail";
+import { applySettings } from "./settings";
+import { watchAnswerSounds } from "./sounds";
 import { enhanceSelects } from "./select";
 import { SiteNav } from "./site-nav";
 import { mountGenericBanks, mountWordBank } from "./wordbank";
@@ -36,6 +38,8 @@ import { mountGenericBanks, mountWordBank } from "./wordbank";
      .export-md + .export-sep       one Export dropdown (islands/export-menu.tsx)
      main[data-ui-scroll-index]     Scroll Index rail in place of the scroll bar (islands/scroll-rail.tsx)
      #manage-root                   manage-entries.html (islands/manage/)
+     #settings-root                 settings.html (islands/settings-app.tsx)
+     .feedback                      a sound on each right or wrong answer (islands/sounds.ts)
 
    The pages draw much of their markup from script (quizzes, results, Today's
    Tasks), so the markup-driven pieces run again on every DOM change, each
@@ -60,6 +64,10 @@ function enhance() {
   mountGenericBanks();
 }
 
+/* The settings that are classes on <html> (islands/settings.ts), before
+   anything draws. */
+applySettings();
+
 ready(() => {
   const actions = document.querySelector<HTMLElement>(".site-header .header-actions");
   if (actions) {
@@ -72,10 +80,13 @@ ready(() => {
   const manage = document.getElementById("manage-root");
   /* Only manage-entries.html needs this, so it is its own chunk. */
   if (manage) import("./manage/manage-app").then(({ ManageApp }) => mount(manage, <ManageApp />));
+  const settings = document.getElementById("settings-root");
+  if (settings) import("./settings-app").then(({ SettingsApp }) => mount(settings, <SettingsApp />));
   setUpQuiz();
   mountWordBank();
   enhance();
   watchThrows();
+  watchAnswerSounds();
   mountScrollRail();
   enhanceSelects();
 

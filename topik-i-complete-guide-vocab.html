@@ -17,7 +17,7 @@
   </script>
   <script src="./shared-vocab/study-log.js?v=1.1.0"></script>
   <script src="./shared-vocab/bank-edits.js?v=2.1.0"></script>
-  <script src="./shared-vocab/auto-keyboard.js?v=1.0.0"></script>
+  <script src="./shared-vocab/auto-keyboard.js?v=1.1.0"></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1704,7 +1704,7 @@ html.has-quiz-popout .utility-controls { display: none; }
 [hidden] { display: none !important; }
 
 </style>
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.3.0" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.4.0" />
 </head>
 <body id="top">
 
@@ -5461,6 +5461,10 @@ html.has-quiz-popout .utility-controls { display: none; }
       return verb + " the answer in " + LANG_NAMES[direction.answerLang];
     }
 
+    /* Each word's part of speech, for items built off a word (a gap, a
+       definition) that don't carry it themselves. */
+    const POS_SOURCE = new Map(WORDS.map(word => [word.id, word]));
+
     function showVocabQuestion() {
       const settings = vocabState.settings;
       const entry = vocabState.words[vocabState.i];
@@ -5487,6 +5491,10 @@ html.has-quiz-popout .utility-controls { display: none; }
       const prompt = $v(".prompt");
       prompt.textContent = wordIn(entry, direction.promptLang);
       prompt.classList.toggle("is-long", prompt.textContent.length > 24);
+      /* The part of speech above the word (not over a whole sentence). */
+      const posEntry = entry.pos ? entry : POS_SOURCE.get(entry.id);
+      if (posEntry && posEntry.pos && entry.field !== "example") prompt.dataset.pos = POS_KO[posEntry.pos] + " · " + POS_EN[posEntry.pos];
+      else delete prompt.dataset.pos;
       if (direction.promptLang === "bl" && entry.blSub) {
         prompt.insertAdjacentHTML("beforeend", '<span class="prompt-sub">' + esc(entry.blSub) + '</span>');
       }
@@ -5868,7 +5876,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         });
         if (wrong.length) {
           lines.push({ label: "", tone: "rule" }, { label: "Missed", tone: "muted" });
-          wrong.slice(0, 6).forEach(entry => lines.push({ label: entry.ko, value: String(field === "usage" ? entry.us : entry.en).slice(0, 18), lang: "ko" }));
+          wrong.slice(0, 6).forEach(entry => lines.push({ label: entry.ko, value: String(field === "usage" ? entry.us : entry.en).slice(0, 30), lang: "ko" }));
           if (wrong.length > 6) lines.push({ label: "+ " + (wrong.length - 6) + " more below", tone: "muted" });
         }
         lines.push({ label: "", tone: "rule" }, { label: "Score", value: (answered ? Math.round((right / answered) * 100) : 0) + "%", tone: "strong" });

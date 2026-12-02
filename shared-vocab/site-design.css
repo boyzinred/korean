@@ -690,3 +690,55 @@ main .exercise-menu-actions .ui-export-menu { order: 3; margin-left: auto; displ
 .exercise.is-popout .runtime-actions .ui-hold-host button { height: 40px; }
 .exercise.is-popout .end-confirm { flex-basis: 100%; }
 a.btn, a.btn:hover { text-decoration: none; }
+
+/* ---- Home: the greeting and Today's Tasks fit one laptop screen ---------
+   A short greeting, and each task as one compact card: name and status on
+   one line, the unit on the next, its details and progress on the third. */
+html body .greeting { padding: 28px clamp(22px, 4vw, 48px) 22px; }
+html body .greeting h1 { max-width: none; font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1; }
+html body .greeting .greeting-kicker { margin-bottom: 6px; }
+html body .greeting .greeting-line { margin-top: 8px; font-size: .95rem; }
+html body .greeting #greetingExtra:empty { display: none; }
+html body .today-tasks { gap: 10px; padding: 22px clamp(16px, 4vw, 48px) 26px; }
+html body .today-tasks .dash-head { margin: 0; }
+html body .today-tasks .dash-title { font-size: clamp(1.3rem, 2.2vw, 1.6rem); }
+html body .today-plan { gap: 8px; }
+html body .today-summary { font-size: .85rem; }
+html body .task-list { gap: 8px; }
+html body .task-item { gap: 6px 14px; padding: 10px 14px; }
+html body .task-check { width: 24px; height: 24px; border-radius: 6px; }
+html body .task-item > div { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 2px; min-width: 0; }
+html body .task-item > div > .task-name { order: 0; font-size: .92rem; }
+html body .task-item > div > .task-status { order: 1; margin: 0; }
+html body .task-item > div > .task-unit { order: 2; flex: 1 1 100%; font-size: .82rem; }
+html body .task-item > div > .task-sub { order: 3; font-size: .76rem; }
+html body .task-item > div > .task-sub ~ .task-sub::before { content: "·"; margin-right: 10px; }
+html body .task-item > div > .task-advice { flex-basis: 100%; }
+html body .task-item > div > :is(.ui-progress, .task-bar) { order: 4; flex: 0 1 260px; margin: 0 0 0 auto; }
+
+/* ---- No floating arrow buttons: the Scroll Index rail (islands/
+   scroll-rail.tsx) is how you move through a page. */
+html body .utility-controls { display: none !important; }
+
+/* ---- Quizzes: the part of speech in small text above the word ---------- */
+.prompt[data-pos]::before {
+  content: attr(data-pos);
+  display: block;
+  margin-bottom: 6px;
+  color: var(--subtle, currentColor);
+  font-family: inherit;
+  font-size: max(.62rem, 12px);
+  font-weight: 700;
+  letter-spacing: .08em;
+  line-height: 1.2;
+  opacity: .8;
+  text-transform: uppercase;
+}
+html.ui-no-pos .prompt[data-pos]::before { content: none; display: none; }
+
+/* ---- Settings: quiz animations off ------------------------------------- */
+html.ui-no-quiz-motion :is(.exercise, .finish, .quiz-card, .ui-progress) *,
+html.ui-no-quiz-motion :is(.exercise, .finish, .quiz-card) {
+  animation-duration: 0s !important;
+  transition-duration: 0s !important;
+}

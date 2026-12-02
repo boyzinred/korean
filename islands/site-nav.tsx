@@ -11,7 +11,8 @@ import { Popover } from "./popover";
 
 /* The nav bar on every page: one profile badge. Signed out it reads Guest.
    It opens Kokonut's Stack Panel, a settings panel that drills into pages:
-   the account (Sign in, or Manage entries and Sync now), Appearance (the
+   the account (Sign in, or Manage entries and Sync now), Notifications,
+   Settings (settings.html), Appearance (the
    Switch Button for light and dark, Follow device, and a Themes page), and,
    signed in, a hold-to-confirm Sign out. The brand on the left goes home,
    so there is no Home button. It replaces the header's links, whatever they
@@ -192,6 +193,7 @@ export function SiteNav() {
               detail: notices.list.length ? String(notices.list.length) : "None",
               to: "notices",
             },
+            { id: "settings", label: "Settings", detail: "Quizzes, sound", onSelect: go("./settings.html") },
           ],
         },
         {
