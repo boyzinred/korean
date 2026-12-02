@@ -229,4 +229,4 @@
 html.ui-has-scroll-rail .ui-scroll-rail { display: block; }
 html.ui-has-scroll-rail { scrollbar-width: none; }
 html.ui-has-scroll-rail::-webkit-scrollbar { display: none; }
-html.ui-has-scroll-rail .utility-controls .utility-button.nav { display: none; }
+html.has-quiz-popout .ui-scroll-rail { display: none !important; }

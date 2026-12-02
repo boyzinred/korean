@@ -61,7 +61,10 @@
     id: word.id,
     ko: word.ko,
     en: word.en,
-    usage: word.usage || ""
+    usage: word.usage || "",
+    /* The part of speech, where the bank has one (shown above the word in
+       the quizzes). */
+    pos: word.pos || ""
   });
 
   const BANKS = [

@@ -74,6 +74,12 @@ export interface ReceiptPrinterProps {
   currency?: string;
   /** Print as soon as the printer scrolls into view. */
   autoPrint?: boolean;
+  /** Edited for this site: start with the sheet already printed, hanging
+      at the slot (the same results drawn again need not print again). */
+  printed?: boolean;
+  /** Edited for this site: the paper's and the printer's widths, in px. */
+  paperWidth?: number;
+  printerWidth?: number;
   onPrint?: () => void;
   onTear?: () => void;
   className?: string;
@@ -128,11 +134,11 @@ function Receipt({
   if (lines) {
     const rule = (key: string) => (
       <p aria-hidden="true" className="my-[7px] overflow-hidden whitespace-nowrap text-zinc-400" key={key}>
-        {"- ".repeat(40)}
+        {"- ".repeat(80)}
       </p>
     );
     return (
-      <div className="px-5 pt-6 pb-8 font-mono text-[12px] text-zinc-800 leading-[17px]">
+      <div className="px-6 pt-6 pb-8 font-mono text-[13px] text-zinc-800 leading-[19px]">
         <p className="text-center font-semibold text-xs tracking-[0.2em]">{merchant.toUpperCase()}</p>
         <p className="text-center text-zinc-500">{date}</p>
         {order ? <p className="text-center text-zinc-500">{order}</p> : null}
@@ -240,6 +246,9 @@ export default function ReceiptPrinter({
   tax = 0.08,
   currency = "$",
   autoPrint = true,
+  printed: startPrinted = false,
+  paperWidth = 260,
+  printerWidth = 330,
   onPrint,
   onTear,
   className,
@@ -297,6 +306,7 @@ export default function ReceiptPrinter({
     busy: 0,
     visible: false,
     reduceMotion: false,
+    printedOnce: false,
   });
 
   const callbacks = useRef({ onPrint, onTear });
@@ -493,12 +503,12 @@ export default function ReceiptPrinter({
     s.slotX = card.clientWidth / 2;
   }, []);
 
-  const print = useCallback(() => {
+  const print = useCallback((instant?: unknown) => {
     const s = sim.current;
     measure();
     setTorn(false);
     callbacks.current.onPrint?.();
-    if (s.reduceMotion) {
+    if (s.reduceMotion || instant === true) {
       placeAtSlot(0);
       draw();
       setPhaseBoth("hanging");
@@ -548,9 +558,12 @@ export default function ReceiptPrinter({
       "(prefers-reduced-motion: reduce)"
     ).matches;
     measure();
-    placeAtSlot(-s.height);
-    draw();
-    let printed = false;
+    // Edited for this site: this effect runs again whenever a callback it
+    // uses changes; a sheet already printed stays where it is.
+    if (!s.printedOnce) {
+      placeAtSlot(-s.height);
+      draw();
+    }
     let onScreen = false;
     const update = () => {
       s.visible = onScreen && !document.hidden;
@@ -560,9 +573,9 @@ export default function ReceiptPrinter({
         s.last = 0;
         return;
       }
-      if (autoPrint && !printed) {
-        printed = true;
-        print();
+      if ((autoPrint || startPrinted) && !s.printedOnce) {
+        s.printedOnce = true;
+        print(startPrinted);
       }
       wake();
     };
@@ -581,7 +594,7 @@ export default function ReceiptPrinter({
       cancelAnimationFrame(s.raf);
       s.raf = 0;
     };
-  }, [autoPrint, draw, measure, placeAtSlot, print, wake]);
+  }, [autoPrint, startPrinted, draw, measure, placeAtSlot, print, wake]);
 
   const localPoint = (event: PointerEvent) => {
     const rect = cardRef.current?.getBoundingClientRect();
@@ -740,10 +753,11 @@ export default function ReceiptPrinter({
   return (
     <div
       className={cn(
-        "relative h-[600px] w-[330px] select-none overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-50 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
+        "relative h-[600px] select-none overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-50 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
         className
       )}
       ref={cardRef}
+      style={{ width: printerWidth }}
     >
       {/* The sheet, clipped at the slot until it's torn free. */}
       <div
@@ -756,7 +770,7 @@ export default function ReceiptPrinter({
         <div
           aria-label={`Receipt from ${merchant}, order ${order}`}
           className={cn(
-            "absolute top-0 w-[260px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.06),0_8px_24px_-12px_rgb(0_0_0/0.25)] dark:bg-zinc-100",
+            "absolute top-0 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.06),0_8px_24px_-12px_rgb(0_0_0/0.25)] dark:bg-zinc-100",
             phase === "hanging" && "cursor-grab active:cursor-grabbing",
             phase === "held" && "cursor-grabbing",
             phase === "idle" && torn && "invisible"
@@ -771,7 +785,8 @@ export default function ReceiptPrinter({
           style={{
             left: "50%",
             // Edited for this site: px, since the pages set a 24px root.
-            marginLeft: "-130px",
+            width: paperWidth,
+            marginLeft: -paperWidth / 2,
             transformOrigin: "0 0",
             // Inside the printer until the first frame places it, so the
             // server render does not flash a full receipt.

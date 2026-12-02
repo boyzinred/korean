@@ -1,4 +1,5 @@
 import { animate } from "motion/react";
+import { quizMotion } from "./settings";
 import { useEffect, useRef, useState } from "react";
 import { StepNode, type StepState } from "@/components/kokonutui/currency-transfer";
 import { cn } from "@/lib/utils";
@@ -172,7 +173,7 @@ function QuizRail({ bar }: { bar: HTMLElement }) {
       last = now;
       setMood(now);
       const el = knob.current;
-      if (!el || !now || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!el || !now || !quizMotion()) return;
       animate(el, { x: now === "good" ? [0, 6, 0] : [0, -10, 3, 0] }, { duration: now === "good" ? 0.35 : 0.5, ease: "easeOut" });
     });
     watch.observe(feedback, { attributes: true, attributeFilter: ["class"] });

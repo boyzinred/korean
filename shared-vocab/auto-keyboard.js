@@ -157,6 +157,7 @@
      right there takes off one letter, as a Korean keyboard does, instead of
      the whole syllable. */
   const composing = new WeakMap();
+  const MODIFIERS = new Set(["Shift", "CapsLock", "Control", "Alt", "AltGraph", "Meta", "OS", "Fn", "FnLock", "Hyper", "Super", "Symbol", "SymbolLock", "NumLock", "ScrollLock", "Dead", "Unidentified", "Process", "HangulMode", "HanjaMode", "KanaMode"]);
 
   function replacePrefix(input, prefix) {
     const end = input.selectionEnd;
@@ -181,6 +182,9 @@
     const start = input.selectionStart;
     const end = input.selectionEnd;
     if (start === null) return;
+    /* Shift, Caps Lock and the like only change the next key: they must not
+       end the syllable being typed (Shift+P for ㅖ, Shift+R for ㄲ). */
+    if (MODIFIERS.has(event.key)) return;
     if (event.key === "Backspace") {
       if (start !== end || composing.get(input) !== start) return;
       const [head, tail] = splitTail(input.value.slice(0, start));

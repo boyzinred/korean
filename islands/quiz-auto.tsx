@@ -1,4 +1,5 @@
 import type { Root } from "react-dom/client";
+import { quizMotion } from "./settings";
 import { fly, particle, receipt, snapshot, wireDecks } from "./quiz";
 
 /* The quiz pieces every page gets without changing its own script. The
@@ -54,7 +55,7 @@ function missed(feedback: HTMLElement) {
 
 function armThrow(card: HTMLElement | null) {
   /* A popped-out quiz fills the screen: no deck there, the card just changes. */
-  if (!card || card.closest(".is-popout")) return;
+  if (!card || card.closest(".is-popout") || !quizMotion()) return;
   const feedback = card.querySelector<HTMLElement>(".feedback");
   if (!feedback || !(feedback.textContent || "").trim()) return;
   const dir = missed(feedback) ? -1 : 1;
@@ -205,7 +206,7 @@ export function autoReceipts(root: ParentNode = document) {
       for (const card of words.slice(0, 6)) {
         lines.push({
           label: card.querySelector(".word-ko")?.textContent?.trim() ?? "",
-          value: (card.querySelector(".word-en")?.textContent?.trim() ?? "").slice(0, 18),
+          value: (card.querySelector(".word-en")?.textContent?.trim() ?? "").slice(0, 30),
           lang: "ko",
         });
       }
