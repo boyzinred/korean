@@ -78,7 +78,7 @@
   "76": "wordbank.tsx",
   "77": "quiz-auto.tsx",
   "78": "grammar-drill.js",
-  "79": "loader.tsx",
+  "79": "remember",
   "80": "signaturePad",
   "81": "test-grammar-drill.js",
   "82": "menu-advanced.ts",
@@ -87,10 +87,11 @@
   "85": "scripts",
   "86": "scroll-index.tsx",
   "87": "stepBody",
-  "88": "progress.tsx",
+  "88": "popover.tsx",
   "89": "RevenueWidget",
   "90": "button.tsx",
+  "91": "create",
   "92": "StackPanelDemo",
-  "94": "emptyPickers",
+  "93": "runTask",
   "95": "review-banks.js"
 }

@@ -1039,9 +1039,9 @@ function useMomentumRail(
       if (s.mode !== "dragging") {
         if (s.caught) {
           // A rail caught mid-flight (or mid-rubber-band) and let go
-          // settles on the nearest card instead of freezing there. Like a
-          // native list, the tap that stopped it does not open a card.
-          suppressNextClick();
+          // settles on the nearest card instead of freezing there.
+          // Edited for this site: the tap still opens the card under it, so
+          // a card never needs a second click while the rail settles.
           const points = snapPoints(scroller, track);
           springTo(points[nearestIndex(points, s.pos)], 0);
           return;

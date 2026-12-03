@@ -77,6 +77,7 @@ function WordBank({ host }: { host: HTMLElement }) {
     picks[group.book] = group.id;
     remember(memoryKey, JSON.stringify(picks));
     select(group.id);
+    goToSection(host);
   };
   const selectedBook = data.groups.find((g) => g.id === data.selected)?.book ?? data.books[0].id;
 
@@ -190,6 +191,17 @@ function useSections(host: HTMLElement) {
   return list;
 }
 
+/* Takes the reader to the picked section once the page has drawn it, the
+   way a link to it would. */
+function goToSection(host: HTMLElement) {
+  window.setTimeout(() => {
+    const section = host.querySelector<HTMLElement>(".vocab-category.is-selected");
+    if (!section) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    section.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, 60);
+}
+
 /* Shows the picked section, opened the first time it is picked; after
    that its own summary folds and unfolds it. */
 function showOnly(host: HTMLElement, id: string) {
@@ -216,6 +228,8 @@ function GenericBank({ host }: { host: HTMLElement }) {
   const pick = (id: string) => {
     remember(key, id);
     setPicked(id);
+    showOnly(host, id);
+    goToSection(host);
   };
   const tabs = [...new Set(sections.map((s) => s.tab))];
   const railFor = (list: Found[], name: string) => (
@@ -226,8 +240,10 @@ function GenericBank({ host }: { host: HTMLElement }) {
       items={list.map((s) => ({
         id: s.id,
         title: s.title,
-        location: s.sub || s.count,
-        meta: s.sub ? s.count : undefined,
+        /* The word count, once, under the title; a subtitle after it.
+           meta is always set, or the card falls back to its price line. */
+        location: s.count,
+        meta: s.sub,
         art: (
           <div className="relative flex h-full w-full flex-col justify-end overflow-hidden bg-zinc-100 p-4 dark:bg-zinc-800">
             <span className="relative line-clamp-3 font-semibold text-xl text-zinc-900 leading-tight tracking-tight dark:text-zinc-50" lang="ko">

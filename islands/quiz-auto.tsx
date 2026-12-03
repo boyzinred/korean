@@ -116,12 +116,12 @@ function foldGroups(fieldset: HTMLElement) {
     const inner = node.querySelector<HTMLElement>(":scope > .outline-leaves, :scope > .outline-children");
     const head = node.querySelector<HTMLElement>(":scope > .outline-head");
     if (!inner || !head) return;
-    const leaves = inner.classList.contains("outline-leaves");
-    node.dataset.uiFold = leaves ? "closed" : "open";
+    /* Every heading starts folded, so the picker opens on its top level. */
+    node.dataset.uiFold = "closed";
     const button = document.createElement("button");
     button.type = "button";
     button.className = "ui-group-toggle";
-    button.setAttribute("aria-expanded", String(!leaves));
+    button.setAttribute("aria-expanded", "false");
     button.setAttribute("aria-label", `Show or hide ${(head.textContent || "this group").trim()}`);
     button.title = "Show or hide";
     const count = document.createElement("span");
@@ -150,12 +150,15 @@ export function foldPickers(root: ParentNode = document) {
     if (fieldset.dataset.uiPicker || !fieldset.querySelector(".group-actions")) return;
     fieldset.dataset.uiPicker = "1";
     fieldset.classList.add("ui-picker");
-    fieldset.dataset.open = "false";
+    /* "What to test" starts open (its own groups folded); the other pickers
+       with Select all / none start folded. */
+    const whatToTest = WHAT_TO_TEST.test(fieldset.querySelector(":scope > legend")?.textContent ?? "");
+    fieldset.dataset.open = String(whatToTest);
     const legend = fieldset.querySelector(":scope > legend");
     const head = document.createElement("button");
     head.type = "button";
     head.className = "ui-picker-head";
-    head.setAttribute("aria-expanded", "false");
+    head.setAttribute("aria-expanded", String(whatToTest));
     head.innerHTML = '<span class="ui-picker-title"></span><span class="ui-picker-count"></span><span class="ui-picker-icon" aria-hidden="true"></span>';
     (head.querySelector(".ui-picker-title") as HTMLElement).textContent = "Groups";
     const paint = () => {
@@ -366,6 +369,11 @@ function gateStarts() {
     const pickers = testPickers(menu);
     if (!pickers.length) return;
     const picked = pickers.every((fieldset) => boxesOf(fieldset).some((box) => box.checked));
+    /* Tinted until something is picked: the one thing a run needs first. */
+    pickers.forEach((fieldset) => {
+      const empty = !boxesOf(fieldset).some((box) => box.checked);
+      if (fieldset.hasAttribute("data-ui-must-pick") !== empty) fieldset.toggleAttribute("data-ui-must-pick", empty);
+    });
     menu.querySelectorAll<HTMLButtonElement>(".begin, .begin-handwriting, .begin-speaking, button[data-mode]").forEach((button) => {
       if (!picked && !button.disabled) {
         button.disabled = true;

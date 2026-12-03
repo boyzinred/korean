@@ -75,4 +75,15 @@ every DOM change from `islands/main.tsx`; they must stay idempotent.
 - **This quiz:** `.ui-menu-features` ends the menu with a short bullet list read from the menu's own controls (Group by, pickers, dropdowns, switches). It is rewritten on every change and replaces the walkthrough prose the menus used to carry. Don't add explanatory paragraphs to a menu; the pages' script-written `.mode-note` / `.field-note` are hidden by `site-design.css`.
 - The pick hint in `islands/quiz-auto.tsx` goes before the menu's own start row (`:scope > .exercise-menu-actions`), not the export row inside Advanced.
 
-The vocabulary test is its own `<details class="section" id="vocabTest">` after the word bank on each page.
+- **Start quiz:** where a menu has more than one way to take the test (typed, handwriting, speaking), `buildStart` adds a "Test type" choice (remembered in `korean.quizStartMode`) and one `.ui-start-quiz` button that clicks the page's own start button for that type. Those buttons stay in the page, hidden (`.ui-start-source`), and Start quiz copies their `disabled`. A menu with one start button keeps it, with the `.ui-start-quiz` colour: the theme's accent made vivid (`oklch(from var(--accent) …)`).
+- **What to test** starts open with its outline headings folded, and `gateStarts` (`quiz-auto.tsx`) sets `data-ui-must-pick` on it, a soft primary tint, until something in it is ticked.
+
+The vocabulary test is its own `<details class="section" id="vocabTest">` after the word bank on each page. Its header holds only the score ("Not started", then the run's stats).
+
+## Caching
+
+`shared-vocab/site-design.css` is linked with `?v=`: bump it on every page when it changes. `assets/ui/ui.js` and `ui.css` get `?v=<commit>` from the Pages workflow's "Assemble the site" step, so a deploy never leaves a browser on an old bundle.
+
+## Word bank rails
+
+`islands/wordbank.tsx` cards show the title, then the word count, then any subtitle (the part after " · "). Always pass `meta` to a `CarouselCards` item, or the card falls back to the component's demo price line ("€ … total"). Picking a card shows that section and scrolls to it; `carousel-cards.tsx` lets a tap on a moving rail still pick the card.
