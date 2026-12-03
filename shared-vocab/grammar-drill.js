@@ -69,6 +69,10 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
+  /* The plan store Grammar Practice keeps its tasks and records in
+     (korean.studyPlan:<STORE>:v1). A new store started it over on
+     2026-12-03, so runs of the earlier versions are left behind. */
+  const STORE = "topik-i-guide-grammar-r3";
   const BOOK_ORDER = ["p1l", "p1r", "p2l", "p2r", "m1l", "m1r", "m2l", "m2r"];
   /* Units a day while catching up with the vocabulary. */
   const CATCH_UP = 2;
@@ -728,7 +732,7 @@
   }
 
   return {
-    BOOK_ORDER, CATCH_UP, CLOSE, REQUEUE, RUNNING_LOW, SECTIONS, SESSION, TRIES, KEEP_WITHIN, TRY_SCORE,
+    STORE, BOOK_ORDER, CATCH_UP, CLOSE, REQUEUE, RUNNING_LOW, SECTIONS, SESSION, TRIES, KEEP_WITHIN, TRY_SCORE,
     pickSession, quotas, wordsOf, clean, roleOf, phrasesOf, reorderOk, spacingNote, wordIssue, diagnose, check, hintText, choiceHints, rememberQuestion,
     parse, shape, parseWords, today, parseTaskId, taskIdOf,
     markersOf, gapOf, dialogueGap, unitItems, practiceItems, maxAsks,

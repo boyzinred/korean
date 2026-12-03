@@ -1917,7 +1917,7 @@ html[data-theme='dark'] {
     const SEC_LABELS = { V: "Vocabulary examples", X: "Grammar examples", DL: "Dialogues", A: "A · pick the word", B: "B · complete the sentence", C: "C · underlined meaning", D: "D · write the form", E: "E · same meaning", F: "F · the form that fits", G: "G · read and answer" };
     function grammarStats() {
       if (!window.StudyPlanStore) return null;
-      const records = StudyPlanStore.open(GRAMMAR_PLAN_ID).words();
+      const records = StudyPlanStore.open(window.GrammarDrill ? GrammarDrill.STORE : GRAMMAR_PLAN_ID).words();
       const points = [];
       const bySec = new Map();
       Object.keys(records).forEach(id => {
@@ -2632,7 +2632,7 @@ html[data-theme='dark'] {
   <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
   <script src="./shared-vocab/study-plan.js?v=3.5.0"></script>
   <script src="./shared-vocab/study-plan-store.js?v=3.1.0"></script>
-  <script src="./shared-vocab/grammar-drill.js?v=2.1.0"></script>
+  <script src="./shared-vocab/grammar-drill.js?v=2.2.0"></script>
   <script>
   /* -------------------------------------------------------------------------
      TODAY'S TASKS
@@ -2770,7 +2770,8 @@ html[data-theme='dark'] {
     function grammarTask(plan, day, list) {
       const grammarPlan = GRAMMAR_FOR[plan.id];
       if (!grammarPlan || !window.GrammarDrill || !list.length) return null;
-      const repo = StudyPlanStore.open(grammarPlan);
+      /* Its own store (GrammarDrill.STORE): a fresh start, 2026-12-03. */
+      const repo = StudyPlanStore.open(GrammarDrill.STORE || grammarPlan);
       return GrammarDrill.today({
         unitCount: list.length, records: repo.tasks(),
         vocabDay: day.index, today: StudyPlan.localDate()
@@ -2786,7 +2787,7 @@ html[data-theme='dark'] {
       const name = "Grammar Practice";
       const action = done ? "Results" : going ? "Continue" : "Start";
       const href = "./grammar-quiz.html?task=" + encodeURIComponent(task.id);
-      const asked = record.run && record.run.ids ? record.run.ids.length : 0;
+      const asked = record.run && record.run.v === 3 && record.run.ids ? record.run.ids.length : 0;
       return '<li class="task-item' + (done ? " is-done" : going ? " is-going" : "") + '">'
         + '<span class="task-check" aria-hidden="true">' + (done ? "\u2713" : "") + "</span>"
         + "<div>"
