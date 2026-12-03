@@ -67,27 +67,29 @@ every DOM change from `islands/main.tsx`; they must stay idempotent.
 
 `fitCards` in `islands/quiz-auto.tsx` keeps each quiz card (prompt, answer, feedback and Next) on one screen. It sets `data-ui-fit` 1–3 to tighten the card step by step (styles in `shared-vocab/site-design.css`). It sets `data-ui-answered` to drop the spent Check and I don't know buttons. Then it scrolls the card back into view. It writes data attributes only, because `main.tsx`'s MutationObserver watches `class`.
 
-## Quiz menus: Advanced and "This quiz"
+## Quiz menus: Advanced and Start quiz
 
 `islands/menu-advanced.ts` (`tidyMenus`, run first in `main.tsx`'s `enhance`) reshapes every `.exercise-menu` on every page:
 
-- **Advanced:** a `<details class="ui-menu-advanced">`, closed by default, just above the start buttons. It takes the familiarity picker, the romanization boxes (from both sides, relabelled "In the question" / "In the answer"), the retry switch and the Export row. The controls are moved, not copied, so each page's script still finds them inside its menu.
-- **This quiz:** `.ui-menu-features` ends the menu with a short bullet list read from the menu's own controls (Group by, pickers, dropdowns, switches). It is rewritten on every change and replaces the walkthrough prose the menus used to carry. Don't add explanatory paragraphs to a menu; the pages' script-written `.mode-note` / `.field-note` are hidden by `site-design.css`.
-- The pick hint in `islands/quiz-auto.tsx` goes before the menu's own start row (`:scope > .exercise-menu-actions`), not the export row inside Advanced.
+- **Advanced:** a `<details class="ui-menu-advanced">`, closed by default, just above the start buttons. It takes the familiarity picker, the romanization boxes (from both sides, relabelled "In the question" / "In the answer"), the retry switch and Export. The controls are moved, not copied, so each page's script still finds them inside its menu.
+- **No prose:** don't add explanatory paragraphs to a menu. The pages' script-written `.mode-note` / `.field-note` are hidden by `site-design.css`. (A "This quiz" summary list was tried and dropped at the user's request.)
+- **Export** is laid out in its own section of Advanced, not as a dropdown: the separator as a row of `.mode-btn` choices that set the page's hidden `select.export-sep`, any other export `<select>` with a visible label, then the page's Export button at the end. `islands/export-menu.tsx` skips buttons inside Advanced.
+- The pick hint in `islands/quiz-auto.tsx` goes before the menu's own start row (`:scope > .exercise-menu-actions`).
 
-- **Start quiz:** where a menu has more than one way to take the test (typed, handwriting, speaking), `buildStart` adds a "Test type" choice (remembered in `korean.quizStartMode`) and one `.ui-start-quiz` button that clicks the page's own start button for that type. Those buttons stay in the page, hidden (`.ui-start-source`), and Start quiz copies their `disabled`. A menu with one start button keeps it, with the `.ui-start-quiz` colour: the theme's accent made vivid (`oklch(from var(--accent) …)`).
+- **Start quiz:** where a menu has more than one way to take the test (typed, handwriting, speaking), `buildStart` adds a "Test type" choice (remembered in `korean.quizStartMode`) and one `.ui-start-quiz` button that clicks the page's own start button for that type. Those buttons stay in the page, hidden (`.ui-start-source`), and Start quiz copies their `disabled` (the page's own reasons only). A menu with one start button keeps it, with the `.ui-start-quiz` colour: the theme's accent made vivid (`oklch(from var(--accent) …)`).
 - **Settings in Advanced:** each menu's Advanced also has Three tries (the page's retry switch, or one of ours on a menu marked `data-three-tries`), Animations & sound, Quiz colors and Export (its own section). They are kept in step with `korean.settings` (`islands/settings.ts`: `threeTries`, `quizAnimations`, `answerSounds`, `quizColors`) both ways, so settings.html, every menu and the running quiz's gear agree.
 - **Gear:** `islands/quiz-prefs.tsx` puts a gear at the start of every `.runtime-actions` row, opening every quiz setting mid-run. The vocabulary pages read the retry switch live in `lockVocabQuestion`, and `grammar-quiz.html` reads `threeTries` in `tries()`, so a change applies from the next answer.
 - **Three tries / I don't know:** three tries are off by default (a miss shows the answer). On the vocabulary pages an empty typed answer, which is what I don't know sends, shows the answer at once even with three tries on.
 - **Quiz colors:** `html[data-quiz-colors]` with `--qc-bg` / `--qc-text` re-points the surface tokens inside `.exercise`, `.quiz-card` and a quiz section's menu (`site-design.css`).
-- **What to test** starts open with its outline headings folded, and `gateStarts` (`quiz-auto.tsx`) sets `data-ui-must-pick` on it, a soft primary tint, until something in it is ticked.
+- **What to test** starts open with its outline headings folded, and `gateStarts` (`quiz-auto.tsx`) sets `data-ui-must-pick` on it, a soft primary tint, until something in it is ticked. Start buttons are not disabled for that: they get `data-ui-gated`, and a capture-phase click listener sends a press to `pointToPicker` (`menu-advanced.ts`), which scrolls to What to test, focuses it and makes its tint blink (`.ui-blink`).
+- **Sounds:** `islands/sounds.ts` has `RIGHT_SOUNDS` and `WRONG_SOUNDS`; the picks are the `rightSound` / `wrongSound` settings, chosen in Settings and the gear (`SoundChoice` in `quiz-prefs.tsx`).
 
 The vocabulary test is its own `<details class="section" id="vocabTest">` after the word bank on each page. Its header holds only the score ("Not started", then the run's stats).
 
 ## Caching
 
-`shared-vocab/site-design.css` is linked with `?v=`: bump it on every page when it changes. `assets/ui/ui.js` and `ui.css` get `?v=<commit>` from the Pages workflow's "Assemble the site" step, so a deploy never leaves a browser on an old bundle.
+`shared-vocab/site-design.css` is linked with `?v=`: bump it on every page when it changes. `assets/ui/ui.js` and `ui.css` get `?v=<commit>` from the Pages workflow's "Assemble the site" step, and the lazily loaded chunks (Settings, Manage entries) carry a content hash in their names (`vite.config.mts` `chunkFileNames`), so a deploy never leaves a browser on old code.
 
 ## Word bank rails
 
-`islands/wordbank.tsx` cards show the title, then the word count, then any subtitle (the part after " · "). Always pass `meta` to a `CarouselCards` item, or the card falls back to the component's demo price line ("€ … total"). Picking a card shows that section and jumps to it at once; `carousel-cards.tsx` lets a tap on a moving rail still pick the card, and only counts a press as a drag past 10px, so a trackpad click that wanders a few pixels still picks.
+`islands/wordbank.tsx` draws each bank's sections with `components/section-rail.tsx`, the site's own rail (Kokonut's Momentum Rail was dropped: its drag and spring handling swallowed clicks). It is a native scrolling list of plain buttons with arrow buttons, so a click picks a card at once. Cards show the title, then the word count, then any subtitle (the part after " · "). Picking a card shows that section and jumps to it.

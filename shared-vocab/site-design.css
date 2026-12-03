@@ -585,7 +585,7 @@ main .exercise-menu .ui-menu-advanced > summary::after {
 main .exercise-menu .ui-menu-advanced[open] > summary::after { transform: rotate(-135deg); }
 main .exercise-menu .ui-menu-advanced__body { display: grid; gap: var(--gap-3); padding: 0 16px 16px; }
 main .exercise-menu .ui-menu-advanced .group-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-/* The pages' walkthrough notes are written by script; the list below says it shorter. */
+/* The pages' walkthrough notes are written by script; the menus go without. */
 main .exercise-menu .mode-note,
 main .exercise-menu .field-note { display: none !important; }
 
@@ -622,22 +622,7 @@ main .exercise-menu .ui-start-quiz:disabled { filter: saturate(.35); opacity: .6
 main .exercise-menu .ui-start-source { display: none !important; }
 main .exercise-menu .ui-start-modes { margin: 0; }
 
-/* This quiz: what the menu is set to, as a short list. */
-main .exercise-menu .ui-menu-features {
-  font-size: .85rem;
-  color: var(--muted-text);
-  line-height: 1.5;
-}
-main .exercise-menu .ui-menu-features__label {
-  display: block;
-  margin-bottom: 4px;
-  font-weight: 700;
-  font-size: .75rem;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-}
-main .exercise-menu .ui-menu-features ul { margin: 0; padding-left: 1.2em; }
-main .exercise-menu .ui-menu-features li { margin: 1px 0; }
+
 
 /* Start buttons: one quiet family, Typed the one filled; Export and its
    separator together at the far right. */
@@ -831,7 +816,7 @@ html.ui-no-quiz-motion :is(.exercise, .finish, .quiz-card) {
 /* ---- Quiz menus: nothing picked yet (islands/quiz-auto.tsx) ------------- */
 .ui-pick-hint { margin: 0; color: var(--subtle, currentColor); font-size: .82rem; font-weight: 600; }
 .ui-pick-hint[hidden] { display: none; }
-.exercise-menu button[data-ui-gated] { opacity: .45; cursor: not-allowed; }
+/* Gated start buttons stay fully clickable: a press points to What to test. */
 
 /* ---- "I don't know" beside Check ---------------------------------------- */
 .answer-row .ui-dont-know { white-space: nowrap; }
@@ -943,3 +928,36 @@ main .exercise-menu .ui-quiz-colors input[type=radio] { position: absolute; opac
 main .exercise-menu .ui-quiz-colors .exercise-option::after { display: none; }
 main .exercise-menu .ui-quiz-colors .exercise-option:has(input:checked) { box-shadow: 0 0 0 2px var(--primary); }
 main .exercise-menu .ui-quiz-colors .exercise-option:has(input:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* Repetition algorithm: a plain box like Length beside it, not a filled one. */
+main .exercise-menu .exercise-menu-grid .ui-select-trigger,
+main .exercise-menu .exercise-menu-grid select:not([data-ui-native]) {
+  background: var(--surface) !important;
+  color: var(--surface-text) !important;
+  border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface)) !important;
+  box-shadow: none !important;
+}
+
+/* Export, laid out in its section in Advanced (menu-advanced.ts). */
+main .exercise-menu .ui-export { display: grid; gap: var(--gap-3); }
+main .exercise-menu .ui-export__options { display: grid; gap: var(--gap-3); }
+main .exercise-menu .ui-export__sep { margin: 0; flex-wrap: wrap; }
+main .exercise-menu .ui-export__sep .mode-btn { min-width: 44px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+main .exercise-menu .ui-export__field { display: grid; gap: var(--gap-2); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+main .exercise-menu .ui-export__field select { text-transform: none; letter-spacing: normal; max-width: 320px; }
+main .exercise-menu .ui-export__go { display: flex; justify-content: flex-end; }
+main .exercise-menu .ui-export__go .btn { min-height: 44px; }
+
+/* Start pressed with nothing picked: What to test blinks its highlight. */
+@keyframes ui-must-pick-blink {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  25%, 75% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 55%, transparent); background: color-mix(in srgb, var(--primary) 16%, var(--surface)); }
+  50% { box-shadow: 0 0 0 0 transparent; }
+}
+main .exercise-menu fieldset.group-picker.ui-blink { animation: ui-must-pick-blink .9s ease-in-out 2; }
+@media (prefers-reduced-motion: reduce) {
+  main .exercise-menu fieldset.group-picker.ui-blink { animation-duration: 1.4s; animation-iteration-count: 1; }
+}
+
+/* The section rail stays inside the page; its list scrolls. */
+.ui-wordbank { min-width: 0; max-width: 100%; }

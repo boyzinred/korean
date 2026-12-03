@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import CarouselCards, { type RailItem } from "@/components/kokonutui/carousel-cards";
+import SectionRail, { type SectionRailItem } from "@/components/section-rail";
 import SmoothTab from "@/components/kokonutui/smooth-tab";
 import { remember, useHostData } from "./bridge";
 import { mount } from "./mount";
 
 /* A Complete Guide word bank (#wordbankGroups, data from the page's
-   handOff()): a Swipe Tab per workbook, and in each a Momentum Rail of that
+   handOff()): a Swipe Tab per workbook, and in each a SectionRail of that
    workbook's sections (its units, or its parts of speech). Picking a card
    tells the page which one section to show ("ui-select"); switching tab
    shows the section last picked in that workbook. */
@@ -34,18 +34,18 @@ interface BankData {
 function Art({ group }: { group: Group }) {
   const share = group.count ? group.mastered / group.count : 0;
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-zinc-100 p-4 dark:bg-zinc-800">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-muted p-4">
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -right-3 -bottom-6 font-semibold text-[96px] text-zinc-200 leading-none tracking-tighter dark:text-zinc-700"
+        className="pointer-events-none absolute -right-3 -bottom-6 font-semibold text-[96px] text-foreground/10 leading-none tracking-tighter"
       >
         {group.num || group.ko.slice(0, 2)}
       </span>
-      <span className="relative font-medium text-xs text-zinc-500 dark:text-zinc-400">{group.num ? `유형 ${group.num}` : group.en}</span>
-      <span className="relative line-clamp-2 font-semibold text-xl text-zinc-900 leading-tight tracking-tight dark:text-zinc-50" lang="ko">
+      <span className="relative font-medium text-xs text-muted-foreground">{group.num ? `유형 ${group.num}` : group.en}</span>
+      <span className="relative line-clamp-2 font-semibold text-xl text-foreground leading-tight tracking-tight" lang="ko">
         {group.ko}
       </span>
-      <span aria-hidden="true" className="relative h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
+      <span aria-hidden="true" className="relative h-1.5 overflow-hidden rounded-full bg-foreground/10">
         <span className="d-block h-full rounded-full bg-fill" style={{ width: `${Math.round(share * 100)}%` }} />
       </span>
     </div>
@@ -84,7 +84,7 @@ function WordBank({ host }: { host: HTMLElement }) {
   const items = data.books.map((book) => {
     const groups = byBook.get(book.id) ?? [];
     const at = Math.max(0, groups.findIndex((g) => g.id === data.selected));
-    const rail: RailItem[] = groups.map((group) => ({
+    const rail: SectionRailItem[] = groups.map((group) => ({
       id: group.id,
       title: group.ko,
       location: group.en || book.sub,
@@ -96,7 +96,7 @@ function WordBank({ host }: { host: HTMLElement }) {
       id: book.id,
       title: book.title,
       content: (
-        <CarouselCards
+        <SectionRail
           className="py-0"
           eyebrow={book.sub}
           initialIndex={at}
@@ -237,7 +237,7 @@ function GenericBank({ host }: { host: HTMLElement }) {
   };
   const tabs = [...new Set(sections.map((s) => s.tab))];
   const railFor = (list: Found[], name: string) => (
-    <CarouselCards
+    <SectionRail
       className="py-0"
       eyebrow={name}
       initialIndex={Math.max(0, list.findIndex((s) => s.id === current))}
@@ -249,8 +249,8 @@ function GenericBank({ host }: { host: HTMLElement }) {
         location: s.count,
         meta: s.sub,
         art: (
-          <div className="relative flex h-full w-full flex-col justify-end overflow-hidden bg-zinc-100 p-4 dark:bg-zinc-800">
-            <span className="relative line-clamp-3 font-semibold text-xl text-zinc-900 leading-tight tracking-tight dark:text-zinc-50" lang="ko">
+          <div className="relative flex h-full w-full flex-col justify-end overflow-hidden bg-muted p-4">
+            <span className="relative line-clamp-3 font-semibold text-xl text-foreground leading-tight tracking-tight" lang="ko">
               {s.title}
             </span>
           </div>

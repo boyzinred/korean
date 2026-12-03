@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { mount } from "./mount";
 import { Popover } from "./popover";
 import { QUIZ_COLORS, quizColorPair, type Settings, useSettings } from "./settings";
+import { playAnswerSound, RIGHT_SOUNDS, WRONG_SOUNDS } from "./sounds";
 
 /* The quiz settings, in three places that all read and write
    islands/settings.ts, so they stay in step:
@@ -121,6 +122,47 @@ export function QuizColorChoice({ settings, update, compact = false }: { setting
   );
 }
 
+/** The right- and wrong-answer sounds to pick from; picking one plays it. */
+export function SoundChoice({ settings, update, compact = false }: { settings: Settings; update: (patch: Partial<Settings>) => void; compact?: boolean }) {
+  const rows = [
+    { kind: "good" as const, title: "Right answer", list: RIGHT_SOUNDS, value: settings.rightSound, key: "rightSound" as const },
+    { kind: "bad" as const, title: "Wrong answer", list: WRONG_SOUNDS, value: settings.wrongSound, key: "wrongSound" as const },
+  ];
+  return (
+    <div className={cn("grid", compact ? "gap-2" : "gap-3")}>
+      {rows.map((row) => (
+        <div className="grid gap-1.5" key={row.key}>
+          <p className="text-muted-foreground text-xs">{row.title}</p>
+          <div aria-label={row.title} className="flex flex-wrap gap-1.5" role="radiogroup">
+            {row.list.map((sound) => {
+              const on = row.value === sound.id;
+              return (
+                <button
+                  aria-checked={on}
+                  className={cn(
+                    "rounded-md border text-sm transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    compact ? "px-2 py-0.5" : "px-3 py-1",
+                    on ? "border-fill bg-muted font-medium text-foreground" : "border-border text-muted-foreground hover:bg-muted"
+                  )}
+                  key={sound.id}
+                  onClick={() => {
+                    update({ [row.key]: sound.id });
+                    playAnswerSound(row.kind, settings.soundVolume || 0.5, sound.id);
+                  }}
+                  role="radio"
+                  type="button"
+                >
+                  {sound.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function PanelRow({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4 py-2">
@@ -164,6 +206,11 @@ export function QuizSettingsPanel() {
         />
         <Volume2 aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       </div>
+      {settings.answerSounds ? (
+        <div className="pb-2">
+          <SoundChoice compact settings={settings} update={update} />
+        </div>
+      ) : null}
       <PanelRow title="Part of speech">
         <Switch checked={settings.partOfSpeech} label="Part of speech" onChange={(v) => update({ partOfSpeech: v })} />
       </PanelRow>

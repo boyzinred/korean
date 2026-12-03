@@ -14,6 +14,8 @@ import { useEffect, useState } from "react";
      threeTries      a missed question comes back, answer hidden, until the
                      third try (each quiz's retry switch follows it; the
                      pages' plain scripts read korean.settings directly)
+     rightSound,     the sound for a right and a wrong answer (islands/sounds.ts
+     wrongSound      RIGHT_SOUNDS / WRONG_SOUNDS)
      quizColors      the quizzes' background and text: a preset from
                      QUIZ_COLORS, or "custom" with quizBg / quizText
                      (html[data-quiz-colors] and --qc-bg / --qc-text) */
@@ -28,6 +30,8 @@ export interface Settings {
   quizColors: string;
   quizBg: string;
   quizText: string;
+  rightSound: string;
+  wrongSound: string;
 }
 
 /* The quiz colour presets. "theme" follows the site theme. */
@@ -63,6 +67,8 @@ export const DEFAULT_SETTINGS: Settings = {
   quizColors: "theme",
   quizBg: "#FBF7EF",
   quizText: "#2A2520",
+  rightSound: "chime",
+  wrongSound: "thud",
 };
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -91,6 +97,8 @@ export function readSettings(): Settings {
     quizColors: QUIZ_COLORS.some((p) => p.id === saved.quizColors) ? String(saved.quizColors) : DEFAULT_SETTINGS.quizColors,
     quizBg: HEX.test(String(saved.quizBg)) ? String(saved.quizBg) : DEFAULT_SETTINGS.quizBg,
     quizText: HEX.test(String(saved.quizText)) ? String(saved.quizText) : DEFAULT_SETTINGS.quizText,
+    rightSound: typeof saved.rightSound === "string" && saved.rightSound ? saved.rightSound : DEFAULT_SETTINGS.rightSound,
+    wrongSound: typeof saved.wrongSound === "string" && saved.wrongSound ? saved.wrongSound : DEFAULT_SETTINGS.wrongSound,
   };
 }
 

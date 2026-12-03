@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useId, useState } from "react";
 import SwitchButton from "@/components/kokonutui/switch-button";
 import { cn } from "@/lib/utils";
 import { DEFAULT_SETTINGS, resetSettings, useSettings } from "./settings";
-import { QuizColorChoice, QuizColorPreview } from "./quiz-prefs";
+import { QuizColorChoice, QuizColorPreview, SoundChoice } from "./quiz-prefs";
 import { playAnswerSound } from "./sounds";
 
 /* settings.html, opened from the profile badge: how the quizzes behave,
@@ -151,9 +151,14 @@ export function SettingsApp() {
       <Section title="Sound">
         <Row
           control={<Toggle checked={settings.answerSounds} label="Answer sounds" onChange={(v) => update({ answerSounds: v })} />}
-          note="A chime when you get one right, a soft thud when you miss."
+          note="A sound when you get one right, another when you miss."
           title="Answer sounds"
         />
+        <Row note="Pick one to hear it." title="Sounds">
+          <div className={cn("mt-3", !settings.answerSounds && "pointer-events-none opacity-50")}>
+            <SoundChoice settings={settings} update={update} />
+          </div>
+        </Row>
         <Row
           control={
             <div className="flex shrink-0 gap-2">
