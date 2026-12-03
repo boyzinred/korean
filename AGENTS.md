@@ -50,11 +50,16 @@ every DOM change from `islands/main.tsx`; they must stay idempotent.
 
 ## Grammar Practice (Today's Tasks)
 
-- `shared-vocab/grammar-drill.js` is the grammar task's model. It has no DOM and no storage, and is tested by `shared-vocab/test-grammar-drill.js`. It covers four things:
-  - **Schedule:** two grammar units a day until the grammar reaches the vocabulary's unit, then one a day. Task ids look like `g<k>:grammar:<from>-<to>`.
-  - **Sentence templates:** they fill your 2-star-plus words into TOPIK I grammar points and conjugate them with `korean-grammar.js`.
-  - **Book fallback:** points without a template use the book's own example sentences.
+- `shared-vocab/grammar-drill.js` is the task's model. It has no DOM and no storage, and is tested by `shared-vocab/test-grammar-drill.js`. It covers four things:
+  - **Material:** every example and written exercise of each Complete Guide workbook unit, in the book's order. Vocabulary and grammar examples are typed English → 한국어, dialogues are typed fill-in-the-blank, and exercises A–G keep their own type (pick from the bank, ①–④, or typed). The grammar page's `DATA` supplies the grammar points and C–G, and the vocabulary page's `GUIDE_WORDS` supplies the examples. `shared-vocab/topik-i-guide-ab.js` holds A and B, which only the PDFs had. The listening pages (H–J, dictation) need audio, so they are left out.
+  - **Schedule:** two units a day until the practice reaches the vocabulary's unit, then one a day. Task ids look like `p<k>:d<vocab day>:<from>-<to>`. The old template tasks (`g<k>:grammar:…`) are no longer read.
+  - **Dialogue gaps:** `DIALOGUE_GAPS` hand-sets the blank where the title markers can't find the grammar.
   - **Similarity scoring:** typed answers are compared at the jamo level.
-- `grammar-quiz.html` runs the quiz, and `index.html` adds the row to Today's Tasks (`grammarTask` / `grammarRow`).
+- `grammar-quiz.html` runs the quiz. A run keeps only question ids, and the questions are rebuilt from the pages. `index.html` adds the row to Today's Tasks (`grammarTask` / `grammarRow`).
 - Progress lives in its own plan store, `korean.studyPlan:topik-i-guide-grammar:v1`, so cloud-sync carries it. Task records are `t:…` and each grammar point's record is `w:<point id>`.
-- A new template is one `T(match, needs, build)` line in `TEMPLATES`. The test builds every template with every eligible word, so a bad conjugation shows up there.
+- **Move on:** once every task of a study day is done, Today's Tasks offers the next study day at once. `StudyPlan.moveOn` marks the day's first task record `movedOn`. `GrammarDrill.today` then follows the new vocabulary day.
+- Today's Tasks warns (on the card and as a notice) when `GrammarDrill.RUNNING_LOW` or fewer new units are left.
+
+## Quizzes fit the screen
+
+`fitCards` in `islands/quiz-auto.tsx` keeps each quiz card (prompt, answer, feedback and Next) on one screen. It sets `data-ui-fit` 1–3 to tighten the card step by step (styles in `shared-vocab/site-design.css`). It sets `data-ui-answered` to drop the spent Check and I don't know buttons. Then it scrolls the card back into view. It writes data attributes only, because `main.tsx`'s MutationObserver watches `class`.

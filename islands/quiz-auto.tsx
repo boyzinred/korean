@@ -490,6 +490,126 @@ export function addDontKnow(root: ParentNode = document) {
   }
 }
 
+/* ---- one screen, no scrolling ------------------------------------------------
+   A question, its answer box, the feedback and Next should all be in view
+   at once. The feedback is what grows the card, and the pages then scroll
+   Next into view, which slid the label and the part of speech up under the
+   sticky bar. So once the card changes, fitCards measures it against the
+   room it has (the pop-out, or the window under the site header) and sets
+   data-ui-fit 0–3 on it: each step sets the prompt and the feedback a
+   little tighter (shared-vocab/site-design.css). An answered card also
+   drops its spent Check / I don't know buttons and the Enter hint
+   (data-ui-answered). Then it scrolls the card back so its top, and the
+   progress above it where that fits too, are in view. Data attributes only,
+   so the MutationObserver in main.tsx (which watches class) is not woken. */
+
+const FIT_LEVELS = 3;
+const FIT_PAD = 12;
+
+function viewOf(card: HTMLElement) {
+  const pop = card.closest<HTMLElement>(".is-popout");
+  if (pop) {
+    const box = pop.getBoundingClientRect();
+    const bar = Array.from(pop.querySelectorAll<HTMLElement>(".runtime-bar, .popout-exit-bar")).find((el) => el.offsetParent !== null);
+    const barBottom = bar && getComputedStyle(bar).position === "sticky" ? bar.getBoundingClientRect().bottom : box.top;
+    return { scroller: pop as HTMLElement | null, top: Math.max(box.top, barBottom), bottom: Math.min(box.bottom, window.innerHeight) };
+  }
+  let top = 0;
+  const header = document.querySelector<HTMLElement>(".site-header");
+  if (header && /sticky|fixed/.test(getComputedStyle(header).position)) top = Math.max(0, header.getBoundingClientRect().bottom);
+  return { scroller: null, top, bottom: window.innerHeight };
+}
+
+function answered(card: HTMLElement) {
+  const feedback = card.querySelector<HTMLElement>(".feedback");
+  if (!feedback || !(feedback.textContent || "").trim()) return false;
+  /* Only where Next is its own button: on a page whose Check turns into
+     Next, the Check button is still needed. */
+  const next = card.querySelector<HTMLElement>(".next-row .next, .next-row [data-next]");
+  return Boolean(next && !next.classList.contains("hidden") && !next.closest(".answer-row"));
+}
+
+function setData(el: HTMLElement, key: string, value: string | null) {
+  if (value === null) { if (key in el.dataset) delete el.dataset[key]; }
+  else if (el.dataset[key] !== value) el.dataset[key] = value;
+}
+
+function fitCard(card: HTMLElement, force: boolean) {
+  if (card.offsetParent === null || card.closest(".finish, .finish-panel")) return;
+  const view = viewOf(card);
+  const room = view.bottom - view.top - FIT_PAD * 2;
+  const feedback = card.querySelector<HTMLElement>(".feedback");
+  const prompt = card.querySelector<HTMLElement>(".prompt");
+  const key = [
+    Math.round(room), window.innerWidth, (prompt?.textContent || "").length, prompt?.dataset.pos || "",
+    feedback?.className || "", (feedback?.textContent || "").length, card.querySelector(".zone")?.childElementCount ?? 0,
+    card.closest(".is-popout") ? "pop" : "page"
+  ].join("|");
+  if (!force && card.dataset.uiFitKey === key) return;
+  card.dataset.uiFitKey = key;
+  setData(card, "uiAnswered", answered(card) ? "" : null);
+  /* The progress and notes above the card, in the same run, should stay in
+     view too when there is room for them. */
+  const run = card.closest<HTMLElement>(".live");
+  /* (Not the runtime bar: in the pop-out it is sticky, outside the room.) */
+  const live =
+    (run && Array.from(run.children).find(
+      (el): el is HTMLElement => el instanceof HTMLElement && !el.matches(".runtime-bar") && el.offsetParent !== null && el.getBoundingClientRect().height > 0
+    )) || card;
+  const height = (el: HTMLElement) => {
+    const a = el.getBoundingClientRect();
+    return card.getBoundingClientRect().bottom - a.top;
+  };
+  let level = 0;
+  for (; level <= FIT_LEVELS; level += 1) {
+    setData(card, "uiFit", level ? String(level) : null);
+    if (height(live) <= room) break;
+  }
+  let anchor = live;
+  if (level > FIT_LEVELS) {
+    anchor = card;
+    for (level = 0; level <= FIT_LEVELS; level += 1) {
+      setData(card, "uiFit", level ? String(level) : null);
+      if (height(card) <= room) break;
+    }
+    if (level > FIT_LEVELS) level = FIT_LEVELS;
+    setData(card, "uiFit", level ? String(level) : null);
+  }
+  settle(card, anchor, view);
+}
+
+/* Bring the card back into view: its top (or the run's, when it all fits)
+   just under the bar, or as little scrolling as shows its bottom. */
+function settle(card: HTMLElement, anchor: HTMLElement, view: ReturnType<typeof viewOf>) {
+  const top = anchor.getBoundingClientRect().top;
+  const bottom = card.getBoundingClientRect().bottom;
+  let delta = 0;
+  if (top < view.top + FIT_PAD - 1) delta = top - (view.top + FIT_PAD);
+  else if (bottom > view.bottom - FIT_PAD + 1) delta = Math.min(bottom - (view.bottom - FIT_PAD), top - (view.top + FIT_PAD));
+  if (Math.abs(delta) < 1) return;
+  if (view.scroller) view.scroller.scrollTop += delta;
+  else window.scrollBy(0, delta);
+}
+
+let fitWired = false;
+export function fitCards(root: ParentNode = document, force = false) {
+  root.querySelectorAll<HTMLElement>(".live .quiz-card").forEach((card) => fitCard(card, force));
+  if (!fitWired) {
+    fitWired = true;
+    let frame = 0;
+    const again = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => fitCards(document, true));
+    };
+    window.addEventListener("resize", again);
+    window.visualViewport?.addEventListener("resize", again);
+    /* Popping out or back in changes the room without touching the card. */
+    document.addEventListener("click", (event) => {
+      if ((event.target as Element | null)?.closest?.("[data-quiz-popout]")) window.setTimeout(again, 60);
+    });
+  }
+}
+
 export function enhanceQuizzes(root: ParentNode = document) {
   wrapCards(root);
   emptyPickers(root);
@@ -498,6 +618,7 @@ export function enhanceQuizzes(root: ParentNode = document) {
   autoReceipts(root);
   autoParticles(root);
   diffAnswers(root);
+  fitCards(root);
 }
 
 export type { Root };
