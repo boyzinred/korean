@@ -1,4 +1,4 @@
-import { CalendarDays, Clock3, Flame, ListChecks, Star, Target } from "lucide-react";
+import { BookOpen, CalendarDays, Clock3, Flame, ListChecks, Star, Target } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import ActivityTerrain from "@/components/kokonutui/activity-terrain";
 import WidgetGrid, { type WidgetGridItem, type WidgetLayoutItem, type WidgetSize } from "@/components/kokonutui/bento-grid";
@@ -49,8 +49,9 @@ const ICONS: Record<string, ReactNode> = {
   questions: <ListChecks className="size-3.5" />,
   accuracy: <Target className="size-3.5" />,
   words: <Star className="size-3.5" />,
+  grammar: <BookOpen className="size-3.5" />,
 };
-const SPANS: Record<string, number> = { streak: 2, days: 2, time: 2, questions: 3, accuracy: 3, words: 6 };
+const SPANS: Record<string, number> = { streak: 2, days: 2, time: 2, questions: 3, accuracy: 3, words: 3, grammar: 3 };
 const LAYOUT_KEY = "korean.dashboard.widgets";
 const SPLIT_KEY = "korean.dashboard.splits";
 

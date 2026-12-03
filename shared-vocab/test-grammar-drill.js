@@ -36,6 +36,7 @@ ok(GD.BOOK_ORDER.every(book => AB[book].length === 8), "eight units a workbook")
   const ORDER = ["V", "X", "X", "A", "B", "C", "D", "E", "F", "G"];
   const rank = sec => ORDER.indexOf(sec === "DL" ? "X" : sec);
   const ids = new Set();
+  var englishLeft = 0;
   data.units.forEach(unit => {
     const items = GD.unitItems(unit, words, AB);
     const count = sec => items.filter(item => item.sec === sec).length;
@@ -43,13 +44,16 @@ ok(GD.BOOK_ORDER.every(book => AB[book].length === 8), "eight units a workbook")
     assert.strictEqual(count("X"), 4, unit.id + ": 4 grammar examples");
     assert.strictEqual(count("DL"), 4, unit.id + ": 4 dialogues");
     ["A", "B"].forEach(sec => assert.strictEqual(count(sec), 12, unit.id + ": 12 in " + sec));
-    ["C", "D", "E", "F", "G"].forEach(sec => assert.strictEqual(count(sec), 4, unit.id + ": 4 in " + sec));
+    ["C", "D", "F", "G"].forEach(sec => assert.strictEqual(count(sec), 4, unit.id + ": 4 in " + sec));
+    assert.ok(count("E") <= 4, unit.id + ": at most 4 in E");
+    englishLeft += 4 - count("E");
     const order = items.map(item => rank(item.sec));
     assert.ok(order.every((n, i) => i === 0 || n >= order[i - 1]), unit.id + ": in the workbook's order");
     items.forEach(item => {
       assert.ok(!ids.has(item.id), "unique id " + item.id);
       ids.add(item.id);
       assert.ok(item.prompt && item.answer, item.id + ": a prompt and an answer");
+      assert.ok(item.type !== "choice" || !item.choices.some(c => /[A-Za-z]{2}/.test(c)), item.id + ": no question answered in English");
       if (item.type === "choice") {
         assert.strictEqual(item.choices[item.ans], item.answer, item.id + ": the answer is a choice");
         assert.strictEqual(new Set(item.choices).size, item.choices.length, item.id + ": distinct choices");
@@ -61,7 +65,8 @@ ok(GD.BOOK_ORDER.every(book => AB[book].length === 8), "eight units a workbook")
       if (item.sec === "G") assert.ok(item.passage, item.id + ": a passage");
     });
   });
-  eq(ids.size, 64 * 76, "76 questions a unit");
+  eq(englishLeft, 29, "the 29 E questions answered in English are left out");
+  eq(ids.size, 64 * 76 - 29, "76 questions a unit, less those");
 }
 /* A's answers are each the bank's word for the English; B's bank is the
    other twelve core words. */
@@ -76,8 +81,74 @@ ok(GD.BOOK_ORDER.every(book => AB[book].length === 8), "eight units a workbook")
 eq(GD.gapOf({ title: "V-(으)러 가다/오다" }, "기차표를 사러 역에 갔어요.").answer, "사러", "-(으)러");
 eq(GD.gapOf({ title: "N부터 / N까지" }, "아침부터 머리가 아팠어요.").answer, "아침부터", "부터");
 eq(GD.gapOf({ title: "A-아/어요 (ㅂ 불규칙)" }, "네, 아주 추워요."), null, "a first letter alone (아주) is not the grammar");
-eq(GD.practiceItems(data, 0, 2, words, AB).length, 152, "a two-unit day");
+const twoUnits = GD.practiceItems(data, 0, 2, words, AB);
+ok(twoUnits.length > 140, "a two-unit day's pool");
 ok(GD.maxAsks(152) >= 300, "room for misses to come back");
+
+/* ---- the session's 30 -------------------------------------------------------- */
+{
+  const pick = GD.pickSession(twoUnits, {}, "p0:d0:0-2");
+  eq(pick.length, 30, "thirty questions");
+  const share = list => list.reduce((m, item) => (m[item.sec] = (m[item.sec] || 0) + 1, m), {});
+  const all = share(twoUnits);
+  const got = share(pick);
+  Object.keys(all).forEach(sec => {
+    const exact = (all[sec] * 30) / twoUnits.length;
+    ok(Math.abs((got[sec] || 0) - exact) < 1, sec + ": its share (" + (got[sec] || 0) + " for " + exact.toFixed(2) + ")");
+  });
+  const order = pick.map(item => twoUnits.indexOf(item));
+  ok(order.every((n, i) => !i || n > order[i - 1]), "in the workbook's order");
+  eq(GD.pickSession(twoUnits, {}, "p0:d0:0-2").map(i => i.id), pick.map(i => i.id), "the same task picks the same questions");
+  /* Asked once: the next pick takes the others first. */
+  const history = {};
+  pick.forEach(item => { history[item.id] = { n: 1, avg: 1, last: "2026-12-03" }; });
+  const again = GD.pickSession(twoUnits, history, "p1:d1:0-2");
+  const repeats = again.filter(item => history[item.id]).length;
+  ok(repeats <= 2, "the next session asks the unasked first (" + repeats + " repeats)");
+  eq(GD.pickSession(twoUnits.slice(0, 12), {}, "x").length, 12, "fewer than thirty: all of them");
+}
+
+/* ---- progressive feedback ---------------------------------------------------- */
+{
+  const known = new Set(["친구", "학교", "사진", "역", "기차표", "아침", "머리"]);
+  const c = (g, a) => GD.check(g, a, known);
+  eq(c("어제 친구를 만났어요.", "어제 친구를 만났어요").verdict, "right", "punctuation doesn't count");
+  eq(c("어제, 친구를 만났어요!", "어제 친구를 만났어요.").verdict, "right", "nor added punctuation");
+  const spaced = c("사진을 찍고싶어요", "사진을 찍고 싶어요");
+  eq(spaced.verdict, "spacing", "spacing alone is its own verdict (no try used)");
+  eq(spaced.note, ["add a space after “찍고”"], "and says where");
+  eq(c("먹었 어요", "먹었어요").note, ["no space after “먹었”"], "an extra space too");
+  /* Word order: not every switch is wrong. */
+  ok(c("친구를 어제 만났어요", "어제 친구를 만났어요").reordered, "a time word may move");
+  ok(c("역에 기차표를 사러 갔어요", "기차표를 사러 역에 갔어요").reordered, "a place and a purpose may swap");
+  eq(c("만났어요 친구를 어제", "어제 친구를 만났어요").verdict, "wrong", "the verb leaves the end: wrong");
+  eq(c("찍은 어제 사진이에요", "어제 찍은 사진이에요").verdict, "wrong", "a describing word leaves its noun: wrong");
+  eq(c("역에 사러 기차표를 갔어요", "기차표를 사러 역에 갔어요").verdict, "wrong", "an object torn from its verb: wrong");
+  eq(c("머리가 아침부터 아팠어요", "아침부터 머리가 아팠어요").verdict, "right", "two phrases swap");
+  /* Hints: the kind of mistake, then the shape. */
+  const kind = (g, a) => c(g, a).issues[0].kind;
+  eq(kind("먹어요", "먹었어요"), "past", "a missing past tense");
+  eq(kind("학교에서 가요", "학교에 가요"), "particle", "a wrong particle");
+  eq(kind("저도 만드고 싶어요", "저도 만들고 싶어요"), "letter", "one letter off");
+  eq(kind("가요", "사러"), "word", "another word");
+  eq(kind("친구를 만났어요", "어제 친구를 만났어요"), "missing", "a missing word");
+  eq(kind("어제 내 친구를 만났어요", "어제 친구를 만났어요"), "extra", "an extra word");
+  eq(kind("만났어요 친구를 어제", "어제 친구를 만났어요"), "order", "an order that doesn't work");
+  eq(GD.hintText(c("모르겠어요", "동생과 시장에 갔어요"), 1), ["“모르겠어요” isn't the word here.", "2 words are missing."], "the same note once, counted");
+  const wrong = c("저도 만드고 싶어요", "저도 만들고 싶어요");
+  eq(GD.hintText(wrong, 1).length, 1, "hint 1: what's wrong");
+  eq(GD.hintText(wrong, 2)[1], "The answer's shape: 저도 만□□ 싶어요", "hint 2: and the answer's shape");
+  ok(!GD.hintText(wrong, 2).join(" ").includes("만들고"), "a hint never gives the answer away");
+  /* Choice hints never name the answer. */
+  data.units.slice(0, 8).forEach(unit => GD.unitItems(unit, words, AB).filter(item => item.type === "choice").forEach(item => {
+    const hints = GD.choiceHints(item, data.byId.get(item.point));
+    assert.ok(hints.length >= 1 && hints.length <= 2, item.id + ": one or two hints");
+    if (item.sec !== "A") assert.ok(hints.every(h => !h.includes(item.answer)), item.id + ": hints hide the answer");
+  }));
+  eq(GD.TRIES, 3, "three tries");
+  eq(GD.KEEP_WITHIN, 2, "done when right within two");
+  eq(GD.rememberQuestion(null, 2, true, "2026-12-03"), { n: 1, avg: 0.6, last: "2026-12-03", seen: 1, tries: 2 }, "a question's record");
+}
 
 /* ---- the schedule -------------------------------------------------------------- */
 const done = (on, extra) => Object.assign({ status: "done", completedOn: on }, extra || {});

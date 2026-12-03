@@ -1316,6 +1316,11 @@ html[data-theme='dark'] {
           <p class="dash-sub">What you were shown → what you answered in.</p>
           <div id="dashDirections"></div>
         </section>
+        <section class="dash-tab" data-tab="grammar" data-tab-title="Grammar">
+          <h3 class="dash-tab-title">Grammar Practice</h3>
+          <p class="dash-sub">The Complete Guide workbooks' grammar from Today's Tasks: points practised, each exercise type, and the points to review.</p>
+          <div id="dashGrammar"></div>
+        </section>
         <section class="dash-tab" data-tab="missed" data-tab-title="Most missed">
           <h3 class="dash-tab-title">Most missed</h3>
           <p class="dash-sub">The words and questions you've got wrong most often, all time, on the pages you picked. Words you've since taken to ★★★ are left off.</p>
@@ -1524,11 +1529,14 @@ html[data-theme='dark'] {
       vocab: "Vocabulary tests",
       review: "Weak-words review",
       plan: "Daily tasks",
+      grammar: "Grammar Practice",
       drill: "Drills",
       comprehension: "Story questions",
       sentence: "Sentences",
       test: "Practice tests"
     };
+    /* Today's Tasks' quizzes: they count whatever pages are picked. */
+    const TASK_EXERCISES = new Set(["plan", "grammar"]);
     const LANG_LABELS = { en: "English", ko: "Korean", ro: "Romanization" };
     const MODE_LABELS = { typed: "typed", mc: "multiple choice", handwriting: "handwriting", order: "ordering" };
 
@@ -1840,7 +1848,7 @@ html[data-theme='dark'] {
       let lastPage = "";
       state.daily.forEach(row => {
         if (row.day > lastDay && row.questions) { lastDay = row.day; lastPage = row.page; }
-        if (!picked.has(row.page) && row.exercise !== "plan") return;
+        if (!picked.has(row.page) && !TASK_EXERCISES.has(row.exercise)) return;
         if (row.day >= prevStart && row.day < start) addTo(previous, row);
         if (row.day < start || row.day > end) return;
         addTo(total, row);
@@ -1891,10 +1899,65 @@ html[data-theme='dark'] {
       });
 
       return {
+        grammar: grammarStats(),
         start, end, total, previous, byDay, byExercise, byDir, pages,
         allDays, streak, studiedDays, lastDay, lastPage,
         words, mastered, toReview: unstarred
       };
+    }
+
+    /* Grammar Practice: its records in the grammar plan's store (synced by
+       cloud-sync.js like the vocabulary plan's) — each grammar point's
+       average and each question's last outcome (grammar-quiz.html
+       applyMemory). Titles come from the study log's items. */
+    const GRAMMAR_PLAN_ID = "topik-i-guide-grammar";
+    const GRAMMAR_POINTS = 256;
+    const POINT_RE = /^[a-z0-9]+-g\d+$/;
+    const SEC_RE = /^[a-z0-9]+-\d+-(V|X|DL|[A-G])/;
+    const SEC_LABELS = { V: "Vocabulary examples", X: "Grammar examples", DL: "Dialogues", A: "A · pick the word", B: "B · complete the sentence", C: "C · underlined meaning", D: "D · write the form", E: "E · same meaning", F: "F · the form that fits", G: "G · read and answer" };
+    function grammarStats() {
+      if (!window.StudyPlanStore) return null;
+      const records = StudyPlanStore.open(GRAMMAR_PLAN_ID).words();
+      const points = [];
+      const bySec = new Map();
+      Object.keys(records).forEach(id => {
+        const record = records[id] || {};
+        if (POINT_RE.test(id)) { points.push({ id, avg: Number(record.avg) || 0, n: Number(record.n) || 0, last: record.last || "" }); return; }
+        const match = SEC_RE.exec(id);
+        if (!match) return;
+        const tally = bySec.get(match[1]) || bySec.set(match[1], emptyTally()).get(match[1]);
+        tally.questions += 1;
+        if (Number(record.tries) === 1) tally.right += 1;
+      });
+      const strong = points.filter(point => point.avg >= 0.8).length;
+      const titles = new Map(state.items.filter(item => item.page === GRAMMAR_PLAN_ID).map(item => [item.item_id, item]));
+      const weak = points.filter(point => point.avg < 0.8)
+        .sort((a, b) => a.avg - b.avg || b.n - a.n)
+        .slice(0, 8)
+        .map(point => Object.assign({}, point, { ko: (titles.get(point.id) || {}).ko || point.id, en: (titles.get(point.id) || {}).en || "" }));
+      const questions = [...bySec.values()].reduce((sum, t) => sum + t.questions, 0);
+      return { practised: points.length, strong, weak, bySec, questions };
+    }
+
+    function paintGrammar(stats) {
+      const g = stats.grammar;
+      const box = $("dashGrammar");
+      if (!box) return;
+      if (!g || !g.practised) {
+        box.innerHTML = '<div class="chart-empty" style="height:auto;padding:24px 0">No Grammar Practice yet: it starts from Today\'s Tasks.</div>';
+        return;
+      }
+      const day = stats.byExercise.get("grammar");
+      const order = Object.keys(SEC_LABELS).filter(sec => g.bySec.has(sec)).map(sec => [sec, g.bySec.get(sec)]);
+      box.innerHTML = '<p class="muted" style="margin:0 0 12px">' + plural(g.practised, "grammar point", "grammar points") + " practised of " + GRAMMAR_POINTS
+        + " · " + fmtInt(g.strong) + " strong (80%+) · " + plural(g.questions, "workbook question", "workbook questions") + " asked so far"
+        + (day && day.questions ? " · in this range " + plural(day.questions, "question", "questions") + ", " + fmtPct(day.right, day.questions) + " right first try" : "") + ".</p>"
+        + "<h4 style=\"margin:0 0 6px\">By exercise <span class=\"muted\" style=\"font-weight:400\">· right on the first try, last time asked</span></h4>"
+        + breakList(order, sec => SEC_LABELS[sec] || sec)
+        + (g.weak.length ? "<h4 style=\"margin:16px 0 6px\">Grammar to review</h4>" + '<div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>Grammar</th><th class="num">Average</th><th class="num hide-narrow">Sessions</th></tr></thead><tbody>'
+          + g.weak.map(point => '<tr><td><span class="ko">' + esc(point.ko) + '</span><div class="muted" style="font-size:.84rem">' + esc(point.en) + "</div></td>"
+            + '<td class="num">' + Math.round(point.avg * 100) + '%</td><td class="num hide-narrow">' + fmtInt(point.n) + "</td></tr>").join("")
+          + "</tbody></table></div>" : "");
     }
 
     /* ---- painting ---------------------------------------------------------- */
@@ -1972,7 +2035,9 @@ html[data-theme='dark'] {
           note: t.answers > t.questions ? plural(t.questions, "first try", "first tries") + " · " + plural(t.answers - t.questions, "repeat", "repeats") : "in the last " + esc(rangeName) },
         { id: "accuracy", label: "Right first time", value: fmtPct(t.right, t.questions), note: accNote },
         { id: "words", label: "Words at ★★★", value: stats.words ? fmtInt(stats.mastered) : "—",
-          note: stats.words ? "of " + fmtInt(stats.words) + " · " + fmtPct(stats.mastered, stats.words) : "No TOPIK I word bank yet" }
+          note: stats.words ? "of " + fmtInt(stats.words) + " · " + fmtPct(stats.mastered, stats.words) : "No TOPIK I word bank yet" },
+        { id: "grammar", label: "Grammar points strong", value: stats.grammar && stats.grammar.practised ? fmtInt(stats.grammar.strong) : "—",
+          note: stats.grammar && stats.grammar.practised ? "of " + fmtInt(stats.grammar.practised) + " practised · " + GRAMMAR_POINTS + " in all" : "No Grammar Practice yet" }
       ];
       $("dashTiles").innerHTML = tiles.map(item => tile(item.label, item.value, item.note)).join("");
       /* The widget grid's extras: the last fortnight, day by day, and for the
@@ -1993,7 +2058,8 @@ html[data-theme='dark'] {
         time: { kind: "bars", series: recent.map(day => (day ? Math.round(day.ms / 60000) : 0)), metric: "minutes", days },
         questions: { kind: "bars", series: recent.map(day => (day ? day.answers : 0)), metric: "answers", days },
         accuracy: { kind: "line", series: recent.map(day => (day && day.questions ? day.right / day.questions : -1)), metric: "accuracy", days },
-        words: { kind: "meter", share: stats.words ? stats.mastered / stats.words : 0 }
+        words: { kind: "meter", share: stats.words ? stats.mastered / stats.words : 0 },
+        grammar: { kind: "meter", share: stats.grammar ? stats.grammar.strong / GRAMMAR_POINTS : 0 }
       };
       uiData($("dashTiles"), tiles.map(item => Object.assign({}, item, { note: strip(item.note) }, extra[item.id] || {})));
     }
@@ -2229,7 +2295,7 @@ html[data-theme='dark'] {
 
     function paintRuns() {
       const picked = pickedPages();
-      const runs = state.runs.filter(run => picked.has(run.page) || run.exercise === "plan").slice(0, 12);
+      const runs = state.runs.filter(run => picked.has(run.page) || TASK_EXERCISES.has(run.exercise)).slice(0, 12);
       if (!runs.length) {
         $("dashRuns").innerHTML = '<div class="chart-empty" style="height:auto;padding:24px 0">No sessions on these pages yet.</div>';
         return;
@@ -2270,6 +2336,7 @@ html[data-theme='dark'] {
       paintAccChart(stats);
       paintPages(stats);
       paintBreakdowns(stats);
+      paintGrammar(stats);
       paintMissed();
       paintRuns();
     }
@@ -2565,7 +2632,7 @@ html[data-theme='dark'] {
   <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
   <script src="./shared-vocab/study-plan.js?v=3.5.0"></script>
   <script src="./shared-vocab/study-plan-store.js?v=3.1.0"></script>
-  <script src="./shared-vocab/grammar-drill.js?v=2.0.0"></script>
+  <script src="./shared-vocab/grammar-drill.js?v=2.1.0"></script>
   <script>
   /* -------------------------------------------------------------------------
      TODAY'S TASKS
@@ -2726,7 +2793,7 @@ html[data-theme='dark'] {
         + '<span class="task-name">' + name + "</span>"
         + '<span class="task-sub">TOPIK I \u00b7 Complete Guide workbooks' + (task.catchUp ? " \u00b7 catching up, two units today" : "") + "</span>"
         + '<span class="task-unit">' + range + (task.to - task.from === 1 && first.label ? " \u00b7 " + esc(first.label) : "") + " \u00b7 " + plural((task.to - task.from) * 4, "grammar point", "grammar points") + "</span>"
-        + '<span class="task-sub">' + (done && record.outcome ? Math.round((record.outcome.mean || 0) * 100) + "% average match" : (asked ? plural(asked, "question", "questions") : "Every example and exercise") + " from the workbook") + "</span>"
+        + '<span class="task-sub">' + (done && record.outcome ? Math.round((record.outcome.mean || 0) * 100) + "% score" + (record.outcome.within !== undefined ? " \u00b7 " + record.outcome.within + " of " + record.outcome.asked + " right within two tries" : "") : plural(asked || GrammarDrill.SESSION, "question", "questions") + " from the workbook, three tries each") + "</span>"
         + '<span class="task-status">' + STATUS_TEXT[task.status] + (going ? " \u00b7 " + percent + "%" : "") + "</span>"
         + (going ? '<span class="task-bar" role="progressbar" aria-label="' + name + ' progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + percent + '"><span style="width:' + percent + '%"></span></span>' : "")
         + "</div>"
