@@ -888,3 +888,58 @@ html.ui-no-quiz-motion :is(.exercise, .finish, .quiz-card) {
    only its score in the header: one full-width band. */
 main .exercise-head:not(:has(.exercise-head-copy)) { grid-template-columns: minmax(0, 1fr); }
 main .exercise-head:not(:has(.exercise-head-copy)) .score { min-height: 56px; padding: 14px 20px; }
+
+/* ---- Quiz colors (settings: quizColors) -----------------------------------
+   html[data-quiz-colors] with --qc-bg / --qc-text (islands/settings.ts). The
+   quiz's own surface tokens are re-pointed inside each quiz, so everything
+   that draws from them (cards, inputs, pickers, feedback) follows; fills
+   (buttons, progress) keep the theme. */
+html[data-quiz-colors] main :is(.exercise, .quiz-card, .quiz-section .exercise-menu) {
+  --surface: var(--qc-bg);
+  --surface-muted: color-mix(in srgb, var(--qc-text) 6%, var(--qc-bg));
+  --surface-text: var(--qc-text);
+  --background: var(--qc-bg);
+  --foreground: var(--qc-text);
+  --muted: color-mix(in srgb, var(--qc-text) 8%, var(--qc-bg));
+  --muted-strong: color-mix(in srgb, var(--qc-text) 14%, var(--qc-bg));
+  --blue-soft: color-mix(in srgb, var(--qc-text) 9%, var(--qc-bg));
+  --secondary-soft: color-mix(in srgb, var(--qc-text) 9%, var(--qc-bg));
+  --accent-soft: color-mix(in srgb, var(--qc-text) 9%, var(--qc-bg));
+  --border: color-mix(in srgb, var(--qc-text) 18%, var(--qc-bg));
+  --subtle: color-mix(in srgb, var(--qc-text) 66%, var(--qc-bg));
+  --muted-text: color-mix(in srgb, var(--qc-text) 66%, var(--qc-bg));
+  --surface-kicker: var(--qc-text);
+  background: var(--qc-bg);
+  color: var(--qc-text);
+}
+html[data-quiz-colors] main .exercise :is(input[type=text], textarea, .answer-input) {
+  background: color-mix(in srgb, var(--qc-text) 5%, var(--qc-bg));
+  color: var(--qc-text);
+}
+
+/* The Quiz colors picker in a menu's Advanced. */
+main .exercise-menu .ui-quiz-colors .group-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+main .exercise-menu .ui-quiz-colors .exercise-option { justify-content: flex-start; gap: 8px; }
+main .exercise-menu .ui-quiz-colors input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+.ui-qc-swatch {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  background: var(--surface);
+  color: var(--surface-text);
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 25%, transparent);
+}
+.ui-qc-more { font-size: .78rem; color: var(--muted-text); text-decoration: underline; text-underline-offset: 2px; margin-top: 8px; display: inline-block; }
+
+/* The gear in a running quiz. */
+.ui-quiz-gear-host { display: inline-flex; }
+.ui-quiz-gear { display: inline-grid !important; place-items: center; min-width: 40px; padding: 0 10px !important; }
+main .exercise-menu .ui-quiz-colors .exercise-option::after { display: none; }
+main .exercise-menu .ui-quiz-colors .exercise-option:has(input:checked) { box-shadow: 0 0 0 2px var(--primary); }
+main .exercise-menu .ui-quiz-colors .exercise-option:has(input:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }

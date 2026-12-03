@@ -5,12 +5,17 @@
                 closed by default, just above the start buttons. The controls
                 are moved, not copied, so each page's own script still finds
                 them inside its menu and keeps doing the work.
+                It also holds the site settings a quiz uses (three tries,
+                animations and sound, quiz colors), as controls kept in step
+                with settings.html and the running quiz's gear (islands/settings.ts).
      This quiz  the menu ends with a short list of what the quiz will do as
                 it is set up, rebuilt on every change. It replaces the
                 walkthrough prose the menus used to carry.
 
    Runs on every DOM change (islands/main.tsx), so both steps skip what they
    have already done, and the list is only written when its text changes. */
+
+import { onSettings, QUIZ_COLORS, quizColorPair, readSettings, type Settings, writeSettings } from "./settings";
 
 const ADVANCED = "ui-menu-advanced";
 const FEATURES = "ui-menu-features";
@@ -59,6 +64,60 @@ function fieldset(legend: string) {
   return { set, grid };
 }
 
+const REPEAT = 'input.menu-repeat, input[id^="menu-repeat"]';
+let colorGroups = 0;
+
+type SettingKey = "threeTries" | "quizAnimations" | "answerSounds";
+
+function settingBox(key: SettingKey, label: string) {
+  const wrap = document.createElement("label");
+  wrap.className = "exercise-option";
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.dataset.setting = key;
+  const text = document.createElement("span");
+  text.textContent = label;
+  wrap.append(input, text);
+  return wrap;
+}
+
+/* The menu's setting controls, set from the settings. A page's retry switch
+   is told by a change event, so the page's own state follows. */
+function syncSettings(menu: HTMLElement, settings: Settings = readSettings()) {
+  menu.querySelectorAll<HTMLInputElement>("input[data-setting]").forEach((input) => {
+    const key = input.dataset.setting as keyof Settings;
+    const on = input.type === "radio" ? input.value === settings.quizColors : Boolean(settings[key]);
+    if (input.checked !== on) input.checked = on;
+  });
+  menu.querySelectorAll<HTMLInputElement>(REPEAT).forEach((input) => {
+    if (input.checked === settings.threeTries) return;
+    input.checked = settings.threeTries;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  menu.querySelectorAll<HTMLElement>(".ui-qc-swatch").forEach((swatch) => {
+    const pair = swatch.dataset.preset === "custom"
+      ? { bg: settings.quizBg, text: settings.quizText }
+      : quizColorPair({ quizColors: swatch.dataset.preset || "theme", quizBg: "", quizText: "" });
+    swatch.style.background = pair ? pair.bg : "";
+    swatch.style.color = pair ? pair.text : "";
+  });
+}
+
+/* A change to one of them is a change to the setting, everywhere. */
+function settingChanged(event: Event) {
+  const input = event.target as HTMLInputElement | null;
+  if (!input || input.tagName !== "INPUT") return;
+  const settings = readSettings();
+  if (input.dataset.setting === "quizColors") {
+    if (input.checked && settings.quizColors !== input.value) writeSettings({ quizColors: input.value });
+  } else if (input.dataset.setting) {
+    const key = input.dataset.setting as SettingKey;
+    if (settings[key] !== input.checked) writeSettings({ [key]: input.checked });
+  } else if (input.matches(REPEAT) && settings.threeTries !== input.checked) {
+    writeSettings({ threeTries: input.checked });
+  }
+}
+
 function buildAdvanced(menu: HTMLElement) {
   const details = document.createElement("details");
   details.className = ADVANCED;
@@ -92,15 +151,59 @@ function buildAdvanced(menu: HTMLElement) {
     body.append(set);
   }
 
-  /* The retry switch. */
-  menu.querySelectorAll<HTMLInputElement>('input.menu-repeat, input[id^="menu-repeat"]').forEach((input) => {
+  /* Three tries: the page's retry switch, or, on a page whose quiz reads the
+     setting itself (data-three-tries), one of ours. Either way it follows
+     the threeTries setting. */
+  const tries = fieldset("Three tries");
+  tries.set.dataset.uiTries = "";
+  menu.querySelectorAll<HTMLInputElement>(REPEAT).forEach((input) => {
     const label = input.closest("label");
     if (!label || label.closest(`.${ADVANCED}`)) return;
     const holder = label.parentElement;
     label.style.marginTop = "";
-    body.append(label);
+    tries.grid.append(label);
     if (holder && holder !== menu && !holder.children.length) holder.hidden = true;
   });
+  if (!tries.grid.children.length && menu.hasAttribute("data-three-tries")) {
+    tries.grid.append(settingBox("threeTries", "Three tries before the answer shows"));
+  }
+  if (tries.grid.children.length) body.append(tries.set);
+
+  /* Animations and sound. */
+  const motion = fieldset("Animations & sound");
+  motion.set.dataset.uiSettings = "";
+  motion.grid.append(settingBox("quizAnimations", "Animations"), settingBox("answerSounds", "Answer sounds"));
+  body.append(motion.set);
+
+  /* Quiz colors. */
+  const colors = fieldset("Quiz colors");
+  colors.set.dataset.uiSettings = "";
+  colors.set.classList.add("ui-quiz-colors");
+  const name = `ui-qc-${++colorGroups}`;
+  QUIZ_COLORS.forEach((preset) => {
+    const label = document.createElement("label");
+    label.className = "exercise-option";
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = name;
+    input.value = preset.id;
+    input.dataset.setting = "quizColors";
+    const swatch = document.createElement("i");
+    swatch.className = "ui-qc-swatch";
+    swatch.setAttribute("aria-hidden", "true");
+    swatch.textContent = "가";
+    swatch.dataset.preset = preset.id;
+    const text = document.createElement("span");
+    text.textContent = preset.label;
+    label.append(input, swatch, text);
+    colors.grid.append(label);
+  });
+  const more = document.createElement("a");
+  more.href = "./settings.html";
+  more.className = "ui-qc-more";
+  more.textContent = "Custom colors and a preview in Settings";
+  colors.set.append(more);
+  body.append(colors.set);
 
   /* Export as .md, with its separator and anything else that follows it in
      the start row. The export dropdown (islands/export-menu.tsx) looks for
@@ -116,7 +219,10 @@ function buildAdvanced(menu: HTMLElement) {
     const moving: Element[] = [];
     for (let node: Element | null = first; node; node = node.nextElementSibling) moving.push(node);
     row.append(...moving);
-    body.append(row);
+    /* Its own section. */
+    const exp = fieldset("Export");
+    exp.grid.replaceWith(row);
+    body.append(exp.set);
     if (!from.children.length) from.hidden = true;
   }
 
@@ -177,11 +283,17 @@ function features(menu: HTMLElement): string[] {
   menu.querySelectorAll<HTMLElement>("fieldset.group-picker").forEach((set) => {
     if (!shown(set, menu)) return;
     const legend = set.querySelector(":scope > legend")?.textContent?.replace(/\s+/g, " ").trim() || "";
-    const boxes = Array.from(set.querySelectorAll<HTMLInputElement>("input[type=checkbox]")).filter((input) => shown(input, menu));
+    const boxes = Array.from(set.querySelectorAll<HTMLInputElement>("input[type=checkbox], input[type=radio]")).filter((input) => shown(input, menu));
     if (!boxes.length || !legend) return;
     const ticked = boxes.filter((input) => input.checked && !input.disabled);
     const big = boxes.length > 4 || Boolean(set.querySelector(".group-actions"));
-    if (set.hasAttribute("data-ui-romanization")) {
+    if (set.hasAttribute("data-ui-tries")) {
+      lines.push(ticked.length ? "Three tries before the answer shows" : "One try: a miss shows the answer");
+    } else if (set.hasAttribute("data-ui-settings")) {
+      const radio = set.querySelector<HTMLInputElement>("input[type=radio]:checked");
+      if (radio) lines.push(`${legend}: ${ownText(radio.closest("label") as Element)}`);
+      else lines.push(ticked.length ? boxNames(ticked).join(", ") : `${legend}: off`);
+    } else if (set.hasAttribute("data-ui-romanization")) {
       lines.push(ticked.length ? `Romanization ${boxNames(ticked).join(" and ").toLowerCase()}` : "No romanization");
     } else if (isFamiliarity(set)) {
       lines.push(ticked.length === boxes.length ? `${legend}: every star level` : ticked.length ? `${legend}: ${boxNames(ticked).join(", ")}` : `${legend}: none ticked`);
@@ -344,12 +456,25 @@ function buildStart(menu: HTMLElement) {
   paint();
 }
 
+let settingsWired = false;
+
 export function tidyMenus(root: ParentNode = document) {
+  if (!settingsWired) {
+    settingsWired = true;
+    onSettings((settings) => {
+      document.querySelectorAll<HTMLElement>(".exercise-menu[data-ui-tidy]").forEach((menu) => {
+        syncSettings(menu, settings);
+        paintFeatures(menu);
+      });
+    });
+  }
   root.querySelectorAll<HTMLElement>(".exercise-menu").forEach((menu) => {
     if (!menu.dataset.uiTidy) {
       menu.dataset.uiTidy = "1";
       buildAdvanced(menu);
       buildStart(menu);
+      syncSettings(menu);
+      menu.addEventListener("change", settingChanged);
       let frame = 0;
       const again = () => {
         cancelAnimationFrame(frame);

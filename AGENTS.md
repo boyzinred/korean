@@ -76,6 +76,10 @@ every DOM change from `islands/main.tsx`; they must stay idempotent.
 - The pick hint in `islands/quiz-auto.tsx` goes before the menu's own start row (`:scope > .exercise-menu-actions`), not the export row inside Advanced.
 
 - **Start quiz:** where a menu has more than one way to take the test (typed, handwriting, speaking), `buildStart` adds a "Test type" choice (remembered in `korean.quizStartMode`) and one `.ui-start-quiz` button that clicks the page's own start button for that type. Those buttons stay in the page, hidden (`.ui-start-source`), and Start quiz copies their `disabled`. A menu with one start button keeps it, with the `.ui-start-quiz` colour: the theme's accent made vivid (`oklch(from var(--accent) …)`).
+- **Settings in Advanced:** each menu's Advanced also has Three tries (the page's retry switch, or one of ours on a menu marked `data-three-tries`), Animations & sound, Quiz colors and Export (its own section). They are kept in step with `korean.settings` (`islands/settings.ts`: `threeTries`, `quizAnimations`, `answerSounds`, `quizColors`) both ways, so settings.html, every menu and the running quiz's gear agree.
+- **Gear:** `islands/quiz-prefs.tsx` puts a gear at the start of every `.runtime-actions` row, opening every quiz setting mid-run. The vocabulary pages read the retry switch live in `lockVocabQuestion`, and `grammar-quiz.html` reads `threeTries` in `tries()`, so a change applies from the next answer.
+- **Three tries / I don't know:** three tries are off by default (a miss shows the answer). On the vocabulary pages an empty typed answer, which is what I don't know sends, shows the answer at once even with three tries on.
+- **Quiz colors:** `html[data-quiz-colors]` with `--qc-bg` / `--qc-text` re-points the surface tokens inside `.exercise`, `.quiz-card` and a quiz section's menu (`site-design.css`).
 - **What to test** starts open with its outline headings folded, and `gateStarts` (`quiz-auto.tsx`) sets `data-ui-must-pick` on it, a soft primary tint, until something in it is ticked.
 
 The vocabulary test is its own `<details class="section" id="vocabTest">` after the word bank on each page. Its header holds only the score ("Not started", then the run's stats).
@@ -86,4 +90,4 @@ The vocabulary test is its own `<details class="section" id="vocabTest">` after 
 
 ## Word bank rails
 
-`islands/wordbank.tsx` cards show the title, then the word count, then any subtitle (the part after " · "). Always pass `meta` to a `CarouselCards` item, or the card falls back to the component's demo price line ("€ … total"). Picking a card shows that section and scrolls to it; `carousel-cards.tsx` lets a tap on a moving rail still pick the card.
+`islands/wordbank.tsx` cards show the title, then the word count, then any subtitle (the part after " · "). Always pass `meta` to a `CarouselCards` item, or the card falls back to the component's demo price line ("€ … total"). Picking a card shows that section and jumps to it at once; `carousel-cards.tsx` lets a tap on a moving rail still pick the card, and only counts a press as a drag past 10px, so a trackpad click that wanders a few pixels still picks.
