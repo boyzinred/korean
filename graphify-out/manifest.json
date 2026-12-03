@@ -498,9 +498,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1796300319.1090956,
-    "seen": 1796300753.3838022,
-    "ast_hash": "89e463a6e43005ecfb05bfa921620bea",
+    "mtime": 1796304345.7858076,
+    "seen": 1796304824.116247,
+    "ast_hash": "2ff70ca2e2d30c2b21e7afbbde422bab",
     "semantic_hash": ""
   },
   "korean-ui-design-system.md": {
@@ -774,9 +774,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796300749.7541618,
-    "seen": 1796300753.383305,
-    "ast_hash": "91725ad334af9c548cbd4aeb8c2210b5",
+    "mtime": 1796304578.6172676,
+    "seen": 1796304824.1156611,
+    "ast_hash": "8995af308ea30a89d359936aafb80b61",
     "semantic_hash": ""
   },
   "manage-entries.html": {
@@ -870,8 +870,8 @@
     "semantic_hash": ""
   },
   "islands/dashboard.tsx": {
-    "mtime": 1796300319.1080215,
-    "seen": 1796300753.3822489,
+    "mtime": 1796303925.424599,
+    "seen": 1796304824.114393,
     "ast_hash": "35e0b43cd8633f8f98a077556e4a26b3",
     "semantic_hash": ""
   },
@@ -912,9 +912,9 @@
     "semantic_hash": ""
   },
   "islands/quiz-auto.tsx": {
-    "mtime": 1796295191.2761433,
-    "seen": 1796300753.382391,
-    "ast_hash": "6e09041848635e8b464a19dd0b3a29e4",
+    "mtime": 1796304529.5619338,
+    "seen": 1796304824.114558,
+    "ast_hash": "3ef806c3024aae287759ebc75b1a9e9b",
     "semantic_hash": ""
   },
   "shared-vocab/site-design.css": {
@@ -960,27 +960,39 @@
     "semantic_hash": ""
   },
   "shared-vocab/grammar-drill.js": {
-    "mtime": 1796300749.7543757,
-    "seen": 1796300753.382772,
-    "ast_hash": "c270a1e3ae77427785fc2ff89ba9d0cc",
+    "mtime": 1796304288.7043018,
+    "seen": 1796304824.114985,
+    "ast_hash": "d97ed2d78da1ef135ac4b037202295d1",
     "semantic_hash": ""
   },
   "shared-vocab/test-grammar-drill.js": {
-    "mtime": 1796300687.353127,
-    "seen": 1796300753.383094,
+    "mtime": 1796303925.4250925,
+    "seen": 1796304824.115382,
     "ast_hash": "5c4b8e2a19d98910be0d74c59dc415d5",
     "semantic_hash": ""
   },
   "grammar-quiz.html": {
-    "mtime": 1796300703.5926273,
-    "seen": 1796300753.3838,
-    "ast_hash": "c7d1383573c80d07c4bfde5b52cfc5ab",
+    "mtime": 1796304570.617765,
+    "seen": 1796304824.1162298,
+    "ast_hash": "8339c8d1da260ded8e4d1985907b1c77",
     "semantic_hash": ""
   },
   "shared-vocab/topik-i-guide-ab.js": {
     "mtime": 1796295191.2799428,
     "seen": 1796300753.383181,
     "ast_hash": "3bf473fc910f89d6d6aa2110f63bdb5e",
+    "semantic_hash": ""
+  },
+  "shared-vocab/grammar-breakdown.js": {
+    "mtime": 1796304439.0337548,
+    "seen": 1796304824.1149828,
+    "ast_hash": "946139212aecf389470004dbccac6bb2",
+    "semantic_hash": ""
+  },
+  "shared-vocab/test-grammar-breakdown.js": {
+    "mtime": 1796304439.0338843,
+    "seen": 1796304824.115381,
+    "ast_hash": "7bac765e2ba41b85fddff18839b7e6aa",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -320,7 +320,8 @@ function diffHtml(given: string, answer: string) {
 
 export function diffAnswers(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>(".feedback").forEach((feedback) => {
-    if (feedback.querySelector(".ui-diff") || !missed(feedback) || feedback.classList.contains("ui-idk")) return;
+    /* data-no-diff: the page explains the answer its own way (Grammar Practice's breakdown). */
+    if (feedback.querySelector(".ui-diff") || !missed(feedback) || feedback.classList.contains("ui-idk") || feedback.hasAttribute("data-no-diff")) return;
     const answer = feedback.querySelector("em")?.textContent?.trim() ?? "";
     const wrote = Array.from(feedback.querySelectorAll("small")).find((el) => /^You wrote:/.test(el.textContent || ""));
     const card = feedback.closest(".quiz-card, .live, .exercise-body") ?? feedback.parentElement;
