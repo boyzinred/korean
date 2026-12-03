@@ -193,13 +193,17 @@ function useSections(host: HTMLElement) {
 
 /* Takes the reader to the picked section once the page has drawn it, the
    way a link to it would. */
-function goToSection(host: HTMLElement) {
-  window.setTimeout(() => {
-    const section = host.querySelector<HTMLElement>(".vocab-category.is-selected");
-    if (!section) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    section.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  }, 60);
+function goToSection(host: HTMLElement, id?: string) {
+  const jump = () => {
+    const section =
+      (id ? host.querySelector<HTMLElement>(`.vocab-category[data-section-id="${CSS.escape(id)}"]`) : null) ??
+      host.querySelector<HTMLElement>(".vocab-category.is-selected");
+    /* At once, not smoothly: a click on a card lands on its section. */
+    section?.scrollIntoView({ behavior: "auto", block: "start" });
+  };
+  jump();
+  /* The page may draw the section a frame later (the guide's banks). */
+  requestAnimationFrame(jump);
 }
 
 /* Shows the picked section, opened the first time it is picked; after
@@ -229,7 +233,7 @@ function GenericBank({ host }: { host: HTMLElement }) {
     remember(key, id);
     setPicked(id);
     showOnly(host, id);
-    goToSection(host);
+    goToSection(host, id);
   };
   const tabs = [...new Set(sections.map((s) => s.tab))];
   const railFor = (list: Found[], name: string) => (

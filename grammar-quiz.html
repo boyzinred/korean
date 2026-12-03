@@ -1818,7 +1818,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   .next-row .btn { width: 100%; }
 }
   </style>
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.7.0" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.8.0" />
 </head>
 <body id="top">
 
@@ -1856,7 +1856,7 @@ html.has-quiz-popout .utility-controls { display: none; }
             <div class="task-notice hidden" id="notice" role="alert"></div>
             <p class="loading-note" id="loading">Loading the grammar…</p>
 
-            <div class="exercise-menu hidden" id="menu">
+            <div class="exercise-menu hidden" id="menu" data-three-tries>
               <h4>Before you start</h4>
               <p id="menuNote"></p>
               <ul class="session-units" id="menuPoints"></ul>
@@ -2047,7 +2047,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       state.items.forEach(item => { counts[item.sec] = (counts[item.sec] || 0) + 1; });
       $("menuNote").textContent = (state.task.catchUp ? "Grammar Practice is catching up with the vocabulary, so today covers two units. " : "")
         + (run ? "Under way: " + run.retired.length + " of " + run.ids.length + " questions done."
-          : plural(state.items.length, "question", "questions") + " of the units' " + state.pool.length + ", each exercise its share, the least practised first. Three tries each, with a hint after a miss; anything not right within two tries comes back.");
+          : plural(state.items.length, "question", "questions") + " of the units' " + state.pool.length + ", each exercise its share, the least practised first. " + (tries() > 1 ? "Three tries each, with a hint after a miss; anything not right within two tries comes back." : "One try each; a miss shows the answer and comes back later."));
       const units_ = units();
       $("menuPoints").innerHTML = units_.map(unit =>
         "<li><strong>" + esc(unit.bookKo + " · " + String(unit.n).padStart(2, "0") + ". " + unit.ko) + "</strong> — "
@@ -2060,6 +2060,15 @@ html.has-quiz-popout .utility-controls { display: none; }
       try { saved = localStorage.getItem(MODE_KEY) || "typed"; } catch (_) {}
       const first = $("menu").querySelector('[data-mode="' + (state.record && state.record.mode || saved) + '"]');
       if (first) first.focus({ preventScroll: true });
+    }
+
+    /* Tries a question gets: three with the Three tries setting
+       (korean.settings, islands/settings.ts), otherwise one, and a miss shows
+       the answer. Read each time, so the quiz's gear changes it mid-run. */
+    function tries() {
+      try {
+        return (JSON.parse(localStorage.getItem("korean.settings") || "{}") || {}).threeTries === true ? GD.TRIES : 1;
+      } catch (_) { return 1; }
     }
 
     $("menu").querySelectorAll("[data-mode]").forEach(button => {
@@ -2137,7 +2146,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       /* Only what to do: the unit, the exercise it comes from and its key
          word or grammar wait for the breakdown. */
       $("phaseName").textContent = ASK[item.sec] ? ASK[item.sec].en : section.en;
-      $("groupNote").textContent = now.tries ? "Try " + (now.tries + 1) + " of " + GD.TRIES
+      $("groupNote").textContent = now.tries ? "Try " + (now.tries + 1) + " of " + tries()
         : again ? "Back again: right within two tries and it's done." : "";
       $("eventNote").textContent = "";
       $("promptLabel").innerHTML = '<span lang="ko">' + esc(ASK[item.sec] ? ASK[item.sec].ko : section.ko) + "</span>";
@@ -2196,7 +2205,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       now.tries += 1;
       const right = index === item.ans;
       logTry(item, right, item.choices[index]);
-      if (right || now.tries >= GD.TRIES) {
+      if (right || now.tries >= tries()) {
         $("zone").querySelectorAll("[data-choice]").forEach(button => {
           const i = Number(button.dataset.choice);
           button.classList.add("is-locked");
@@ -2239,7 +2248,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         if (state.locked) return;
         const at = current();
         logTry(item, false, "");
-        lock({ how: "unknown", tries: Math.max(GD.TRIES, at.tries + 1), given: "" });
+        lock({ how: "unknown", tries: Math.max(tries(), at.tries + 1), given: "" });
       });
       input.addEventListener("input", () => { if (armed) disarm(); });
       input.addEventListener("keydown", event => {
@@ -2272,7 +2281,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       const right = result.verdict === "right";
       logTry(item, right, given);
       if (right) { lock({ how: "right", tries: now.tries, given, reordered: result.reordered }); return; }
-      if (now.tries >= GD.TRIES) { lock({ how: "wrong", tries: now.tries, given }); return; }
+      if (now.tries >= tries()) { lock({ how: "wrong", tries: now.tries, given }); return; }
       now.hint = GD.hintText(result, now.tries);
       showHint(now);
       checkpoint();
@@ -2282,7 +2291,7 @@ html.has-quiz-popout .utility-controls { display: none; }
        the box to fix. */
     function showHint(now) {
       const item = itemAt(state.run.queue[0]);
-      const left = GD.TRIES - now.tries;
+      const left = tries() - now.tries;
       const feedback = $("feedback");
       feedback.className = "feedback hint";
       const head = now.spacing ? "Nearly — just the spacing." : "Not yet. " + plural(left, "try", "tries") + " left.";
@@ -2295,7 +2304,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         if (state.locked) return;
         lock({ how: "right", tries: Math.max(1, now.tries), given: now.given || "", overridden: true });
       });
-      $("groupNote").textContent = "Try " + (now.tries + 1) + " of " + GD.TRIES + (state.run.first[item.id] !== undefined ? " · back again: right within two tries and it's done" : "");
+      $("groupNote").textContent = "Try " + (now.tries + 1) + " of " + tries() + (state.run.first[item.id] !== undefined ? " · back again: right within two tries and it's done" : "");
       const input = $("answer");
       if (input) { input.focus({ preventScroll: true }); input.select(); }
     }
@@ -2317,7 +2326,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         if (state.locked) return;
         answer.querySelector(".hw-grade").classList.add("hidden");
         logTry(itemAt(state.run.queue[0]), right, "");
-        lock({ how: right ? "right" : "missed", tries: right ? 1 : GD.TRIES, given: "" });
+        lock({ how: right ? "right" : "missed", tries: right ? 1 : tries(), given: "" });
       };
       answer.querySelector(".hw-got").addEventListener("click", () => mark(true));
       answer.querySelector(".hw-missed").addEventListener("click", () => mark(false));
@@ -2461,7 +2470,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         feedback.className = "feedback bad";
         const head = result.how === "unknown" ? "Here it is."
           : result.how === "missed" ? "Marked as missed."
-          : "아니에요 — three tries.";
+          : tries() > 1 ? "아니에요 — three tries." : "아니에요.";
         feedback.innerHTML = '<div class="feedback-head"><strong>' + head + "</strong></div>"
           + (result.choice ? "" : 'Answer: <em lang="ko">' + esc(item.answer) + "</em>")
           + (result.given && !result.choice ? "<br><small>You wrote: " + esc(result.given) + "</small>" : "")

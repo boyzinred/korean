@@ -771,7 +771,9 @@ const RailCard = ({
 const STIFFNESS = 170;
 const DAMPING = 26; // about 2·√170: critically damped, so no bounce at the card
 const DECELERATION = 0.997; // UIScrollView's normal rate, per ms
-const DRAG_THRESHOLD = 4;
+// Edited for this site: 10px, so a click whose pointer wanders a few pixels
+// (a trackpad press) is still a click on the card, not a tiny drag.
+const DRAG_THRESHOLD = 10;
 
 const rubber = (overshoot: number, size: number) =>
   Math.sign(overshoot) *

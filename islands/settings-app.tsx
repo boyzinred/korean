@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useId, useState } from "react";
 import SwitchButton from "@/components/kokonutui/switch-button";
 import { cn } from "@/lib/utils";
 import { DEFAULT_SETTINGS, resetSettings, useSettings } from "./settings";
+import { QuizColorChoice, QuizColorPreview } from "./quiz-prefs";
 import { playAnswerSound } from "./sounds";
 
 /* settings.html, opened from the profile badge: how the quizzes behave,
@@ -102,6 +103,11 @@ export function SettingsApp() {
 
       <Section title="Quizzes">
         <Row
+          control={<Toggle checked={settings.threeTries} label="Three tries" onChange={(v) => update({ threeTries: v })} />}
+          note="A missed question comes back with the answer hidden, until you get it or miss it a third time. Off, a miss shows the answer straight away. I don't know always shows it."
+          title="Three tries"
+        />
+        <Row
           control={<Toggle checked={settings.quizAnimations} label="Quiz animations" onChange={(v) => update({ quizAnimations: v })} />}
           note="Cards fly off to the next question, results print as a receipt, and the progress bar nudges with each answer. Off, everything just changes in place."
           title="Animations"
@@ -130,6 +136,15 @@ export function SettingsApp() {
               />
             </label>
           ) : null}
+        </Row>
+      </Section>
+
+      <Section title="Quiz colors">
+        <Row note="The background and text of every quiz: its setup, its questions and its results. Theme follows the site theme." title="Colors">
+          <div className="mt-3 grid gap-4">
+            <QuizColorChoice settings={settings} update={update} />
+            <QuizColorPreview settings={settings} />
+          </div>
         </Row>
       </Section>
 
@@ -246,7 +261,7 @@ export function SettingsApp() {
               Reset
             </button>
           }
-          note="Animations, sounds, part of speech and the typing helper back to how they start."
+          note="Three tries, animations, sounds, quiz colors, part of speech and the typing helper back to how they start."
           title="These settings"
         />
       </Section>
