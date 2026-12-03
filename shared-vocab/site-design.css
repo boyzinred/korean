@@ -307,6 +307,7 @@ main .ui-single .outline-node,
 main .ui-single .outline-children,
 main .ui-single .vocab-category-stack { display: block; padding: 0; border: 0; }
 main .ui-single .vocab-category:not(.is-selected) { display: none; }
+main .ui-single .vocab-category { scroll-margin-top: 84px; }
 .ui-wordbank { margin: 4px 0 18px; }
 
 
@@ -588,6 +589,39 @@ main .exercise-menu .ui-menu-advanced .group-grid { grid-template-columns: repea
 main .exercise-menu .mode-note,
 main .exercise-menu .field-note { display: none !important; }
 
+/* What to test, until something in it is ticked: a soft tint of the
+   theme's primary, the one step a run can't skip. */
+main .exercise-menu fieldset.group-picker[data-ui-must-pick] {
+  background: color-mix(in srgb, var(--primary) 7%, var(--surface));
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--surface));
+  transition: background-color .25s ease, border-color .25s ease;
+}
+main .exercise-menu fieldset.group-picker[data-ui-must-pick] > legend { color: var(--primary); }
+
+/* Start quiz: the accent, made vivid, so it is the one button that pops in
+   any theme (islands/menu-advanced.ts). Without relative colours it is the
+   plain accent. The page's own start buttons stay, hidden, behind it. */
+main .exercise-menu .ui-start-quiz {
+  --btn-bg: var(--accent);
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+  min-height: 52px;
+  padding-inline: 28px;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+@supports (color: oklch(from red l c h)) {
+  main .exercise-menu .ui-start-quiz {
+    --btn-bg: oklch(from var(--accent) clamp(.5, l, .6) max(c, .15) h);
+    background: var(--btn-bg) !important;
+    color: #fff !important;
+  }
+}
+main .exercise-menu .ui-start-quiz:hover:not(:disabled) { filter: brightness(1.06) saturate(1.08); }
+main .exercise-menu .ui-start-quiz:disabled { filter: saturate(.35); opacity: .6; }
+main .exercise-menu .ui-start-source { display: none !important; }
+main .exercise-menu .ui-start-modes { margin: 0; }
+
 /* This quiz: what the menu is set to, as a short list. */
 main .exercise-menu .ui-menu-features {
   font-size: .85rem;
@@ -849,3 +883,8 @@ html.ui-no-quiz-motion :is(.exercise, .finish, .quiz-card) {
 .quiz-card:is([data-ui-fit="2"], [data-ui-fit="3"]) .choice { font-size: .92em; }
 .quiz-card:is([data-ui-fit="2"], [data-ui-fit="3"]) :is(.practice-passage, .story-text) { padding: 8px 12px; font-size: .92em; line-height: 1.55; }
 .quiz-card[data-ui-fit="3"] .choice { min-height: 34px; padding-top: 3px; padding-bottom: 3px; }
+
+/* An exercise whose section already names it (the vocabulary test) keeps
+   only its score in the header: one full-width band. */
+main .exercise-head:not(:has(.exercise-head-copy)) { grid-template-columns: minmax(0, 1fr); }
+main .exercise-head:not(:has(.exercise-head-copy)) .score { min-height: 56px; padding: 14px 20px; }

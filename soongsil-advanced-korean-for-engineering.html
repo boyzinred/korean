@@ -1669,7 +1669,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   .end-confirm-actions .btn { flex: 1 1 0; }
 }
   </style>
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.6.0" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.7.0" />
 </head>
 <body id="top">
 
@@ -1719,11 +1719,6 @@ html.has-quiz-popout .utility-controls { display: none; }
       <div class="section-body">
         <article class="exercise" id="vocabExercise">
           <div class="exercise-head">
-            <div class="exercise-head-copy">
-              <span class="exercise-kicker">Word bank</span>
-              <h3>Vocabulary test</h3>
-              <p>Test the groups you choose, in either direction.</p>
-            </div>
             <div class="score">Not started</div>
           </div>
 
@@ -3067,7 +3062,10 @@ html.has-quiz-popout .utility-controls { display: none; }
       $v(".score").innerHTML = done
         ? right + " / " + done + " correct<br><small>"
           + plural(vocabState.words.length, "question", "questions") + "</small>"
-        : "Not started";
+        : $v(".live").classList.contains("hidden")
+          ? "Not started"
+          /* Under way, nothing answered yet: the run's stats from the start. */
+          : "0 / 0 correct<br><small>" + plural(vocabState.words.length, "question", "questions") + "</small>";
     }
 
     function showVocabQuestion() {

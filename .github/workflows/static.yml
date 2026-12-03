@@ -53,6 +53,9 @@ jobs:
             --exclude islands --exclude components --exclude lib \
             --exclude package.json --exclude package-lock.json --exclude tsconfig.json \
             --exclude vite.config.mts --exclude components.json --exclude graphify-out
+          # The bundle keeps its name from build to build, so the pages ask
+          # for it by commit: a browser can't hold on to an old copy.
+          find _site -name '*.html' -exec sed -i -E "s#(assets/ui/ui\.(js|css))\"#\1?v=${GITHUB_SHA::8}\"#g" {} +
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

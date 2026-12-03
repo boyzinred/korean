@@ -258,11 +258,98 @@ function paintFeatures(menu: HTMLElement) {
   if (box !== menu.lastElementChild) menu.append(box);
 }
 
+/* ---- Start quiz ------------------------------------------------------------ */
+/* A menu with more than one way to take the test (typed, handwriting,
+   speaking) gets a "Test type" choice and one Start quiz button. The page's
+   own start buttons stay in the page, hidden, and Start quiz clicks the one
+   picked, so each page's checks and start-up run as before. A menu with one
+   start button keeps it, in the Start quiz colour. */
+
+const MODE_KEY = "korean.quizStartMode";
+const MODES: { id: string; label: string; find: string }[] = [
+  { id: "typed", label: "Typed", find: '[data-mode="typed"], button[data-start], .begin:not(.begin-handwriting):not(.begin-speaking):not([data-mode])' },
+  { id: "handwriting", label: "Handwriting", find: '[data-mode="handwriting"], .begin-handwriting, [data-start-handwriting]' },
+  { id: "speaking", label: "Speaking", find: '[data-mode="speaking"], .begin-speaking, [data-start-speaking]' },
+];
+
+function savedMode() {
+  try {
+    return localStorage.getItem(MODE_KEY) || "typed";
+  } catch {
+    return "typed";
+  }
+}
+
+function buildStart(menu: HTMLElement) {
+  const row = menu.querySelector<HTMLElement>(":scope > .exercise-menu-actions");
+  if (!row) return;
+  const found = MODES.map((mode) => ({ ...mode, button: row.querySelector<HTMLButtonElement>(mode.find) })).filter(
+    (mode): mode is typeof mode & { button: HTMLButtonElement } => Boolean(mode.button),
+  );
+  if (found.length < 2) {
+    const only = row.querySelector<HTMLButtonElement>('.begin, button[data-start], button[data-drill-start], button[data-mode]');
+    only?.classList.add("ui-start-quiz");
+    return;
+  }
+
+  const modes = document.createElement("div");
+  modes.className = "ref-modes ui-start-modes";
+  modes.setAttribute("role", "group");
+  modes.setAttribute("aria-label", "Test type");
+  modes.innerHTML = '<span class="ref-modes__label">Test type</span>';
+  let current = found.some((mode) => mode.id === savedMode()) ? savedMode() : found[0].id;
+  const start = document.createElement("button");
+  start.type = "button";
+  start.className = "btn ui-start-quiz";
+  start.textContent = "Start quiz";
+
+  const sourceOf = () => (found.find((mode) => mode.id === current) ?? found[0]).button;
+  const sync = () => {
+    const disabled = sourceOf().disabled;
+    if (start.disabled !== disabled) start.disabled = disabled;
+  };
+  const paint = () => {
+    modes.querySelectorAll<HTMLButtonElement>("[data-start-mode]").forEach((button) => {
+      const on = button.dataset.startMode === current;
+      button.classList.toggle("active", on);
+      button.setAttribute("aria-pressed", String(on));
+    });
+    sync();
+  };
+  found.forEach((mode) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "mode-btn";
+    button.dataset.startMode = mode.id;
+    button.textContent = mode.label;
+    button.addEventListener("click", () => {
+      current = mode.id;
+      try {
+        localStorage.setItem(MODE_KEY, current);
+      } catch {}
+      paint();
+      menu.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    modes.append(button);
+    mode.button.classList.add("ui-start-source");
+    mode.button.tabIndex = -1;
+    mode.button.setAttribute("aria-hidden", "true");
+    /* The quiz islands and the page turn these on and off (nothing picked
+       yet, a test that needs another script); Start quiz follows. */
+    new MutationObserver(sync).observe(mode.button, { attributes: true, attributeFilter: ["disabled"] });
+  });
+  start.addEventListener("click", () => sourceOf().click());
+  row.prepend(start);
+  row.insertAdjacentElement("beforebegin", modes);
+  paint();
+}
+
 export function tidyMenus(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>(".exercise-menu").forEach((menu) => {
     if (!menu.dataset.uiTidy) {
       menu.dataset.uiTidy = "1";
       buildAdvanced(menu);
+      buildStart(menu);
       let frame = 0;
       const again = () => {
         cancelAnimationFrame(frame);
