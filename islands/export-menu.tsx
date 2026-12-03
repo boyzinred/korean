@@ -115,6 +115,8 @@ function ExportMenu({ button, select }: { button: HTMLButtonElement; select: HTM
 
 export function wireExportMenus(root: ParentNode = document) {
   root.querySelectorAll<HTMLButtonElement>("button.export-md:not([data-ui-export])").forEach((button) => {
+    /* In a quiz menu's Advanced, Export is laid out in place (menu-advanced.ts). */
+    if (button.closest(".ui-menu-advanced")) return;
     const row = button.parentElement;
     const select = row?.querySelector<HTMLSelectElement>("select.export-sep");
     if (!row || !select) return;

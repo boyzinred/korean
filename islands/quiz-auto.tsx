@@ -1,3 +1,4 @@
+import { pointToPicker } from "./menu-advanced";
 import type { Root } from "react-dom/client";
 import { quizMotion } from "./settings";
 import { fly, particle, receipt, snapshot, wireDecks } from "./quiz";
@@ -374,14 +375,11 @@ function gateStarts() {
       const empty = !boxesOf(fieldset).some((box) => box.checked);
       if (fieldset.hasAttribute("data-ui-must-pick") !== empty) fieldset.toggleAttribute("data-ui-must-pick", empty);
     });
-    menu.querySelectorAll<HTMLButtonElement>(".begin, .begin-handwriting, .begin-speaking, button[data-mode]").forEach((button) => {
-      if (!picked && !button.disabled) {
-        button.disabled = true;
-        button.dataset.uiGated = "1";
-      } else if (picked && button.dataset.uiGated) {
-        button.disabled = false;
-        delete button.dataset.uiGated;
-      }
+    /* Not disabled: pressed with nothing picked, a start button points to
+       What to test instead (pointToPicker, below). */
+    menu.querySelectorAll<HTMLButtonElement>(".begin, .begin-handwriting, .begin-speaking, button[data-mode], .ui-start-quiz").forEach((button) => {
+      if (!picked) button.dataset.uiGated = "1";
+      else delete button.dataset.uiGated;
     });
     let hint = menu.querySelector<HTMLElement>(".ui-pick-hint");
     if (!picked && !hint) {
@@ -411,6 +409,18 @@ export function emptyPickers(root: ParentNode = document) {
   });
   if (!gateWired) {
     gateWired = true;
+    document.addEventListener(
+      "click",
+      (event) => {
+        const button = (event.target as Element | null)?.closest?.<HTMLButtonElement>("button[data-ui-gated]");
+        const menu = button?.closest<HTMLElement>(".exercise-menu");
+        if (!button || !menu) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        pointToPicker(menu);
+      },
+      true
+    );
     const later = () => window.setTimeout(gateStarts, 0);
     document.addEventListener("change", later, true);
     document.addEventListener("click", later, true);

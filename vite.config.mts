@@ -21,7 +21,7 @@ export default defineConfig({
       output: {
         format: "es",
         entryFileNames: "ui.js",
-        chunkFileNames: "ui-[name].js",
+        chunkFileNames: "ui-[name]-[hash].js",
         assetFileNames: "ui[extname]",
       },
     },
