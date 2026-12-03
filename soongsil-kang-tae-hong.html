@@ -1503,6 +1503,19 @@ input:disabled, select:disabled { color: var(--on-muted); background: var(--mute
   font-size: 1.1em;
   overflow-wrap: anywhere;
 }
+/* The lecture a finals or top-150 term comes from, after its symbol. */
+.lec-chip {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--muted-text, #666);
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+.lec-chip:first-child { margin-left: 0; }
 /* The floating arrows sit on the charcoal accent, not the orange. */
 .utility-button.nav { color: var(--on-accent); }
 
@@ -1700,7 +1713,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       <span class="toc-label">Jump to a section</span>
       <div class="toc-grid" id="tocGrid">
         <a class="toc-link" href="#wordbank">Word bank</a>
-        <a class="toc-link" href="#vocabExercise">Vocabulary test</a>
+        <a class="toc-link" href="#vocabTest">Vocabulary test</a>
       </div>
     </nav>
 
@@ -1717,7 +1730,12 @@ html.has-quiz-popout .utility-controls { display: none; }
           <span class="wordbank-count" id="wordbankCount"></span>
         </div>
         <div id="wordbankGroups"></div>
+      </div>
+    </details>
 
+    <details class="section" id="vocabTest" open>
+      <summary>Vocabulary test</summary>
+      <div class="section-body">
         <article class="exercise" id="vocabExercise">
           <div class="exercise-head">
             <div class="exercise-head-copy">
@@ -1755,7 +1773,7 @@ html.has-quiz-popout .utility-controls { display: none; }
               </fieldset>
 
               <div class="exercise-menu-grid">
-                <label>How it repeats
+                <label>Repetition algorithm
                   <select class="menu-run">
                     <option value="regular" selected>Regular &mdash; a fixed number of times</option>
                     <option value="spaced">Spaced &mdash; until each word sticks</option>
@@ -1791,11 +1809,10 @@ html.has-quiz-popout .utility-controls { display: none; }
                 </fieldset>
               </div>
               <div class="wordbank-count mode-note vocab-mode-note"></div>
-              <p class="wordbank-count">Tick one box on each side for a run that always goes the same way. Tick more than one and the run mixes directions, and every question says which script to answer in.</p>
 
               <label class="exercise-option" style="margin-top:12px;">
                 <input class="menu-repeat" type="checkbox" checked>
-                <span>Repeat a word until I get it right<small>A miss is asked again, answer hidden, until you answer it. The score still counts the first try.</small></span>
+                <span>Repeat a word until I get it right</span>
               </label>
 
               <div class="exercise-menu-actions">
@@ -1814,7 +1831,6 @@ html.has-quiz-popout .utility-controls { display: none; }
                 </select>
               </div>
               <p class="assistant-status vocab-pool-note"></p>
-              <p class="wordbank-count">Typed test: type each answer in the script the question asks for. Handwriting test: write each word in 한국어 with a finger or a pen, reveal the answer, and mark yourself. Speaking test: say each word in 한국어, reveal the answer, and mark yourself. Handwriting and speaking always answer in 한국어, so their questions come from the English or romanization you ticked.</p>
             </div>
 
             <div class="live hidden">
@@ -1951,6 +1967,255 @@ html.has-quiz-popout .utility-controls { display: none; }
     ];
 
     /* -----------------------------------------------------------------------
+       강태홍 · FINALS AND TOP 150
+       Picked by how often each term turns up in the lecture slides
+       (class-ppt/, Lec 1–12) and how central it is to the lecture's topic.
+       A term's lecture is the one that teaches it, or leans on it most.
+
+       FINALS_WORDS   the 50 terms Lectures 7–12 use most: one list, each
+                      term noting its lecture
+       TOP_WORDS      at most 150 terms from all the lectures. A row that is
+                      [ko, lecture] is a term already given above (midterm or
+                      finals); the rest are [ko, en, symbol, meaning, reading,
+                      lecture] like the finals rows.
+    ----------------------------------------------------------------------- */
+    const LECTURES = {
+      "1": "Lec 1 · Math for ML 개요",
+      "2": "Lec 2 · 선형대수 1",
+      "3": "Lec 3 · 선형대수 2",
+      "4": "Lec 4 · 선형대수 3",
+      "5": "Lec 5 · 미분",
+      "6-1": "Lec 6 · 확률 1",
+      "6-2": "Lec 6 · 확률 2",
+      "7": "Lec 7 · 확률 3",
+      "8-1": "Lec 8 · ML 1",
+      "8-2": "Lec 8 · ML 2 (지도학습 1)",
+      "10": "Lec 10 · ML 3 (지도학습 2)",
+      "11": "Lec 11 · ML 4 (지도학습 3)",
+      "12": "Lec 12 · ML 5 (비지도학습)"
+    };
+    const FINALS_PART = "Finals — the 50 terms Lectures 7–12 use most";
+    const FINALS_WORDS = [
+      ["확률", "probability", "P(A)", "어떤 사건이 일어날 가능성을 0과 1 사이의 수로 나타낸 값", "피 오브 에이", "7"],
+      ["우도", "likelihood", "L(θ)", "파라미터가 주어졌을 때 관측된 데이터가 나올 가능성", "엘 오브 세타", "7"],
+      ["정보량", "information content", "I(x) = −log P(x)", "사건이 일어났을 때 얻는 정보의 양; 드문 사건일수록 크다", "아이 오브 엑스", "7"],
+      ["엔트로피", "entropy", "H(X)", "정보량의 기댓값(평균정보량); 불확실성의 크기", "에이치 오브 엑스", "7"],
+      ["교차 엔트로피", "cross entropy", "H(p, q)", "실제 분포 p와 예측 분포 q가 얼마나 다른지 재는 손실 함수", "에이치 피 큐", "7"],
+      ["조건부 확률", "conditional probability", "P(A|B)", "사건 B가 일어났을 때 사건 A가 일어날 확률", "피 오브 에이 기븐 비", "7"],
+      ["확률분포", "probability distribution", "", "확률 변수의 각 값에 확률을 대응시킨 것", "", "7"],
+      ["관측", "observation", "", "실제로 보고 기록한 데이터 값", "", "7"],
+      ["회귀", "regression", "", "입력으로 연속적인 수치를 예측하는 문제", "", "8-1"],
+      ["분류", "classification", "", "입력을 정해진 범주(클래스) 중 하나로 나누는 문제", "", "8-1"],
+      ["로지스틱 회귀", "logistic regression", "σ(wx + b)", "시그모이드 함수로 확률을 출력하는 분류 모델", "시그마 오브 더블유 엑스 플러스 비", "8-1"],
+      ["최급강하법", "steepest descent (gradient descent)", "w ← w − α∇E", "오차가 가장 빨리 줄어드는 방향으로 파라미터를 조금씩 고치는 방법", "", "8-1"],
+      ["파라미터", "parameter", "w, b", "모델이 학습으로 정하는 값 (가중치, 절편)", "더블유, 비", "8-1"],
+      ["오차", "error", "y − ŷ", "실제값과 예측값의 차이", "와이 마이너스 와이 햇", "8-1"],
+      ["지도 학습", "supervised learning", "", "정답(타깃)이 있는 데이터로 입력과 정답의 관계를 배우는 학습", "", "8-2"],
+      ["비지도 학습", "unsupervised learning", "", "정답 없이 데이터의 구조나 패턴을 찾는 학습", "", "8-2"],
+      ["전처리", "preprocessing", "", "학습 전에 데이터를 정리하고 변환하는 과정", "", "8-2"],
+      ["이상치", "outlier", "", "다른 값들과 동떨어진 비정상적인 값", "", "8-2"],
+      ["결측치", "missing value", "", "데이터에서 빠져 있는 값", "", "8-2"],
+      ["특성", "feature", "x", "모델에 입력하는 데이터의 속성 하나", "", "8-2"],
+      ["타깃", "target", "y", "모델이 맞혀야 하는 정답 값", "", "8-2"],
+      ["훈련 세트", "training set", "", "모델을 학습시키는 데 쓰는 데이터", "", "8-2"],
+      ["테스트 세트", "test set", "", "학습이 끝난 모델의 성능을 평가하는 데이터", "", "8-2"],
+      ["정확도", "accuracy", "", "전체 예측 중 맞힌 예측의 비율", "", "8-2"],
+      ["표준화", "standardization", "z = (x − μ) / σ", "평균을 0, 표준편차를 1로 맞추는 변환", "제트는 엑스 마이너스 뮤 나누기 시그마", "8-2"],
+      ["최근접 이웃", "nearest neighbor (k-NN)", "k-NN", "가장 가까운 k개의 데이터를 보고 예측하는 알고리즘", "케이 엔엔", "8-2"],
+      ["다중 회귀", "multiple regression", "ŷ = w₁x₁ + … + wₙxₙ + b", "특성 여러 개로 타깃을 예측하는 선형 회귀", "", "10"],
+      ["회귀계수", "regression coefficient", "w", "회귀식에서 각 특성에 곱하는 값 (기울기)", "더블유", "10"],
+      ["특성 공학", "feature engineering", "", "기존 특성으로 새로운 특성을 만들어 내는 작업", "", "10"],
+      ["규제", "regularization", "", "회귀계수가 너무 커지지 않게 막아 과적합을 줄이는 방법 (= 정칙화)", "", "10"],
+      ["과적합", "overfitting", "", "훈련 세트에만 지나치게 맞아 새 데이터에서 성능이 떨어지는 상태 (= 과학습, 과대적합)", "", "10"],
+      ["과소적합", "underfitting", "", "모델이 너무 단순해서 훈련 세트도 잘 맞히지 못하는 상태", "", "10"],
+      ["일반화", "generalization", "", "처음 보는 데이터에서도 잘 예측하는 능력", "", "10"],
+      ["리지", "ridge (regression)", "λ‖w‖²", "회귀계수의 제곱합에 벌점을 주는 규제 (L2)", "람다 노름 더블유 제곱", "10"],
+      ["라쏘", "lasso (regression)", "λ‖w‖₁", "회귀계수의 절댓값 합에 벌점을 주는 규제 (L1); 계수를 0으로 만들 수 있다", "람다 엘원 노름 더블유", "10"],
+      ["결정 트리", "decision tree", "", "예/아니오 질문을 이어 데이터를 나누며 예측하는 모델", "", "11"],
+      ["불순도", "impurity", "", "한 노드에 여러 클래스가 섞여 있는 정도", "", "11"],
+      ["지니 계수", "Gini coefficient (Gini impurity)", "G = 1 − Σpᵢ²", "불순도를 재는 지표; 0이면 한 클래스만 있다", "지 는 일 마이너스 시그마 피 아이 제곱", "11"],
+      ["가지치기", "pruning", "", "트리가 너무 깊어지지 않게 가지를 자르는 것", "", "11"],
+      ["앙상블", "ensemble", "", "여러 모델의 예측을 합쳐 더 좋은 예측을 만드는 방법", "", "11"],
+      ["결정 경계", "decision boundary", "", "분류 모델이 클래스를 나누는 경계", "", "11"],
+      ["복원 추출", "sampling with replacement", "", "뽑은 표본을 다시 넣고 다음 표본을 뽑는 방법", "", "11"],
+      ["군집화", "clustering", "", "비슷한 데이터끼리 묶어 그룹(군집)을 만드는 것", "", "12"],
+      ["k-평균", "k-means", "k", "중심점을 k개 두고 가장 가까운 중심에 데이터를 할당하는 군집 알고리즘", "케이 민즈", "12"],
+      ["중심점", "centroid", "μ", "군집에 속한 데이터들의 평균 위치", "뮤", "12"],
+      ["계층적 군집", "hierarchical clustering", "", "가까운 군집끼리 단계적으로 병합해 나가는 군집 방법", "", "12"],
+      ["덴드로그램", "dendrogram", "", "계층적 군집의 병합 과정을 나타낸 나무 모양 그림", "", "12"],
+      ["실루엣 계수", "silhouette coefficient", "s = (b − a) / max(a, b)", "같은 군집과는 가깝고 다른 군집과는 먼 정도를 −1~1로 잰 값", "에스 는 비 마이너스 에이 나누기 맥스 에이 비", "12"],
+      ["차원 축소", "dimensionality reduction", "", "중요한 정보는 남기고 특성의 수를 줄이는 것", "", "12"],
+      ["주성분 분석", "principal component analysis (PCA)", "PCA", "분산이 가장 큰 방향(주성분)으로 데이터를 투영해 차원을 줄이는 방법", "피 씨 에이", "12"]
+    ];
+
+    const TOP_150 = "Top 150 — the most used terms across Lectures 1–12";
+    const TOP_WORDS = [
+      /* Lec 1 · Math for ML overview */
+      ["인공지능", "artificial intelligence (AI)", "AI", "사람의 학습·추론 능력을 컴퓨터로 구현한 것", "에이 아이", "1"],
+      ["머신러닝", "machine learning", "ML", "데이터로부터 규칙을 스스로 배우는 컴퓨터 프로그램", "엠 엘", "1"],
+      ["신경망", "neural network", "", "뇌의 뉴런 연결을 본뜬 학습 모델", "", "1"],
+      ["학습", "learning (training)", "", "데이터를 보고 모델의 파라미터를 정해 가는 과정", "", "1"],
+      ["모델", "model", "f(x)", "입력을 받아 출력을 내는 수학적 함수", "에프 오브 엑스", "1"],
+      ["데이터", "data", "", "관찰하거나 측정해서 모은 값들", "", "1"],
+      ["입력", "input", "x", "모델에 넣는 값", "엑스", "1"],
+      ["출력", "output", "y", "모델이 내놓는 값", "와이", "1"],
+      /* Lec 2 · 선형대수 1 */
+      ["선형대수", "2"],
+      ["행렬", "2"],
+      ["스칼라", "2"],
+      ["방정식(수식)", "2"],
+      ["연립방정식", "system of equations", "", "여러 개의 방정식을 동시에 만족하는 해를 찾는 문제", "", "2"],
+      ["선형 시스템", "linear system", "Ax = b", "일차식으로만 이루어진 연립방정식", "에이 엑스 는 비", "2"],
+      ["계수", "coefficient; rank", "rank(A)", "미지수에 곱해진 수; 행렬에서는 선형 독립인 행의 개수(랭크)", "랭크 에이", "2"],
+      ["소거법", "elimination (method)", "", "식끼리 더하고 빼서 미지수를 하나씩 없애 해를 구하는 방법", "", "2"],
+      ["가우스 소거법", "Gaussian elimination", "", "행 연산으로 행렬을 사다리꼴로 만들어 해를 구하는 방법", "", "2"],
+      ["행렬식", "determinant", "det(A)", "정사각행렬 하나를 수 하나로 나타낸 값; 0이면 역행렬이 없다", "디트 에이", "2"],
+      ["항등행렬", "identity matrix", "I", "대각선이 모두 1이고 나머지가 0인 정사각행렬 (= 단위행렬)", "아이", "2"],
+      ["대각행렬", "diagonal matrix", "", "대각선 밖의 원소가 모두 0인 정사각행렬", "", "2"],
+      ["대칭행렬", "symmetric matrix", "Aᵀ = A", "전치해도 자기 자신과 같은 행렬", "에이 트랜스포즈 는 에이", "2"],
+      ["정사각행렬", "2"],
+      ["역행렬", "2"],
+      ["전치행렬", "2"],
+      ["정칙행렬", "non-singular matrix", "det(A) ≠ 0", "역행렬이 있는 정사각행렬 (= 가역행렬)", "", "2"],
+      ["특이행렬", "singular matrix", "det(A) = 0", "역행렬이 없는 정사각행렬", "", "2"],
+      ["선형 결합", "linear combination", "c₁v₁ + c₂v₂", "벡터들에 스칼라를 곱해 더한 것", "", "2"],
+      ["선형 종속", "2"],
+      ["선형 독립", "2"],
+      /* Lec 3 · 선형대수 2 */
+      ["벡터", "3"],
+      ["벡터 공간", "vector space", "V", "더하기와 스칼라 곱에 닫혀 있는 벡터들의 집합", "브이", "3"],
+      ["기저", "basis", "", "벡터 공간을 만드는 선형 독립인 벡터들의 최소 집합", "", "3"],
+      ["차원", "dimension", "dim V", "기저 벡터의 개수", "딤 브이", "3"],
+      ["생성", "span", "span{v₁, …, vₙ}", "벡터들의 선형 결합으로 만들 수 있는 모든 벡터의 집합", "스팬", "3"],
+      ["크기", "magnitude (size, norm)", "‖v‖", "벡터의 길이", "노름 브이", "3"],
+      ["단위 벡터", "unit vector", "v / ‖v‖", "크기가 1인 벡터", "", "3"],
+      ["내적", "3"],
+      ["노름", "3"],
+      ["직교", "orthogonal", "u·v = 0", "두 벡터가 수직으로 만남; 내적이 0", "유 닷 브이 는 영", "3"],
+      ["투영", "projection", "proj", "한 벡터를 다른 벡터 방향으로 비추어 내린 그림자 (= 정사영)", "프로젝션", "3"],
+      ["거리", "distance", "d(u, v)", "두 점(벡터)이 떨어진 정도", "디 유 브이", "3"],
+      ["유클리드 거리", "Euclidean distance", "‖u − v‖", "두 점 사이의 직선 거리", "", "3"],
+      ["유사도", "similarity", "", "두 벡터(데이터)가 얼마나 비슷한지 나타낸 값", "", "3"],
+      ["코사인 유사도", "3"],
+      ["정규화", "normalization", "", "값의 범위나 크기를 일정하게 맞추는 것 (예: 벡터를 단위 벡터로)", "", "3"],
+      /* Lec 4 · 선형대수 3 */
+      ["선형 변환", "4"],
+      ["사상", "mapping (map)", "f: V → W", "한 집합의 원소를 다른 집합의 원소에 대응시키는 규칙", "에프 브이 에서 더블유", "4"],
+      ["정의역", "domain", "", "함수(사상)에 들어가는 입력값의 집합", "", "4"],
+      ["기저 벡터", "4"],
+      ["고유값", "4"],
+      ["고유벡터", "4"],
+      ["특성방정식", "characteristic equation", "det(A − λI) = 0", "고유값을 구하는 방정식", "디트 에이 마이너스 람다 아이 는 영", "4"],
+      /* Lec 5 · 미분 */
+      ["미분", "differentiation (derivative)", "dy/dx", "함수의 순간 변화율을 구하는 것", "디와이 디엑스", "5"],
+      ["도함수", "derivative (function)", "f′(x)", "각 점의 미분값을 돌려주는 함수", "에프 프라임 엑스", "5"],
+      ["기울기", "slope; gradient", "∇f", "변화의 가파른 정도; 다변수에서는 편미분을 모은 벡터", "나블라 에프", "5"],
+      ["극한", "limit", "lim", "값이 어떤 수에 한없이 가까워지는 것", "리밋", "5"],
+      ["편미분", "partial derivative", "∂f/∂x", "다른 변수는 고정하고 한 변수로만 미분하는 것", "라운드 에프 라운드 엑스", "5"],
+      ["전미분", "total derivative", "df", "모든 변수의 변화를 합친 미분", "디 에프", "5"],
+      ["합성함수", "composite function", "f(g(x))", "한 함수의 출력을 다른 함수의 입력으로 넣은 함수", "에프 오브 지 오브 엑스", "5"],
+      ["연쇄 법칙", "chain rule", "dy/dx = dy/du · du/dx", "합성함수의 미분은 각 함수의 미분을 곱한 것", "", "5"],
+      ["지수함수", "exponential function", "eˣ", "밑을 거듭제곱하는 함수", "이 의 엑스 승", "5"],
+      ["자연로그", "natural logarithm", "ln x", "밑이 e인 로그", "엘엔 엑스", "5"],
+      ["손실 함수", "loss function", "L", "예측이 정답과 얼마나 다른지 재는 함수 (= 비용 함수, 오차 함수)", "엘", "5"],
+      ["목적함수", "objective function", "", "최적화에서 최소(또는 최대)로 만들려는 함수", "", "5"],
+      ["최적화", "optimization", "", "목적함수를 가장 작게(크게) 만드는 값을 찾는 것", "", "5"],
+      ["경사하강법", "gradient descent", "w ← w − η∇L", "기울기의 반대 방향으로 조금씩 이동하며 최솟값을 찾는 방법", "", "5"],
+      ["학습률", "learning rate", "η", "경사하강법에서 한 번에 이동하는 크기", "에타", "5"],
+      ["활성화 함수", "activation function", "", "신경망에서 입력 합을 비선형으로 바꾸는 함수", "", "5"],
+      ["시그모이드 함수", "sigmoid function", "σ(x) = 1 / (1 + e⁻ˣ)", "어떤 값이든 0과 1 사이로 바꾸는 S자 함수", "시그마 오브 엑스", "5"],
+      ["오차역전파법", "backpropagation", "", "출력의 오차를 거꾸로 전달하며 연쇄 법칙으로 기울기를 구하는 방법", "", "5"],
+      /* Lec 6 · 확률 1 */
+      ["확률", "6-1"],
+      ["확률 변수", "random variable", "X", "시행의 결과에 따라 값이 정해지는 변수", "엑스", "6-1"],
+      ["기댓값", "expected value", "E[X]", "확률을 가중치로 한 값들의 평균 (슬라이드: 기대값)", "이 오브 엑스", "6-1"],
+      ["평균", "mean (average)", "μ, x̄", "값들을 모두 더해 개수로 나눈 값", "뮤, 엑스 바", "6-1"],
+      ["분산", "variance", "σ²", "값들이 평균에서 퍼진 정도 (편차 제곱의 평균)", "시그마 제곱", "6-1"],
+      ["표준편차", "standard deviation", "σ", "분산의 제곱근", "시그마", "6-1"],
+      ["통계학", "statistics", "", "데이터를 모으고 분석해 결론을 끌어내는 학문", "", "6-1"],
+      ["모집단", "population", "", "조사하려는 대상 전체", "", "6-1"],
+      ["표본", "sample", "", "모집단에서 뽑은 일부", "", "6-1"],
+      ["표준화", "6-1"],
+      /* Lec 6 · 확률 2 */
+      ["공분산", "covariance", "Cov(X, Y)", "두 변수가 함께 변하는 정도", "코브 엑스 와이", "6-2"],
+      ["상관계수", "correlation coefficient", "r", "두 변수의 선형 관계를 −1~1로 나타낸 값", "알", "6-2"],
+      ["상관관계", "correlation", "", "한 변수가 변할 때 다른 변수도 함께 변하는 관계", "", "6-2"],
+      ["확률분포", "6-2"],
+      ["정규분포", "normal distribution", "N(μ, σ²)", "평균을 중심으로 좌우 대칭인 종 모양 분포 (= 가우스 분포)", "엔 뮤 시그마 제곱", "6-2"],
+      ["이항분포", "binomial distribution", "B(n, p)", "성공 확률 p인 시행을 n번 했을 때 성공 횟수의 분포", "비 엔 피", "6-2"],
+      ["확률밀도함수", "probability density function (PDF)", "f(x)", "연속형 확률 변수의 확률을 넓이로 주는 함수", "에프 오브 엑스", "6-2"],
+      ["가중치", "weight", "w", "각 입력이 결과에 미치는 영향의 크기", "더블유", "6-2"],
+      /* Lec 7 · 확률 3 */
+      ["사건", "event", "A", "시행의 결과로 일어나는 일", "에이", "7"],
+      ["정보이론", "information theory", "", "정보의 양을 수로 재고 다루는 이론", "", "7"],
+      ["우도", "7"],
+      ["정보량", "7"],
+      ["엔트로피", "7"],
+      ["교차 엔트로피", "7"],
+      ["조건부 확률", "7"],
+      /* Lec 8 · ML 1 */
+      ["회귀", "8-1"],
+      ["분류", "8-1"],
+      ["로지스틱 회귀", "8-1"],
+      ["최급강하법", "8-1"],
+      ["파라미터", "8-1"],
+      ["오차", "8-1"],
+      ["최소제곱법", "least squares method", "Σ(y − ŷ)²", "오차 제곱합이 가장 작아지도록 파라미터를 정하는 방법", "", "8-1"],
+      /* Lec 8 · ML 2 (지도학습 1) */
+      ["지도 학습", "8-2"],
+      ["비지도 학습", "8-2"],
+      ["알고리즘", "algorithm", "", "문제를 푸는 절차를 단계별로 정한 것", "", "8-2"],
+      ["예측", "prediction", "ŷ", "모델이 입력을 보고 내놓는 답", "와이 햇", "8-2"],
+      ["전처리", "8-2"],
+      ["이상치", "8-2"],
+      ["결측치", "8-2"],
+      ["특성", "8-2"],
+      ["타깃", "8-2"],
+      ["훈련 세트", "8-2"],
+      ["테스트 세트", "8-2"],
+      ["정확도", "8-2"],
+      ["성능", "performance", "", "모델이 얼마나 잘 예측하는지", "", "8-2"],
+      ["최근접 이웃", "8-2"],
+      ["산점도", "scatter plot", "", "두 변수의 값을 점으로 찍은 그래프", "", "8-2"],
+      ["사분위수", "quartile", "Q₁, Q₃", "데이터를 크기 순으로 4등분하는 값", "큐 원, 큐 쓰리", "8-2"],
+      ["결정계수", "coefficient of determination", "R²", "회귀 모델이 타깃의 변동을 얼마나 설명하는지 (1에 가까울수록 좋다)", "알 제곱", "8-2"],
+      /* Lec 10 · ML 3 (지도학습 2) */
+      ["다중 회귀", "10"],
+      ["회귀계수", "10"],
+      ["절편", "intercept", "b", "모든 특성이 0일 때의 예측값", "비", "10"],
+      ["특성 공학", "10"],
+      ["규제", "10"],
+      ["과적합", "10"],
+      ["과소적합", "10"],
+      ["일반화", "10"],
+      ["리지", "10"],
+      ["라쏘", "10"],
+      ["하이퍼파라미터", "hyperparameter", "α, λ", "학습 전에 사람이 정해 주는 설정값 (예: 규제 강도)", "알파, 람다", "10"],
+      /* Lec 11 · ML 4 (지도학습 3) */
+      ["결정 트리", "11"],
+      ["불순도", "11"],
+      ["지니 계수", "11"],
+      ["가지치기", "11"],
+      ["앙상블", "11"],
+      ["결정 경계", "11"],
+      ["복원 추출", "11"],
+      ["랜덤 포레스트", "random forest", "", "복원 추출한 표본으로 만든 여러 결정 트리를 합친 앙상블", "", "11"],
+      ["잔차", "residual", "y − ŷ", "실제값에서 예측값을 뺀 값", "와이 마이너스 와이 햇", "11"],
+      ["라그랑주 승수법", "Lagrange multiplier method", "λ", "제약 조건이 있을 때 최댓값·최솟값을 구하는 방법", "람다", "11"],
+      /* Lec 12 · ML 5 (비지도학습) */
+      ["군집화", "12"],
+      ["k-평균", "12"],
+      ["중심점", "12"],
+      ["계층적 군집", "12"],
+      ["덴드로그램", "12"],
+      ["실루엣 계수", "12"],
+      ["차원 축소", "12"],
+      ["주성분 분석", "12"],
+      ["밀도 기반 군집", "density-based clustering (DBSCAN)", "DBSCAN", "데이터가 빽빽한 영역을 하나의 군집으로 묶는 방법", "디비스캔", "12"],
+      ["차원의 저주", "curse of dimensionality", "", "차원이 커질수록 데이터가 희박해져 학습이 어려워지는 현상", "", "12"]
+    ];
+
+    /* -----------------------------------------------------------------------
        ROMANIZATION
        The site's literal table: every syllable block on its own, joined with a
        dash, and a letter with two readings takes the first as an onset and the
@@ -1978,23 +2243,53 @@ html.has-quiz-popout .utility-controls { display: none; }
       return out;
     }
 
-    /* The recap in its own order. A term's id is its Korean, so a term
-       that turns up again in a later batch keeps its stars. */
+    /* The recap in its own order, then the finals, then the top 150. A
+       term's id is its Korean, so a term is one entry however many lists
+       it is on: it keeps one set of stars, and `sets` names every group it
+       belongs to (a recap question's group, "finals", "top-150"). */
     const WORDS = [];
+    const WORD_BY_KO = new Map();
+    function addWord(ko, en, symbol, meaning, reading, lec, group, label) {
+      let entry = WORD_BY_KO.get(ko);
+      if (!entry) {
+        entry = {
+          ko, en, symbol, meaning, reading,
+          id: romanize(ko).replace(/[\s/]+/g, "_"),
+          group,
+          groupLabel: label,
+          usage: meaning,
+          order: WORDS.length,
+          lec: "",
+          sets: []
+        };
+        WORDS.push(entry);
+        WORD_BY_KO.set(ko, entry);
+      }
+      if (entry.sets.indexOf(group) < 0) entry.sets.push(group);
+      if (lec && !entry.lec) entry.lec = lec;
+    }
     GLOSSARY.forEach((group, index) => {
       group.id = "category-" + (index + 1);
       group.label = group.ko + " · " + group.en;
-      group.words.forEach(([ko, en, symbol, meaning, reading]) => {
-        WORDS.push({
-          ko, en, symbol, meaning, reading,
-          id: romanize(ko).replace(/[\s/]+/g, "_"),
-          group: group.id,
-          groupLabel: group.label,
-          usage: meaning,
-          order: WORDS.length
-        });
-      });
+      group.words.forEach(([ko, en, symbol, meaning, reading]) =>
+        addWord(ko, en, symbol, meaning, reading, "", group.id, group.label));
     });
+    const FINALS_LABEL = "Finals · 기말 50";
+    const TOP_LABEL = "Top 150 Words";
+    FINALS_WORDS.forEach(([ko, en, symbol, meaning, reading, lec]) =>
+      addWord(ko, en, symbol, meaning, reading, lec, "finals", FINALS_LABEL));
+    TOP_WORDS.forEach((row, index) => {
+      if (row.length === 2) {
+        const known = WORD_BY_KO.get(row[0]);
+        if (!known) throw new Error("Top 150: no term " + row[0]);
+        addWord(row[0], "", "", "", "", row[1], "top-150", TOP_LABEL);
+      } else {
+        const [ko, en, symbol, meaning, reading, lec] = row;
+        addWord(ko, en, symbol, meaning, reading, lec, "top-150", TOP_LABEL);
+      }
+      WORD_BY_KO.get(row[0]).topOrder = index;
+    });
+    WORDS.forEach(entry => { entry.lecLabel = LECTURES[entry.lec] || ""; });
     if (window.KoreanBankEdits) window.KoreanBankEdits.apply("kang", WORDS);
     /* review-bank:end */
 
@@ -2149,7 +2444,8 @@ html.has-quiz-popout .utility-controls { display: none; }
     /* -----------------------------------------------------------------------
        WORD BANK TABLES
        Two ways of grouping: one group per recap question, in the recap's
-       order, or by week, where the whole recap is the one "Midterm" week.
+       order, then Finals and Top 150 Words; or by week, where the whole recap
+       is the one "Midterm" week, followed by Finals and Top 150 Words.
     ----------------------------------------------------------------------- */
     /* review-bank:start — progress-review.html reads this block; keep it free of the DOM */
     const REF_MODES = ["category", "week"];
@@ -2160,20 +2456,33 @@ html.has-quiz-popout .utility-controls { display: none; }
     const BANK_WORDS = WORDS;
 
     function refGroups(mode) {
+      const inSet = id => BANK_WORDS.filter(entry => entry.sets.indexOf(id) >= 0);
+      const finals = {
+        id: "finals",
+        label: FINALS_LABEL,
+        note: FINALS_PART + ", each with the lecture it comes from. Blur a column to test yourself, then rate each word.",
+        words: inSet("finals")
+      };
+      const top = {
+        id: "top-150",
+        label: TOP_LABEL,
+        note: TOP_150 + ", in lecture order. Blur a column to test yourself, then rate each word.",
+        words: inSet("top-150").sort((a, b) => a.topOrder - b.topOrder)
+      };
       if (mode === "week") {
         return [{
           id: "week-midterm",
           label: "Midterm",
           note: MIDTERM + ". Every term on the recap, in its order. Blur a column to test yourself, then rate each word.",
-          words: BANK_WORDS.slice()
-        }];
+          words: BANK_WORDS.filter(entry => entry.sets.some(id => id.indexOf("category-") === 0))
+        }, finals, top];
       }
       return GLOSSARY.map(group => ({
         id: group.id,
         label: group.label,
         note: group.part + ". Blur a column to test yourself, then rate each word.",
-        words: BANK_WORDS.filter(entry => entry.group === group.id)
-      }));
+        words: inSet(group.id)
+      })).concat([finals, top]);
     }
     /* review-bank:end */
 
@@ -2248,9 +2557,10 @@ html.has-quiz-popout .utility-controls { display: none; }
         syncNotesToggle(section);
       }
 
-      /* The term's symbol or formula. */
+      /* The term's symbol or formula, and the lecture it comes from. */
       function lastCell(entry) {
-        return entry.symbol ? '<span class="math-symbol">' + esc(entry.symbol) + '</span>' : "";
+        return (entry.symbol ? '<span class="math-symbol">' + esc(entry.symbol) + '</span>' : "")
+          + (entry.lec ? '<span class="lec-chip" title="' + esc(entry.lecLabel) + '">Lec ' + esc(entry.lec.split("-")[0]) + '</span>' : "");
       }
 
       function row(section, entry) {
@@ -2259,7 +2569,7 @@ html.has-quiz-popout .utility-controls { display: none; }
            bring back half the list. The symbol stays in, so "det" finds
            the determinant. */
         const haystack = (entry.en + " " + ro + " " + entry.ko + " " + entry.groupLabel + " "
-          + entry.symbol).toLowerCase();
+          + entry.symbol + " " + entry.lecLabel).toLowerCase();
         const noteId = "vnote-" + section.dataset.sectionId + "-" + entry.id;
         const main = '<tr data-bank-entry="' + esc(entry.id) + '" data-search="' + esc(haystack) + '">'
           + '<td class="vocab-note-cell"><button class="vocab-note-toggle" type="button" aria-expanded="false"'
@@ -2282,6 +2592,7 @@ html.has-quiz-popout .utility-controls { display: none; }
 
         const tags = '<div class="word-note-tags">'
           + '<span class="word-tag">' + esc(entry.groupLabel) + '</span>'
+          + (entry.lecLabel ? '<span class="word-tag">' + esc(entry.lecLabel) + '</span>' : "")
           + '</div>';
         /* The note is the term's Korean definition, and how the
            symbol is read aloud where it has one. */
@@ -2875,7 +3186,9 @@ html.has-quiz-popout .utility-controls { display: none; }
           : "Tick at least one familiarity level.";
     }
 
-    let testMode = refMode;
+    /* The test starts grouped by week (Midterm, Finals, Top 150), whatever
+       the word bank above is grouped by. */
+    let testMode = "week";
 
     function paintGroupGrid() {
       document.getElementById("vocabGroupGrid").innerHTML = testGroups().map(group =>

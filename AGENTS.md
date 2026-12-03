@@ -66,3 +66,13 @@ every DOM change from `islands/main.tsx`; they must stay idempotent.
 ## Quizzes fit the screen
 
 `fitCards` in `islands/quiz-auto.tsx` keeps each quiz card (prompt, answer, feedback and Next) on one screen. It sets `data-ui-fit` 1–3 to tighten the card step by step (styles in `shared-vocab/site-design.css`). It sets `data-ui-answered` to drop the spent Check and I don't know buttons. Then it scrolls the card back into view. It writes data attributes only, because `main.tsx`'s MutationObserver watches `class`.
+
+## Quiz menus: Advanced and "This quiz"
+
+`islands/menu-advanced.ts` (`tidyMenus`, run first in `main.tsx`'s `enhance`) reshapes every `.exercise-menu` on every page:
+
+- **Advanced:** a `<details class="ui-menu-advanced">`, closed by default, just above the start buttons. It takes the familiarity picker, the romanization boxes (from both sides, relabelled "In the question" / "In the answer"), the retry switch and the Export row. The controls are moved, not copied, so each page's script still finds them inside its menu.
+- **This quiz:** `.ui-menu-features` ends the menu with a short bullet list read from the menu's own controls (Group by, pickers, dropdowns, switches). It is rewritten on every change and replaces the walkthrough prose the menus used to carry. Don't add explanatory paragraphs to a menu; the pages' script-written `.mode-note` / `.field-note` are hidden by `site-design.css`.
+- The pick hint in `islands/quiz-auto.tsx` goes before the menu's own start row (`:scope > .exercise-menu-actions`), not the export row inside Advanced.
+
+The vocabulary test is its own `<details class="section" id="vocabTest">` after the word bank on each page.

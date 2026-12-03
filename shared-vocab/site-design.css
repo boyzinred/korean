@@ -548,11 +548,62 @@ a.btn:not(.hidden):not([hidden]) { display: inline-flex; align-items: center; ju
 .utility-button { border-radius: var(--radius-md, 6px) !important; }
 
 /* ---- The quiz menu's last rows -------------------------------------------- */
-/* "How it repeats" gets the room its long option names need. */
+/* "Repetition algorithm" gets the room its long option names need. */
 main .exercise-menu .exercise-menu-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 main .exercise-menu .exercise-menu-grid .ui-select-trigger,
 main .exercise-menu .exercise-menu-grid select { font-size: .82rem; }
 @media (max-width: 640px) { main .exercise-menu .exercise-menu-grid { grid-template-columns: 1fr; } }
+
+/* Advanced: the settings most runs leave alone, folded shut
+   (islands/menu-advanced.ts). */
+main .exercise-menu .ui-menu-advanced {
+  border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface));
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface);
+}
+main .exercise-menu .ui-menu-advanced > summary {
+  cursor: pointer;
+  padding: 12px 16px;
+  font-weight: 700;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+main .exercise-menu .ui-menu-advanced > summary::-webkit-details-marker { display: none; }
+main .exercise-menu .ui-menu-advanced > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform .2s ease;
+  opacity: .6;
+}
+main .exercise-menu .ui-menu-advanced[open] > summary::after { transform: rotate(-135deg); }
+main .exercise-menu .ui-menu-advanced__body { display: grid; gap: var(--gap-3); padding: 0 16px 16px; }
+main .exercise-menu .ui-menu-advanced .group-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+/* The pages' walkthrough notes are written by script; the list below says it shorter. */
+main .exercise-menu .mode-note,
+main .exercise-menu .field-note { display: none !important; }
+
+/* This quiz: what the menu is set to, as a short list. */
+main .exercise-menu .ui-menu-features {
+  font-size: .85rem;
+  color: var(--muted-text);
+  line-height: 1.5;
+}
+main .exercise-menu .ui-menu-features__label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 700;
+  font-size: .75rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+main .exercise-menu .ui-menu-features ul { margin: 0; padding-left: 1.2em; }
+main .exercise-menu .ui-menu-features li { margin: 1px 0; }
 
 /* Start buttons: one quiet family, Typed the one filled; Export and its
    separator together at the far right. */

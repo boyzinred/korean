@@ -1677,7 +1677,6 @@ html.has-quiz-popout .utility-controls { display: none; }
           </fieldset>
           <fieldset class="group-picker">
             <legend>How to read the columns</legend>
-            <p class="menu-note">Auto-detect reads the columns itself. Pick a separator by hand and the column boxes come alive.</p>
             <div class="exercise-menu-grid two">
               <label>Column separator<select id="custom-sep">
                 ${SEPARATORS.map(sep => `<option value="${esc(sep.key)}">${esc(sep.label)}</option>`).join("")}
@@ -1955,7 +1954,6 @@ html.has-quiz-popout .utility-controls { display: none; }
       return `
         <div class="exercise-menu" id="menu-${id}">
           <h4>Set up the exercise</h4>
-          <p>${esc(exercise.blurb)}</p>
           ${exercise.picker()}
           <div class="lang-picks">
             ${langBlock(id, "question", "Question shows", "english")}
@@ -1969,7 +1967,7 @@ html.has-quiz-popout .utility-controls { display: none; }
           <div class="option-stack">
             <label class="exercise-option">
               <input id="menu-repeat-${id}" type="checkbox" checked>
-              <span>Retry a word until it is right<small>A miss comes back, answer hidden, until you get it. The score still counts the first try.</small></span>
+              <span>Retry a word until it is right</span>
             </label>
           </div>
           <div class="menu-summary" id="menu-count-${id}"></div>

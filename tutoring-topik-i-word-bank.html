@@ -2043,7 +2043,7 @@ html.has-quiz-popout .utility-controls { display: none; }
             <p><strong>Run 1, the new batch.</strong> Tick today's day only. Tick <em>Korean</em> for the question language and <em>English</em> for the answer. Leave &ldquo;Retry a word until it is right&rdquo; on. 50 words.</p>
             <p><strong>Run 2, the review.</strong> Tick four boxes &mdash; the days <strong>1, 3, 7 and 16 back</strong> &mdash; and leave today's unticked. Tick <em>English</em> for the question language and <em>Korean</em> for the answer, because recall is the direction that fails first. (Tick more than one box on either side and the run mixes directions, telling you on every question which language to answer in.) Set <em>Word limit</em> to 60 so a ~200 word pool becomes a random 60, and put 15 in <em>Timer in minutes</em>.</p>
             <p>On day 20 that is: run 1 = day 20; run 2 = days 19, 17, 13 and 4. Early on there is nothing 16 back, so tick only the boxes that exist.</p>
-            <p><strong>Either run can be spaced instead.</strong> Set <em>How it repeats</em> to <em>Spaced</em> and the run stops counting repetitions: a word leaves it once you have answered it right three times, a miss drops it a rung and brings it round sooner, and the stars are written by what the run finds rather than by hand. The review run is where it pays &mdash; words already at three stars are asked once and drop out, so the time goes to the ones that have slipped.</p>
+            <p><strong>Either run can be spaced instead.</strong> Set <em>Repetition algorithm</em> to <em>Spaced</em> and the run stops counting repetitions: a word leaves it once you have answered it right three times, a miss drops it a rung and brings it round sooner, and the stars are written by what the run finds rather than by hand. The review run is where it pays &mdash; words already at three stars are asked once and drop out, so the time goes to the ones that have slipped.</p>
           </details>
           <details class="guide-card" open>
             <summary><h3>Days 28&ndash;41 &mdash; Consolidate</h3></summary>
@@ -2066,7 +2066,6 @@ html.has-quiz-popout .utility-controls { display: none; }
       <div class="quiz-body" style="padding: 0;">
         <div class="exercise-menu" id="menu-drill">
           <h4>Set up the exercise</h4>
-          <p>The one exercise here that asks about a word rather than asking for it, and the one that shows no English once it starts. Every question is generated from the day&rsquo;s own words, the sentences built on them, and a short passage written for that day &mdash; so no two runs ask the same set.</p>
 
           <fieldset class="group-picker">
             <legend>Study days</legend>
@@ -2084,7 +2083,6 @@ html.has-quiz-popout .utility-controls { display: none; }
 
           <fieldset class="group-picker hidden" id="drillMixPicker">
             <legend>How much of each day</legend>
-            <p class="menu-note">Two days at the same setting split the run down the middle. Pull one down and it asks less; pull it to zero and that day sits the run out without being unticked.</p>
             <div class="mix-grid" id="drillMixGrid"></div>
             <div class="group-actions">
               <button class="btn secondary" type="button" data-drill-mix="even">Even out</button>
@@ -2102,7 +2100,6 @@ html.has-quiz-popout .utility-controls { display: none; }
 
           <fieldset class="group-picker">
             <legend>Words to ask about</legend>
-            <p class="menu-note">By their familiarity stars in the tables above. A question about one word &mdash; its meaning, its class, the blank it fills &mdash; only picks words at the ticked levels. Questions about a whole sentence or passage are not affected.</p>
             <div class="group-grid stars" id="drillStarGrid"></div>
             <div class="group-actions">
               <button class="btn secondary" type="button" data-drill-all="star">Select all</button>
@@ -3271,7 +3268,6 @@ html.has-quiz-popout .utility-controls { display: none; }
       return `
         <fieldset class="group-picker">
           <legend>Familiarity</legend>
-          <p class="menu-note">By the stars in the tables above. Tick any mix of levels.</p>
           <div class="group-grid stars">
             ${starBoxes(`data-group="${exerciseId}-stars"`, new Set(STAR_RUNGS.map(rung => rung.level)))}
           </div>
@@ -3381,16 +3377,14 @@ html.has-quiz-popout .utility-controls { display: none; }
       return `
         <div class="exercise-menu" id="menu-${id}">
           <h4>Set up the exercise</h4>
-          <p>${esc(exercise.blurb)}</p>
           ${exercise.picker()}
           <div class="lang-picks">
             ${langBlock(id, "qlang", "Question shows", "english")}
             ${langBlock(id, "alang", "Answer in", "korean")}
           </div>
-          <p class="menu-note">Tick one language on each side for a run that always goes the same way. Tick more than one and the run mixes directions, and every question says which language to answer in.</p>
           ${familiarityBlock(id)}
           <div class="exercise-menu-grid">
-            <label>How it repeats<select id="menu-mode-${id}">
+            <label>Repetition algorithm<select id="menu-mode-${id}">
               <option value="regular">Regular — a fixed number of times</option>
               <option value="spaced">Spaced — until each word sticks</option>
             </select></label>
@@ -3401,7 +3395,7 @@ html.has-quiz-popout .utility-controls { display: none; }
           <div class="option-stack">
             <label class="exercise-option">
               <input id="menu-repeat-${id}" type="checkbox" checked>
-              <span>Retry a word until it is right<small>A miss comes back, answer hidden, until you get it. The score still counts the first try.</small></span>
+              <span>Retry a word until it is right</span>
             </label>
           </div>
           <div class="menu-summary mode-note" id="menu-mode-note-${id}"></div>
@@ -3415,7 +3409,6 @@ html.has-quiz-popout .utility-controls { display: none; }
             <label class="sr-only" for="menu-sep-${id}">Separator between question and answer</label>
             <select class="export-sep" id="menu-sep-${id}">${SEPARATORS.map(sep => `<option value="${sep.key}">Separator: ${esc(sep.label)}</option>`).join("")}</select>
           </div>
-          <p class="menu-note">Typed test: type each answer in the language the question asks for. Handwriting test: write each word in Korean with a finger or a pen, reveal the answer, and mark yourself. Speaking test: say each word in Korean, reveal the answer, and mark yourself. Handwriting and speaking always answer in Korean, so their questions come from the English or romanization you ticked.</p>
         </div>`;
     }
 
