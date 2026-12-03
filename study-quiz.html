@@ -1773,7 +1773,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   .next-row .btn { width: 100%; }
 }
   </style>
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.5.0" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.6.0" />
 </head>
 <body id="top">
 
@@ -1870,7 +1870,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   <script src="./shared-vocab/answer-check.js?v=1.2.0"></script>
   <script src="./shared-vocab/study-memory.js?v=1.0.0"></script>
   <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
-  <script src="./shared-vocab/study-plan.js?v=3.4.0"></script>
+  <script src="./shared-vocab/study-plan.js?v=3.5.0"></script>
   <script src="./shared-vocab/study-plan-store.js?v=3.1.0"></script>
   <script>
   (() => {
@@ -1908,7 +1908,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       return asDir(held || state.dirOf[id] || config.answer.promptLang + ">" + config.answer.answerLang);
     }
     /* The way round the question on screen is asked. In the review, about
-       a third of the questions (flippedShare) are turned round at random —
+       15% of the questions (flippedShare) are turned round at random —
        shown in 한국어, answered in English. The pick holds for its question
        (state.ask, keyed by the run's answer count), and a retry keeps the
        way its question was asked. */
@@ -1932,7 +1932,7 @@ html.has-quiz-popout .utility-controls { display: none; }
     const PART_TEXT = {
       comprehensive: "Part 1 builds the unit up five words at a time, in the book's order: a group comes round until every word in it goes right in one attempt, then groups join into bigger ones until the whole unit goes right at once. A miss sends you back to the start of its five-word stretch. Part 2 asks every word again, shuffled: one you never slipped on is asked once, the rest until they stick. A miss in Part 2 is asked again straight away until you type it right. Your first Part 2 answer for each word is the one that counts.",
       comprehensiveGroupsOnly: "Builds the unit up five words at a time, in the book's order: a group comes round until every word in it goes right in one attempt, then groups join into bigger ones until the whole unit goes right at once. A miss sends you back to the start of its five-word stretch.",
-      review: "Words from every unit you have learnt so far — the ones most likely to be slipping, plus a few you know well to check they have stuck. Part 1 goes straight through them once, in order; a miss shows the answer and sends you back two words, and you carry on from there. About a third of the questions, picked at random, show the 한국어 and ask for the English. Part 2 asks every word once, shuffled; a miss is asked again straight away until you type it right (that try doesn't count) and comes back later, until each word has gone right once. Your first answer to each word, in Part 1, is the one that counts.",
+      review: "Words from every unit you have learnt so far — the ones most likely to be slipping, plus a few you know well to check they have stuck. Part 1 goes straight through them once, in order; a miss shows the answer and sends you back two words, and you carry on from there. About one question in seven (15%), picked at random, show the 한국어 and ask for the English. Part 2 asks every word once, shuffled; a miss is asked again straight away until you type it right (that try doesn't count) and comes back later, until each word has gone right once. Your first answer to each word, in Part 1, is the one that counts.",
       reviewSpaced: "Spaced repetition over words from every unit you have learnt so far — the ones most likely to be slipping, plus a few you know well to check they have stuck. Each right answer moves a word up a rung and it comes back later; it leaves the quiz at the top (a weak word takes two right answers, a well-known one one). A miss shows the answer, asks it again straight away until you type it right, drops it a rung and brings it back sooner. Your first answer to each word is the one that counts."
     };
     const TIER_NAMES = ReviewSelector.TIER_LABELS;

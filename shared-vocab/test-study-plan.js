@@ -250,6 +250,26 @@ test("missing five calendar days does not move the study day", () => {
   assert.strictEqual(StudyPlan.today(CONFIG, UNITS, records, "2026-11-22").index, 1);
 });
 
+test("moving on: a finished day opens the next one the same date, and only a finished day can", () => {
+  const records = {};
+  const date = "2026-11-16";
+  assert.strictEqual(StudyPlan.moveOn(StudyPlan.today(CONFIG, UNITS, records, date), date), null, "nothing done: no moving on");
+  finishDay(UNITS, records, date);
+  const done = StudyPlan.today(CONFIG, UNITS, records, date);
+  assert.strictEqual(done.index, 0);
+  assert(done.complete);
+  const mark = StudyPlan.moveOn(done, date);
+  assert.strictEqual(mark.id, done.tasks[0].id);
+  assert.strictEqual(mark.record.status, "done", "the record stays done");
+  records[mark.id] = mark.record;
+  const next = StudyPlan.today(CONFIG, UNITS, records, date);
+  assert.strictEqual(next.index, 1, "day 2 opens the same date");
+  assert(next.tasks.every(t => t.status === "not-started"));
+  finishDay(UNITS, records, date);
+  assert.strictEqual(StudyPlan.today(CONFIG, UNITS, records, date).index, 1, "day 2 done today stays on show");
+  assert.strictEqual(StudyPlan.today(CONFIG, UNITS, records, addDays(date, 1)).index, 2, "and the next date opens day 3");
+});
+
 test("returning after an absence shows the same two quizzes, and no backlog", () => {
   const records = {};
   let date = "2026-11-01";

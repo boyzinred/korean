@@ -1,64 +1,136 @@
 /*
   test-grammar-drill.js — node shared-vocab/test-grammar-drill.js
 
-  The grammar quiz's schedule, sentences and grading (grammar-drill.js),
-  on the real grammar page and the real TOPIK I word bank.
+  Grammar Practice (grammar-drill.js): its schedule, the workbook material
+  it asks, and its grading — on the real grammar and vocabulary pages and
+  the extracted exercises A and B.
 */
 "use strict";
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 const GD = require("./grammar-drill.js");
-const RB = require("./review-banks.js");
+const AB = require("./topik-i-guide-ab.js");
 
 const ROOT = path.join(__dirname, "..");
 let passed = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); passed += 1; };
 const eq = (a, b, msg) => { assert.deepStrictEqual(a, b, msg); passed += 1; };
 
-/* ---- the grammar ---------------------------------------------------------- */
+/* ---- the material ------------------------------------------------------------ */
 const data = GD.parse(fs.readFileSync(path.join(ROOT, "topik-i-complete-guide-grammar.html"), "utf8"));
-eq(data.units.length, 64, "64 grammar units");
-ok(data.units.every(unit => unit.points.length === 4), "four points a unit");
+const words = GD.parseWords(fs.readFileSync(path.join(ROOT, "topik-i-complete-guide-vocab.html"), "utf8"));
+eq(data.units.length, 64, "64 units");
+ok(data.units.every(unit => unit.points.length === 4), "four grammar points a unit");
+ok(data.units.every(unit => unit.exercises.length === 20), "exercises C–G, twenty a unit");
 eq(data.units[0].id, "unit-p1l-1", "unit ids match the vocabulary plan's");
 eq(data.units[8].id, "unit-p1r-1", "books in the plan's order");
 eq(data.units[63].id, "unit-m2r-8", "last unit");
+ok(words.length > 2000 && words.every(w => w.id && w.ko), "the vocabulary page's words parse");
+eq(Object.keys(AB).sort(), GD.BOOK_ORDER.slice().sort(), "A and B for every workbook");
+ok(GD.BOOK_ORDER.every(book => AB[book].length === 8), "eight units a workbook");
 
-/* ---- the schedule ---------------------------------------------------------- */
+/* Every unit: its examples and every written exercise, in the workbook's order. */
+{
+  /* X and DL go point by point, as each grammar group has both. */
+  const ORDER = ["V", "X", "X", "A", "B", "C", "D", "E", "F", "G"];
+  const rank = sec => ORDER.indexOf(sec === "DL" ? "X" : sec);
+  const ids = new Set();
+  data.units.forEach(unit => {
+    const items = GD.unitItems(unit, words, AB);
+    const count = sec => items.filter(item => item.sec === sec).length;
+    assert.strictEqual(count("V"), 24, unit.id + ": 24 vocabulary examples");
+    assert.strictEqual(count("X"), 4, unit.id + ": 4 grammar examples");
+    assert.strictEqual(count("DL"), 4, unit.id + ": 4 dialogues");
+    ["A", "B"].forEach(sec => assert.strictEqual(count(sec), 12, unit.id + ": 12 in " + sec));
+    ["C", "D", "E", "F", "G"].forEach(sec => assert.strictEqual(count(sec), 4, unit.id + ": 4 in " + sec));
+    const order = items.map(item => rank(item.sec));
+    assert.ok(order.every((n, i) => i === 0 || n >= order[i - 1]), unit.id + ": in the workbook's order");
+    items.forEach(item => {
+      assert.ok(!ids.has(item.id), "unique id " + item.id);
+      ids.add(item.id);
+      assert.ok(item.prompt && item.answer, item.id + ": a prompt and an answer");
+      if (item.type === "choice") {
+        assert.strictEqual(item.choices[item.ans], item.answer, item.id + ": the answer is a choice");
+        assert.strictEqual(new Set(item.choices).size, item.choices.length, item.id + ": distinct choices");
+      }
+      if (item.sec === "A") assert.strictEqual(item.choices.length, 12, item.id + ": the whole bank");
+      if (item.sec === "B") assert.ok(item.prompt.includes("____") && item.bank.length === 12, item.id + ": a gap and the bank");
+      if (item.sec === "DL") assert.ok(item.prompt.includes("____") && item.ko.includes(item.answer), item.id + ": a gap in the dialogue");
+      if (item.sec === "C") assert.ok(item.prompt.includes(item.under), item.id + ": the underlined part is in the sentence");
+      if (item.sec === "G") assert.ok(item.passage, item.id + ": a passage");
+    });
+  });
+  eq(ids.size, 64 * 76, "76 questions a unit");
+}
+/* A's answers are each the bank's word for the English; B's bank is the
+   other twelve core words. */
+{
+  const unit = data.units[1];
+  const sheet = AB.p1l[1];
+  eq(sheet.a[0], ["it's okay; no", "아니에요"], "A, unit 2, item 1");
+  eq(sheet.b[0], ["저녁을 먹고 역 앞에서 ____.", "헤어졌어요"], "B, unit 2, item 1");
+  const core = words.filter(w => w.book === unit.book && w.unit === unit.n && w.list === "core").map(w => w.ko).sort();
+  eq(sheet.bank.concat(sheet.bbank).sort(), core, "A's and B's banks are the unit's 24 core words");
+}
+eq(GD.gapOf({ title: "V-(으)러 가다/오다" }, "기차표를 사러 역에 갔어요.").answer, "사러", "-(으)러");
+eq(GD.gapOf({ title: "N부터 / N까지" }, "아침부터 머리가 아팠어요.").answer, "아침부터", "부터");
+eq(GD.gapOf({ title: "A-아/어요 (ㅂ 불규칙)" }, "네, 아주 추워요."), null, "a first letter alone (아주) is not the grammar");
+eq(GD.practiceItems(data, 0, 2, words, AB).length, 152, "a two-unit day");
+ok(GD.maxAsks(152) >= 300, "room for misses to come back");
+
+/* ---- the schedule -------------------------------------------------------------- */
 const done = (on, extra) => Object.assign({ status: "done", completedOn: on }, extra || {});
-let t = GD.today({ unitCount: 64, records: {}, vocabUnit: 10, today: "2026-12-03" });
-eq(t.task.id, "g0:grammar:0-2", "behind: the first task covers two units");
+let t = GD.today({ unitCount: 64, records: {}, vocabDay: 10, today: "2026-12-03" });
+eq(t.task.id, "p0:d10:0-2", "behind: the first task covers two units, from the start");
 ok(t.task.catchUp, "marked as catching up");
 eq(t.task.status, "not-started", "nothing started");
+eq(t.left, 64, "every unit left");
 
-t = GD.today({ unitCount: 64, records: { "g0:grammar:0-2": done("2026-12-03") }, vocabUnit: 10, today: "2026-12-03" });
-eq(t.task.id, "g0:grammar:0-2", "finished today stays on show");
+/* The old template tasks are not read. */
+t = GD.today({ unitCount: 64, records: { "g0:grammar:0-2": done("2026-12-02") }, vocabDay: 10, today: "2026-12-03" });
+eq(t.task.id, "p0:d10:0-2", "earlier g… tasks don't count");
+
+t = GD.today({ unitCount: 64, records: { "p0:d10:0-2": done("2026-12-03") }, vocabDay: 10, today: "2026-12-03" });
+eq(t.task.id, "p0:d10:0-2", "finished today stays on show");
 eq(t.task.status, "completed", "ticked");
+eq(t.left, 62, "two units fewer left");
 
-t = GD.today({ unitCount: 64, records: { "g0:grammar:0-2": done("2026-12-03") }, vocabUnit: 11, today: "2026-12-04" });
-eq(t.task.id, "g1:grammar:2-4", "next day: the next two units");
+t = GD.today({ unitCount: 64, records: { "p0:d10:0-2": done("2026-12-03") }, vocabDay: 11, today: "2026-12-04" });
+eq(t.task.id, "p1:d11:2-4", "next day: the next two units");
 
-t = GD.today({ unitCount: 64, records: { "g0:grammar:0-2": { status: "started", n: 3 } }, vocabUnit: 11, today: "2026-12-09" });
-eq(t.task.id, "g0:grammar:0-2", "one under way carries on, days later");
+/* Moving on: the vocabulary opened its next study day the same date. */
+t = GD.today({ unitCount: 64, records: { "p0:d10:0-2": done("2026-12-03") }, vocabDay: 11, today: "2026-12-03" });
+eq(t.task.id, "p1:d11:2-4", "moved on today: the next task at once");
+
+t = GD.today({ unitCount: 64, records: { "p0:d10:0-2": { status: "started", n: 3 } }, vocabDay: 11, today: "2026-12-09" });
+eq(t.task.id, "p0:d10:0-2", "one under way carries on, days later");
 eq(t.task.status, "in-progress", "in progress");
 
-/* Catching up: vocabulary on unit 3 (0-based), grammar has 3 done → one unit. */
-const records = { "g0:grammar:0-2": done("2026-12-01"), "g1:grammar:2-3": done("2026-12-02") };
-t = GD.today({ unitCount: 64, records, vocabUnit: 3, today: "2026-12-03" });
-eq(t.task.id, "g2:grammar:3-4", "one unit left to catch up: one unit");
+/* Catching up: vocabulary on unit 3 (0-based), three done → one unit. */
+const records = { "p0:d1:0-2": done("2026-12-01"), "p1:d2:2-3": done("2026-12-02") };
+t = GD.today({ unitCount: 64, records, vocabDay: 3, today: "2026-12-03" });
+eq(t.task.id, "p2:d3:3-4", "one unit left to catch up: one unit");
 ok(!t.task.catchUp, "in step");
-t = GD.today({ unitCount: 64, records: Object.assign({}, records, { "g2:grammar:3-4": done("2026-12-03") }), vocabUnit: 3, today: "2026-12-04" });
-ok(!t.task && t.waiting, "caught up and the vocabulary hasn't moved: no grammar today");
+t = GD.today({ unitCount: 64, records: Object.assign({}, records, { "p2:d3:3-4": done("2026-12-03") }), vocabDay: 3, today: "2026-12-04" });
+ok(!t.task && t.waiting, "caught up and the vocabulary hasn't moved: none today");
+
+/* Past the last vocabulary unit (review-only days): grammar finishes too. */
+{
+  const held = {};
+  for (let i = 0; i < 64; i += 1) held[GD.taskIdOf(i, i, i, i + 1)] = done("2026-11-01");
+  t = GD.today({ unitCount: 64, records: held, vocabDay: 70, today: "2026-12-03" });
+  ok(!t.task && t.finished && t.left === 0, "everything given: finished");
+}
 
 /* Simulate: vocabulary 12 units ahead, one study day a day. */
 {
   const held = {};
   let vocab = 12;
-  let day = 0;
   let caught = -1;
-  for (; day < 40; day += 1) {
+  for (let day = 0; day < 40; day += 1) {
     const on = "2026-12-" + String(10 + day).padStart(2, "0");
-    const now = GD.today({ unitCount: 64, records: held, vocabUnit: vocab, today: on });
+    const now = GD.today({ unitCount: 64, records: held, vocabDay: vocab, today: on });
     if (!now.task) break;
     held[now.task.id] = done(on);
     if (caught < 0 && now.task.to === vocab + 1) caught = day;
@@ -67,67 +139,6 @@ ok(!t.task && t.waiting, "caught up and the vocabulary hasn't moved: no grammar 
   eq(caught, 11, "twelve units behind catches up on the twelfth day (index 11)");
   const last = Object.keys(held).map(GD.parseTaskId).pop();
   eq(last.to - last.from, 1, "then one unit a day");
-}
-
-/* ---- the sentences ---------------------------------------------------------- */
-const bank = RB.BANKS.find(b => b.id === "topik-i-guide-vocab");
-const words = RB.build(bank, fs.readFileSync(path.join(ROOT, bank.href), "utf8"), { window: {} }).words;
-ok(words.some(w => w.pos === "verb"), "the bank carries parts of speech");
-
-/* Every template, with every word it would take: Hangul out, nothing
-   undefined, the gap answer inside the sentence. */
-{
-  const pool = GD.slotWords(words);
-  let built = 0;
-  for (const template of GD.TEMPLATES) {
-    const lists = template.needs.map(slot => (pool[slot.replace(/\d$/, "")] || []).filter(w => (template.ok[slot] || template.ok[slot.replace(/\d$/, "")] || (() => true))(w)));
-    if (lists.some(list => !list.length)) continue;
-    for (const word of lists[0]) {
-      const slots = {};
-      template.needs.forEach((slot, i) => { slots[slot] = i === 0 ? word : lists[i].find(w => w.ko !== word.ko) || word; });
-      const out = template.build(slots);
-      const ko = out.parts.map(p => p[0]).join("");
-      assert.ok(!/undefined|NaN|null/.test(ko + out.en + out.cue), "clean output: " + ko + " / " + out.en);
-      assert.ok(/^[가-힣 ,.?!“”]+$/.test(ko), "Hangul sentence: " + ko);
-      assert.ok(out.parts.some(p => p[1] === 1), "has a grammar part: " + ko);
-      built += 1;
-    }
-  }
-  ok(built > 2000, "templates build with the bank's words (" + built + ")");
-}
-
-const fresh = data.units.slice(0, 2).flatMap(unit => unit.points);
-const a = GD.buildItems({ newPoints: fresh, reviewPoints: [], words, seed: "g0:grammar:0-2" });
-const b = GD.buildItems({ newPoints: fresh, reviewPoints: [], words, seed: "g0:grammar:0-2" });
-eq(a, b, "the same seed picks the same sentences");
-ok(a.length >= 20 && a.length <= 26, "about two dozen sentences (" + a.length + ")");
-ok(new Set(a.map(i => i.point)).size === fresh.length, "every new point is asked");
-ok(a.some(i => i.kind === "blank") && a.some(i => i.kind === "en>ko"), "both directions");
-ok(a.every(i => i.answer && i.prompt), "every sentence has a prompt and an answer");
-ok(a.filter(i => i.kind === "blank").every(i => i.prompt.includes("____")), "gaps show a blank");
-ok(a.filter(i => i.kind === "blank" && i.source === "template").every(i => i.ko.includes(i.answer)), "a gap's answer is in its sentence");
-const c = GD.buildItems({ newPoints: fresh, reviewPoints: [], words, seed: "g5:grammar:0-2" });
-ok(JSON.stringify(a) !== JSON.stringify(c), "another day, other sentences");
-
-const later = data.units.slice(20, 21).flatMap(unit => unit.points);
-const review = data.units.slice(0, 20).flatMap(unit => unit.points);
-const memory = { [review[0].id]: { n: 4, avg: 0.2 } };
-const d = GD.buildItems({ newPoints: later, reviewPoints: review, memory, words, seed: "g9:grammar:20-21" });
-const reviewed = d.filter(i => !later.some(p => p.id === i.point));
-ok(reviewed.length >= 4 && reviewed.length <= GD.REVIEW_ITEMS, "a few review sentences (" + reviewed.length + ")");
-ok(d.filter(i => later.some(p => p.id === i.point)).length >= 16, "most on the new points");
-
-/* Without two-star words a day still has sentences (the book's). */
-const e = GD.buildItems({ newPoints: fresh, reviewPoints: [], words: [], seed: "g0" });
-ok(e.length >= fresh.length && e.every(i => i.source === "book"), "no words: the book's sentences");
-
-/* Book gaps: the grammar word is found in most examples. */
-{
-  const all = data.units.flatMap(unit => unit.points);
-  const found = all.filter(point => point.ex && GD.gapOf(point, point.ex[0])).length;
-  ok(found / all.length > 0.7, "gaps found in " + Math.round((found / all.length) * 100) + "% of the book's examples");
-  eq(GD.gapOf({ title: "V-(으)러 가다/오다" }, "기차표를 사러 역에 갔어요.").answer, "사러", "-(으)러");
-  eq(GD.gapOf({ title: "N부터 / N까지" }, "아침부터 머리가 아팠어요.").answer, "아침부터", "부터");
 }
 
 /* ---- grading ---------------------------------------------------------------- */

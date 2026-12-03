@@ -1224,13 +1224,16 @@ html[data-theme='dark'] {
   border-radius: var(--radius-md);
   font-weight: 700;
 }
+.today-done p { margin: 0; }
+.today-done .today-move-on { margin-top: 10px; }
+.today-low { padding: 10px 14px; border-left: 4px solid var(--accent); border-radius: var(--radius-md); background: var(--dash-card); font-weight: 600; }
 @media (max-width: 680px) {
   .task-item { grid-template-columns: auto minmax(0, 1fr); }
   .task-item .btn { grid-column: 1 / -1; width: 100%; }
 }
 
 </style>
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.5.0" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.6.0" />
 </head>
 <body id="top">
   <header class="site-header">
@@ -2560,10 +2563,9 @@ html[data-theme='dark'] {
   <script src="./shared-vocab/spaced-session.js?v=1.3.0"></script>
   <script src="./shared-vocab/study-memory.js?v=1.0.0"></script>
   <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
-  <script src="./shared-vocab/study-plan.js?v=3.4.0"></script>
+  <script src="./shared-vocab/study-plan.js?v=3.5.0"></script>
   <script src="./shared-vocab/study-plan-store.js?v=3.1.0"></script>
-  <script src="./shared-vocab/korean-grammar.js?v=1.0.0"></script>
-  <script src="./shared-vocab/grammar-drill.js?v=1.0.0"></script>
+  <script src="./shared-vocab/grammar-drill.js?v=2.0.0"></script>
   <script>
   /* -------------------------------------------------------------------------
      TODAY'S TASKS
@@ -2692,20 +2694,20 @@ html[data-theme='dark'] {
     }
     const CONFIG_TARGET = plan => StudyPlan.configFor(plan).adaptiveReview.targetUniqueWords;
 
-    /* The grammar quiz that goes with a vocabulary plan (grammar-quiz.html,
-       shared-vocab/grammar-drill.js): its own track, its own store, one task
-       a day beside the vocabulary's, two units a day until it has caught up
-       with the vocabulary's unit for the day. */
+    /* The Grammar Practice that goes with a vocabulary plan
+       (grammar-quiz.html, shared-vocab/grammar-drill.js): the workbooks'
+       examples and exercises, its own track, its own store, one task a day
+       beside the vocabulary's, two units a day until it has caught up with
+       the vocabulary's unit for the day. -> { task, left, … } */
     const GRAMMAR_FOR = { "topik-i-guide-vocab": "topik-i-guide-grammar" };
     function grammarTask(plan, day, list) {
       const grammarPlan = GRAMMAR_FOR[plan.id];
       if (!grammarPlan || !window.GrammarDrill || !list.length) return null;
       const repo = StudyPlanStore.open(grammarPlan);
-      const now = GrammarDrill.today({
+      return GrammarDrill.today({
         unitCount: list.length, records: repo.tasks(),
-        vocabUnit: Math.min(day.index, list.length - 1), today: StudyPlan.localDate()
+        vocabDay: day.index, today: StudyPlan.localDate()
       });
-      return now.task;
     }
     function grammarRow(plan, task, list) {
       const record = task.record || {};
@@ -2717,14 +2719,14 @@ html[data-theme='dark'] {
       const name = "Grammar Practice";
       const action = done ? "Results" : going ? "Continue" : "Start";
       const href = "./grammar-quiz.html?task=" + encodeURIComponent(task.id);
-      const asked = record.run && record.run.items ? record.run.items.length : GrammarDrill.TARGET_ITEMS;
+      const asked = record.run && record.run.ids ? record.run.ids.length : 0;
       return '<li class="task-item' + (done ? " is-done" : going ? " is-going" : "") + '">'
         + '<span class="task-check" aria-hidden="true">' + (done ? "\u2713" : "") + "</span>"
         + "<div>"
         + '<span class="task-name">' + name + "</span>"
-        + '<span class="task-sub">TOPIK I \u00b7 Complete Guide grammar' + (task.catchUp ? " \u00b7 catching up, two units today" : "") + "</span>"
+        + '<span class="task-sub">TOPIK I \u00b7 Complete Guide workbooks' + (task.catchUp ? " \u00b7 catching up, two units today" : "") + "</span>"
         + '<span class="task-unit">' + range + (task.to - task.from === 1 && first.label ? " \u00b7 " + esc(first.label) : "") + " \u00b7 " + plural((task.to - task.from) * 4, "grammar point", "grammar points") + "</span>"
-        + '<span class="task-sub">' + (done && record.outcome ? Math.round((record.outcome.mean || 0) * 100) + "% average match" : "About " + asked + " sentences from your words") + "</span>"
+        + '<span class="task-sub">' + (done && record.outcome ? Math.round((record.outcome.mean || 0) * 100) + "% average match" : (asked ? plural(asked, "question", "questions") : "Every example and exercise") + " from the workbook") + "</span>"
         + '<span class="task-status">' + STATUS_TEXT[task.status] + (going ? " \u00b7 " + percent + "%" : "") + "</span>"
         + (going ? '<span class="task-bar" role="progressbar" aria-label="' + name + ' progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + percent + '"><span style="width:' + percent + '%"></span></span>' : "")
         + "</div>"
@@ -2743,7 +2745,8 @@ html[data-theme='dark'] {
       const held = repo.state();
       if (!held || held.day < day.index) repo.setState({ day: day.index, on: date, startedOn: (held && held.startedOn) || date });
       if (day.finished) return "";
-      const grammar = grammarTask(plan, day, list);
+      const grammarNow = grammarTask(plan, day, list);
+      const grammar = grammarNow ? grammarNow.task : null;
       const allTasks = day.tasks.length + (grammar ? 1 : 0);
       const doneCount = day.tasks.filter(task => task.status === "completed").length + (grammar && grammar.status === "completed" ? 1 : 0);
       const share = Math.round((doneCount / allTasks) * 100);
@@ -2761,13 +2764,52 @@ html[data-theme='dark'] {
           body: (visiblePlans.length > 1 ? plan.title + ": " : "") + "study day " + (day.index + 1) + ", " + doneCount + " of " + allTasks + " done." });
       }
       if (allDone) {
-        html += '<p class="today-done">All done for today ✓ Study day ' + (day.index + 2) + " opens tomorrow"
-          + " — or whenever you next come back; nothing piles up while you’re away.</p>";
+        html += '<div class="today-done"><p>All done for today ✓ Study day ' + (day.index + 2) + " opens tomorrow"
+          + " — or whenever you next come back; nothing piles up while you’re away.</p>"
+          + '<button class="btn secondary small today-move-on" type="button" data-move-on="' + esc(plan.id) + '">Move on to study day ' + (day.index + 2) + " now</button></div>";
       } else if (day.index >= list.length) {
         html += '<p class="today-note">Every unit is learnt — from here each study day is just the review.</p>';
       }
+      html += runningLow(plan, day, list, grammarNow, date);
       return html + "</div>";
     }
+
+    /* Running out: the plan's new units are nearly all given (the
+       vocabulary's, or the Grammar Practice's). A notice, and a line on the
+       card, once this few are left. */
+    function runningLow(plan, day, list, grammarNow, date) {
+      const learnt = Math.min(day.index, list.length) + (day.complete && day.index < list.length ? 1 : 0);
+      const vocabLeft = Math.max(0, list.length - learnt);
+      const grammarLeft = grammarNow ? grammarNow.left : null;
+      const lowest = Math.min(vocabLeft, grammarLeft === null ? Infinity : grammarLeft);
+      if (lowest > GrammarDrill.RUNNING_LOW) return "";
+      const parts = [plural(vocabLeft, "new vocabulary unit", "new vocabulary units") + " left"];
+      if (grammarLeft !== null) parts.push(plural(grammarLeft, "Grammar Practice unit", "Grammar Practice units") + " left");
+      const body = (lowest === 0 ? "Today’s Tasks has run out of new material" : "Today’s Tasks is running out of new material")
+        + " (" + plan.title + "): " + parts.join(", ") + ". Time to pick the next book or unit list.";
+      adviceNotices.push({ id: "running-low-" + plan.id + "-" + vocabLeft + "-" + grammarLeft, kind: "advice", title: lowest === 0 ? "Out of new material" : "Material running low", body });
+      return '<p class="today-note today-low" role="status">' + esc(body) + "</p>";
+    }
+
+    /* Move on: every task of the day done, open the next study day now. */
+    document.addEventListener("click", event => {
+      const button = event.target && event.target.closest && event.target.closest("[data-move-on]");
+      if (!button) return;
+      const plan = StudyPlan.planById(button.dataset.moveOn);
+      const list = plan && units.get(plan.id);
+      if (!list) return;
+      const repo = StudyPlanStore.open(plan.id);
+      const date = StudyPlan.localDate();
+      const day = StudyPlan.today(StudyPlan.configFor(plan), list.map(unit => unit.id), repo.tasks(), date);
+      const grammarNow = grammarTask(plan, day, list);
+      if (grammarNow && grammarNow.task && grammarNow.task.status !== "completed") return;
+      const mark = StudyPlan.moveOn(day, date);
+      if (!mark) return;
+      button.disabled = true;
+      const result = repo.saveTask(mark.id, mark.record, repo.versionOf(day.tasks[0].record));
+      if (!result.ok) { button.disabled = false; button.textContent = "Couldn’t move on — try again"; return; }
+      paint();
+    });
 
     /* Advice and what's left today, handed to the dashboard's notices. */
     let adviceNotices = [];

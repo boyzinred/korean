@@ -162,7 +162,7 @@
          by question; a retry keeps its question's way round. A word's
          measured answer is recorded with the way it was asked, so only one
          given in 한국어 can raise its star. 0 = never. */
-      flippedShare: 1 / 3,
+      flippedShare: 0.15,
       relearnAfterMisses: null,
       /* groupedReview: false — the older spaced-only review: the selected
          words go round from the rung their tier gives them (reviewStartBox)
@@ -312,7 +312,9 @@
          complete, finished, completedOn, unitsLearnt, unitCount }
      index    the study day (0-based)
      complete both quizzes are done (they stay on show, ticked, until a
-              later date)
+              later date — or until the learner moves on early: a day whose
+              task records carry movedOn opens the next one at once, see
+              moveOn)
      finished there is nothing to schedule (an empty collection)
 
      records  { [task id]: record }, a record being { status, completedOn }
@@ -331,9 +333,22 @@
       if (!complete) return Object.assign(meta, { tasks, complete: false, finished: false });
       const completedOn = tasks.reduce((latest, task) =>
         String(task.record.completedOn || "") > latest ? String(task.record.completedOn || "") : latest, "");
-      /* Finished today (or on a clock ahead of this one): stay on it. */
-      if (sameDayLock && completedOn >= todayDate) return Object.assign(meta, { tasks, complete: true, finished: false, completedOn });
+      /* Finished today (or on a clock ahead of this one): stay on it —
+         unless the learner chose to move on. */
+      const movedOn = tasks.some(task => task.record && task.record.movedOn);
+      if (sameDayLock && completedOn >= todayDate && !movedOn) return Object.assign(meta, { tasks, complete: true, finished: false, completedOn });
     }
+  }
+
+  /* Moving on early: once every task of the day is done, the learner may
+     open the next study day without waiting for tomorrow (the days are
+     study days, not dates). The mark goes on the day's first task record,
+     which syncs like any other. -> the record to save, or null when the day
+     isn't complete. */
+  function moveOn(day, todayDate) {
+    if (!day || !day.complete || day.finished || !day.tasks.length) return null;
+    const first = day.tasks[0];
+    return { id: first.id, record: Object.assign({}, first.record, { movedOn: todayDate }) };
   }
 
   /* A quiz found by id, for opening a finished one's results after its day
@@ -909,7 +924,7 @@
   return {
     DEFAULTS, PLANS, ALGORITHMS,
     configFor, planById, merge, validate, directionFor,
-    dayTasks, taskId, today, findTask, localDate, statusOf,
+    dayTasks, taskId, today, moveOn, findTask, localDate, statusOf,
     reviewHistory, selectReview,
     engine, srs, hierarchy, shuffle
   };
