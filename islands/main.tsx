@@ -9,6 +9,7 @@ import { enhanceQuizzes, watchThrows } from "./quiz-auto";
 import { mountScrollRail } from "./scroll-rail";
 import { applySettings } from "./settings";
 import { watchAnswerSounds } from "./sounds";
+import { tidyMenus } from "./menu-advanced";
 import { enhanceSelects } from "./select";
 import { SiteNav } from "./site-nav";
 import { mountGenericBanks, mountWordBank } from "./wordbank";
@@ -36,6 +37,8 @@ import { mountGenericBanks, mountWordBank } from "./wordbank";
                                     islands/quiz-auto.tsx)
      progress bars                  Kokonut's step rail (islands/progress.tsx)
      .export-md + .export-sep       one Export dropdown (islands/export-menu.tsx)
+     .exercise-menu                 an "Advanced" fold and a "This quiz" list
+                                    of features (islands/menu-advanced.ts)
      main[data-ui-scroll-index]     Scroll Index rail in place of the scroll bar (islands/scroll-rail.tsx)
      #manage-root                   manage-entries.html (islands/manage/)
      #settings-root                 settings.html (islands/settings-app.tsx)
@@ -56,6 +59,8 @@ function titleIcons() {
 
 function enhance() {
   titleIcons();
+  /* First, so the pieces below find the menus' controls where they end up. */
+  tidyMenus();
   enhanceQuizzes();
   wireExportMenus();
   wireHolds();

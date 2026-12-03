@@ -1717,7 +1717,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       <span class="toc-label">Jump to a section</span>
       <div class="toc-grid" id="tocGrid">
         <a class="toc-link" href="#wordbank">Word bank</a>
-        <a class="toc-link" href="#vocabExercise">Vocabulary test</a>
+        <a class="toc-link" href="#vocabTest">Vocabulary test</a>
       </div>
     </nav>
 
@@ -1734,7 +1734,12 @@ html.has-quiz-popout .utility-controls { display: none; }
           <span class="wordbank-count" id="wordbankCount"></span>
         </div>
         <div id="wordbankGroups"></div>
+      </div>
+    </details>
 
+    <details class="section" id="vocabTest" open>
+      <summary>Vocabulary test</summary>
+      <div class="section-body">
         <article class="exercise" id="vocabExercise">
           <div class="exercise-head">
             <div class="exercise-head-copy">
@@ -1779,7 +1784,7 @@ html.has-quiz-popout .utility-controls { display: none; }
               </fieldset>
 
               <div class="exercise-menu-grid">
-                <label>How it repeats
+                <label>Repetition algorithm
                   <select class="menu-run">
                     <option value="regular" selected>Regular &mdash; a fixed number of times</option>
                     <option value="spaced">Spaced &mdash; until each word sticks</option>
@@ -1818,7 +1823,7 @@ html.has-quiz-popout .utility-controls { display: none; }
 
               <label class="exercise-option" style="margin-top:12px;">
                 <input class="menu-repeat" type="checkbox" checked>
-                <span>Repeat a word until I get it right<small>A miss is asked again, answer hidden, until you answer it. The score still counts the first try.</small></span>
+                <span>Repeat a word until I get it right</span>
               </label>
 
               <div class="exercise-menu-actions">

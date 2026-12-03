@@ -381,7 +381,8 @@ function gateStarts() {
       hint.className = "ui-pick-hint";
       hint.setAttribute("role", "status");
       hint.textContent = "Pick what to test to start.";
-      const actions = menu.querySelector(".exercise-menu-actions");
+      /* The start row, not the export row inside Advanced (menu-advanced.ts). */
+      const actions = menu.querySelector(":scope > .exercise-menu-actions") ?? menu.querySelector(".exercise-menu-actions");
       if (actions) actions.insertAdjacentElement("beforebegin", hint);
       else menu.appendChild(hint);
     }

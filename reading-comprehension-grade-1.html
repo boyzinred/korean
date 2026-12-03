@@ -1720,7 +1720,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       <span class="toc-label">Jump to a section</span>
       <div class="toc-grid" id="tocGrid">
         <a class="toc-link" href="#wordbank">Word bank</a>
-        <a class="toc-link" href="#vocabExercise">Vocabulary test</a>
+        <a class="toc-link" href="#vocabTest">Vocabulary test</a>
         <a class="toc-link" href="#grammar">Grammar bank</a>
         <a class="toc-link" href="#exercise">Story exercise</a>
         <a class="toc-link" href="#readingExercise">Reading comprehension</a>
@@ -1741,7 +1741,12 @@ html.has-quiz-popout .utility-controls { display: none; }
           <span class="wordbank-count" id="wordbankCount"></span>
         </div>
         <div id="wordbankGroups"></div>
+      </div>
+    </details>
 
+    <details class="section" id="vocabTest" open>
+      <summary>Vocabulary test</summary>
+      <div class="section-body">
         <article class="exercise" id="vocabExercise">
           <div class="exercise-head">
             <div class="exercise-head-copy">
@@ -1779,7 +1784,7 @@ html.has-quiz-popout .utility-controls { display: none; }
               </fieldset>
 
               <div class="exercise-menu-grid">
-                <label>How it repeats
+                <label>Repetition algorithm
                   <select class="menu-run">
                     <option value="regular" selected>Regular &mdash; a fixed number of times</option>
                     <option value="spaced">Spaced &mdash; until each word sticks</option>
@@ -1815,11 +1820,10 @@ html.has-quiz-popout .utility-controls { display: none; }
                 </fieldset>
               </div>
               <div class="wordbank-count mode-note vocab-mode-note"></div>
-              <p class="wordbank-count">Tick one box on each side for a run that always goes the same way. Tick more than one and the run mixes directions, and every question says which script to answer in.</p>
 
               <label class="exercise-option" style="margin-top:12px;">
                 <input class="menu-repeat" type="checkbox" checked>
-                <span>Repeat a word until I get it right<small>A miss is asked again, answer hidden, until you answer it. The score still counts the first try.</small></span>
+                <span>Repeat a word until I get it right</span>
               </label>
 
               <div class="exercise-menu-actions">
@@ -1838,7 +1842,6 @@ html.has-quiz-popout .utility-controls { display: none; }
                 </select>
               </div>
               <p class="assistant-status vocab-pool-note"></p>
-              <p class="wordbank-count">Typed test: type each answer in the script the question asks for. Handwriting test: write each word in 한국어 with a finger or a pen, reveal the answer, and mark yourself. Speaking test: say each word in 한국어, reveal the answer, and mark yourself. Handwriting and speaking always answer in 한국어, so their questions come from the English or romanization you ticked.</p>
             </div>
 
             <div class="live hidden">
@@ -2034,7 +2037,7 @@ html.has-quiz-popout .utility-controls { display: none; }
               <div class="option-stack">
                 <label class="exercise-option">
                   <input class="menu-timed" type="checkbox">
-                  <span>Timed exercise<small>Adds a countdown clock while you answer.</small></span>
+                  <span>Timed exercise</span>
                 </label>
 
                 <div class="timed-fields hidden">
@@ -2127,7 +2130,6 @@ html.has-quiz-popout .utility-controls { display: none; }
           <div class="exercise-body">
             <div class="exercise-menu">
               <h4>Drill setup</h4>
-              <p>Questions are written fresh from this page&rsquo;s own passages, word bank, and grammar bank, so no two runs ask the same set.</p>
 
               <fieldset class="group-picker">
                 <legend>Passages to draw on</legend>
@@ -2140,7 +2142,6 @@ html.has-quiz-popout .utility-controls { display: none; }
 
               <fieldset class="group-picker hidden" id="drillMixPicker">
                 <legend>How much of each passage</legend>
-                <p class="wordbank-count">Two passages at the same setting split the run down the middle. Pull one down and it asks less of that passage; pull it to zero and the passage sits the run out without being unticked.</p>
                 <div class="mix-grid" id="drillMixGrid"></div>
                 <div class="group-actions">
                   <button class="btn secondary small" type="button" data-drill-mix="even">Even out</button>
@@ -2158,7 +2159,6 @@ html.has-quiz-popout .utility-controls { display: none; }
 
               <fieldset class="group-picker">
                 <legend>Grammar to include</legend>
-                <p class="wordbank-count">Grammar feeds the fill-in-the-blank questions and the &ldquo;which sentence uses this?&rdquo; ones. Untick a point and it never comes up.</p>
                 <div class="group-grid" id="drillGrammarGrid"></div>
                 <div class="group-actions">
                   <button class="btn secondary small" type="button" data-drill-all="grammar">Select all</button>
@@ -2174,7 +2174,6 @@ html.has-quiz-popout .utility-controls { display: none; }
 
               <fieldset class="group-picker">
                 <legend>Words to ask about</legend>
-                <p class="wordbank-count">By their familiarity stars in the word bank. A question about one word &mdash; its meaning, its class, the blank it fills &mdash; only picks words at the ticked levels. Questions about a whole sentence or passage are not affected.</p>
                 <div class="group-grid">
                   <label class="exercise-option"><input class="drill-star" type="checkbox" value="0" checked><span>No star<small>Unfamiliar</small></span></label>
                   <label class="exercise-option"><input class="drill-star" type="checkbox" value="1" checked><span>&#9733;<small>Shaky</small></span></label>
