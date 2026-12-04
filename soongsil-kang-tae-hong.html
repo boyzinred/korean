@@ -2438,14 +2438,16 @@ html.has-quiz-popout .utility-controls { display: none; }
 
     /* -----------------------------------------------------------------------
        WORD BANK TABLES
-       Two ways of grouping: one group per recap question, in the recap's
-       order, then Finals and Top 150 Words; or by week, where the whole recap
-       is the one "Midterm" week, followed by Finals and Top 150 Words.
+       Two ways of grouping: by section (the default), where the whole recap
+       is one "Midterm" group, followed by Finals and Top 150 Words; or one
+       group per recap question, in the recap's order, then Finals and Top 150.
     ----------------------------------------------------------------------- */
     /* review-bank:start — progress-review.html reads this block; keep it free of the DOM */
-    const REF_MODES = ["category", "week"];
-    const REF_MODE_LABELS = { category: "Category", week: "Week" };
-    const REF_MODE_KEY = "korean.kangWordBankMode";
+    const REF_MODES = ["week", "category"];
+    const REF_MODE_LABELS = { week: "Section", category: "Category" };
+    /* A new key, so Section is the default even where Category was saved
+       back when it was the default. */
+    const REF_MODE_KEY = "korean.kangWordBankMode.v2";
     const REF_BLUR_KEY = "korean.kangWordBankBlur";
 
     const BANK_WORDS = WORDS;
@@ -2484,8 +2486,8 @@ html.has-quiz-popout .utility-controls { display: none; }
     let refMode = (() => {
       try {
         const saved = localStorage.getItem(REF_MODE_KEY);
-        return REF_MODES.indexOf(saved) >= 0 ? saved : "category";
-      } catch (_) { return "category"; }
+        return REF_MODES.indexOf(saved) >= 0 ? saved : "week";
+      } catch (_) { return "week"; }
     })();
 
     let refBlur = (() => {
@@ -3181,7 +3183,7 @@ html.has-quiz-popout .utility-controls { display: none; }
           : "Tick at least one familiarity level.";
     }
 
-    /* The test starts grouped by week (Midterm, Finals, Top 150), whatever
+    /* The test starts grouped by section (Midterm, Finals, Top 150), whatever
        the word bank above is grouped by. */
     let testMode = "week";
 
