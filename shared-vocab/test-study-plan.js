@@ -1236,5 +1236,49 @@ test("answers are checked the review page's way", () => {
   assert(!check.check(word, dir, ""));
 });
 
+/* =========================================================================
+   The Ordered repetition mode (ordered-session.js): Part 1 on its own
+   ========================================================================= */
+section("Ordered repetition mode");
+
+const OrderedSession = require("./ordered-session.js");
+
+test("its groups are the Comprehensive Quiz's, range for range", () => {
+  for (const n of [1, 3, 5, 12, 37, 43, 50, 56, 63, 200]) {
+    assert.deepStrictEqual(OrderedSession.hierarchy(n, 5), StudyPlan.hierarchy(n, 5), n + " words");
+  }
+});
+
+/* Drives both engines with the same answers and checks they ask the same
+   word every time. */
+test("it asks what Part 1 asks, miss for miss", () => {
+  const n = 23;
+  const words = ids(n);
+  const run = StudyPlan.engine.create("comprehensive", words, GROUPS_ONLY);
+  const session = OrderedSession.create({ items: words.map(id => ({ id, item: id })) });
+  let k = 0;
+  while (!run.done) {
+    const now = StudyPlan.engine.current(run);
+    assert.strictEqual(session.next().id, now.id, "question " + k);
+    const right = k > 150 || k % 4 !== 0;
+    const finishes = session.finishes(right);
+    StudyPlan.engine.answer(run, GROUPS_ONLY, right ? "s" : "f", 1000);
+    session.grade(right);
+    assert.strictEqual(finishes, run.done, "knows its last question");
+    k += 1;
+    assert(k < 5000, "runs away");
+  }
+  assert.strictEqual(session.next(), null);
+  assert(session.stats().done);
+});
+
+test("a clean run is every group once", () => {
+  const session = OrderedSession.create({ items: ids(20).map(id => ({ id, item: id })) });
+  let asked = 0;
+  while (session.next()) { session.grade(true); asked += 1; }
+  assert.strictEqual(asked, OrderedSession.shortestRun(20));
+  assert.strictEqual(asked, 5 * 4 + 10 * 2 + 20);
+});
+
 console.log("\n" + passed + " passed" + (failures.length ? ", " + failures.length + " failed" : ""));
 if (failures.length) process.exit(1);

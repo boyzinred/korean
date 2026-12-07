@@ -2201,6 +2201,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   <script src="./shared-vocab/topik-i-notes.js?v=1.0.0"></script>
   <script src="./shared-vocab/topik-i-expressions.js?v=1.0.0"></script>
   <script src="./shared-vocab/spaced-session.js?v=1.3.0"></script>
+  <script src="./shared-vocab/ordered-session.js?v=1.0.0"></script>
   <script src="./shared-vocab/handwriting-pad.js?v=1.1.0"></script>
   <script src="./shared-vocab/quiz-popout.js?v=1.3.0"></script>
   <script src="./shared-vocab/drill-passages-topik-i.js?v=1.0.0"></script>
@@ -3385,7 +3386,8 @@ html.has-quiz-popout .utility-controls { display: none; }
           ${familiarityBlock(id)}
           <div class="exercise-menu-grid">
             <label>Repetition algorithm<select id="menu-mode-${id}">
-              <option value="regular">Regular — a fixed number of times</option>
+              <option value="regular">Random — a fixed number of times, shuffled</option>
+              <option value="ordered">Ordered — in order, five words at a time</option>
               <option value="spaced">Spaced — until each word sticks</option>
             </select></label>
             <label>Repetitions<select id="menu-multiplier-${id}">${[1, 2, 3, 4, 5].map(n => `<option value="${n}">${n}× each word</option>`).join("")}</select></label>
@@ -3495,7 +3497,8 @@ html.has-quiz-popout .utility-controls { display: none; }
     }
 
     const runMode = exerciseId =>
-      document.getElementById(`menu-mode-${exerciseId}`)?.value === "spaced" ? "spaced" : "regular";
+      ["spaced", "ordered"].includes(document.getElementById(`menu-mode-${exerciseId}`)?.value)
+        ? document.getElementById(`menu-mode-${exerciseId}`).value : "regular";
 
     // Where a word joins the ladder, and so how much of a run it costs: three
     // right answers for one you have never carried, two once it has been
@@ -3513,15 +3516,26 @@ html.has-quiz-popout .utility-controls { display: none; }
     // again on the spot is the opposite of spacing it.
     function paintModeNote(exerciseId) {
       const spaced = runMode(exerciseId) === "spaced";
+      // Spaced and Ordered decide for themselves how often a word comes back.
+      const fixedLength = runMode(exerciseId) !== "regular";
       const note = document.getElementById(`menu-mode-note-${exerciseId}`);
       const multiplier = document.getElementById(`menu-multiplier-${exerciseId}`);
       const repeat = document.getElementById(`menu-repeat-${exerciseId}`);
       if (!note) return;
       [multiplier, repeat].forEach(control => {
         if (!control) return;
-        control.disabled = spaced;
-        control.closest("label").style.opacity = spaced ? ".45" : "";
+        control.disabled = fixedLength;
+        control.closest("label").style.opacity = fixedLength ? ".45" : "";
       });
+      if (runMode(exerciseId) === "ordered") {
+        note.innerHTML = `<ul>
+            <li>The words go in their own order, five at a time, and groups join as they are passed: 1–5, 6–10, then 1–10, and so on up to the whole selection.</li>
+            <li>A group passes once one attempt at it is all right. A miss shows the answer and starts the group again — a big group from the start of the missed word's five-word stretch.</li>
+            <li>This is Part 1 of Today's Tasks' Comprehensive Quiz. Stars follow the other runs' rules and are shown at the end to confirm or reject.</li>
+            <li>Repetitions and the retry switch sit this one out.</li>
+          </ul>`;
+        return;
+      }
       note.innerHTML = spaced
         ? `<ul>
             <li>Three right answers and a word leaves the run; each one sends it further back in the queue.</li>
@@ -3556,6 +3570,11 @@ html.has-quiz-popout .utility-controls { display: none; }
       // floor — what it costs with nothing going wrong — rather than a total
       // it cannot know.
       const sampled = cap > 0 && words.length > cap ? ` · sampled from ${words.length}` : "";
+      if (runMode(exerciseId) === "ordered") {
+        const floor = window.OrderedSession.shortestRun(used);
+        target.textContent = `${used} item${used === 1 ? "" : "s"} selected · ${floor} questions at best, in order, more for anything you miss${sampled}${note}`;
+        return;
+      }
       if (runMode(exerciseId) === "spaced") {
         const floor = shortestSpacedRun(cap > 0 ? words.slice(0, cap) : words);
         target.textContent = `${used} item${used === 1 ? "" : "s"} selected · ${floor} questions at best, more for anything you miss${sampled}${note}`;
@@ -3674,7 +3693,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       if (cap > 0 && words.length > cap) words = words.slice(0, cap);
 
       const mode = runMode(exerciseId);
-      const multiplier = mode === "spaced"
+      const multiplier = mode !== "regular"
         ? 1
         : Math.max(1, Number(document.getElementById(`menu-multiplier-${exerciseId}`).value) || 1);
       const pool = [];
@@ -3758,6 +3777,14 @@ html.has-quiz-popout .utility-controls { display: none; }
         state.pending = null;
       }
 
+      if (mode === "ordered") {
+        // Part 1 of the Comprehensive Quiz: the words in their own order, five
+        // at a time, built up into ever larger groups (ordered-session.js).
+        state.ordered = window.OrderedSession.create({ items: words.map(item => ({ id: item.id, item })) });
+        state.card = null;
+        state.pending = null;
+      }
+
       STATES.set(exerciseId, state);
       if (window.KoreanStudy) window.KoreanStudy.start(state);
 
@@ -3789,16 +3816,16 @@ html.has-quiz-popout .utility-controls { display: none; }
     // What is on the screen: the next card in a spaced run, or the question at
     // the index in a regular one.
     function currentItem(state) {
-      if (state.mode === "spaced") return state.card ? state.card.item : null;
+      if (state.mode !== "regular") return state.card ? state.card.item : null;
       return state.questions[state.index];
     }
 
     function showQuestion(exerciseId, isRetry = false) {
       const state = STATES.get(exerciseId);
       if (!state || state.finished) return;
-      if (state.mode === "spaced") {
+      if (state.mode !== "regular") {
         if (!isRetry) {
-          state.card = state.session.next();
+          state.card = state.mode === "ordered" ? state.ordered.next() : state.session.next();
           if (!state.card) { finish(exerciseId, "Completed"); return; }
           // A spaced run draws its direction per question the way a mixed
           // regular run does, so a word is not always asked the same way round.
@@ -3844,6 +3871,17 @@ html.has-quiz-popout .utility-controls { display: none; }
       const bar = document.getElementById(`progress-${exerciseId}`);
       bar.style.width = `${percent}%`;
       bar.parentElement.setAttribute("aria-valuenow", String(Math.round(percent)));
+      // An ordered run counts groups: where it is in the build-up and which
+      // attempt at the group this is.
+      if (state.mode === "ordered") {
+        const o = state.ordered.stats();
+        document.getElementById(`question-number-${exerciseId}`).textContent =
+          `Group ${o.group} of ${o.groups} · words ${o.from}–${o.to} · word ${o.position} of ${o.size}`
+          + (o.attempt > 1 ? ` · attempt ${o.attempt}` : "");
+        const done = o.groups ? (o.passed / o.groups) * 100 : 100;
+        bar.style.width = `${done}%`;
+        bar.parentElement.setAttribute("aria-valuenow", String(Math.round(done)));
+      }
       document.getElementById(`prompt-label-${exerciseId}`).textContent = modeLabel(state.questionMode);
       document.getElementById(`prompt-${exerciseId}`).textContent = displayValue(item, state.questionMode);
       document.getElementById(`answer-mode-${exerciseId}`).innerHTML =
@@ -4076,7 +4114,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         correct, attempt: state.currentAttempts.length, given: userAnswer,
         mode: state.kind,
         dir: STUDY_LANG[state.questionMode] + ">" + STUDY_LANG[state.answerMode],
-        run: state.mode === "spaced" ? "spaced" : (state.repeatWrong ? "repeat" : "regular"),
+        run: state.mode !== "regular" ? state.mode : (state.repeatWrong ? "repeat" : "regular"),
         extra: { exercise: exerciseId }
       }) : null;
 
@@ -4101,7 +4139,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         }
       }
 
-      if (state.mode === "spaced") state.pending = correct;
+      if (state.mode !== "regular") state.pending = correct;
 
       document.getElementById(`score-${exerciseId}`).textContent = `Score: ${state.score}`;
       const input = document.getElementById(`input-${exerciseId}`);
@@ -4110,7 +4148,9 @@ html.has-quiz-popout .utility-controls { display: none; }
       const next = document.querySelector(`[data-next="${exerciseId}"]`);
       // In a spaced run the last question is the one that takes the last word
       // off the top, which is knowable a moment before the ladder is told.
-      const lastOne = state.mode === "spaced"
+      const lastOne = state.mode === "ordered"
+        ? state.ordered.finishes(correct)
+        : state.mode === "spaced"
         ? correct && state.session.stats().live === 1 && state.card.box + 1 >= SPACED_RUNGS
         : state.index === state.questions.length - 1;
       next.textContent = state.retryCurrent ? "Retry question" : (lastOne ? "Finish" : "Next");
@@ -4154,7 +4194,9 @@ html.has-quiz-popout .utility-controls { display: none; }
         const tally = tallies.get(result.id) || { item: result.item, clean: true, solved: true, produced: false };
         const right = result.correct || result.masteredAfterRetry;
         if (!result.correct) tally.clean = false;
-        if (!right) tally.solved = false;
+        // An ordered run asks a missed word again until it goes right, so
+        // whether it came good is its last answer.
+        tally.solved = state.mode === "ordered" ? right : tally.solved && right;
         if (right && result.answerMode === "korean") tally.produced = true;
         tallies.set(result.id, tally);
       });
@@ -4232,7 +4274,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       if (window.KoreanStudy) window.KoreanStudy.amend(state.logId, { correct: true, overridden: true });
       // The ladder has not been told anything yet, so it hears the corrected
       // verdict rather than the checker's.
-      if (state.mode === "spaced") state.pending = true;
+      if (state.mode !== "regular") state.pending = true;
       state.score += 1;
       document.getElementById(`score-${exerciseId}`).textContent = `Score: ${state.score}`;
       advance(exerciseId);
@@ -4244,6 +4286,11 @@ html.has-quiz-popout .utility-controls { display: none; }
       if (state.retryCurrent) { showQuestion(exerciseId, true); return; }
       // A spaced run ends when the queue does, which showQuestion finds out by
       // asking for a card and being handed nothing.
+      if (state.mode === "ordered") {
+        if (state.pending !== null) { state.ordered.grade(state.pending); state.pending = null; }
+        showQuestion(exerciseId);
+        return;
+      }
       if (state.mode === "spaced") {
         if (state.pending !== null) gradeCard(state, state.pending);
         showQuestion(exerciseId);
@@ -4290,7 +4337,9 @@ html.has-quiz-popout .utility-controls { display: none; }
       const stats = state.mode === "spaced" ? state.session.stats() : null;
       const tail = stats
         ? `${stats.retired} of ${stats.total} words carried through in ${stats.asked} question${stats.asked === 1 ? "" : "s"} · ${directionLabel(state)}`
-        : `${answered} of ${state.questions.length} questions completed · ${directionLabel(state)}`;
+        : state.mode === "ordered"
+          ? `${state.ordered.stats().passed} of ${state.ordered.stats().groups} groups passed in ${answered} question${answered === 1 ? "" : "s"} · ${directionLabel(state)}`
+          : `${answered} of ${state.questions.length} questions completed · ${directionLabel(state)}`;
       document.getElementById(`final-score-${exerciseId}`).innerHTML = answered
         ? `First-try score <strong>${state.score} / ${answered}</strong><span class="finish-sub">${esc(tail)}</span>`
         : "No questions were answered.";

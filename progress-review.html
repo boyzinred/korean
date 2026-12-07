@@ -1740,7 +1740,8 @@ html.has-quiz-popout .utility-controls { display: none; }
                 </label>
                 <label>Repetition algorithm
                   <select class="menu-run">
-                    <option value="regular">Regular &mdash; a fixed number of times</option>
+                    <option value="regular">Random &mdash; a fixed number of times, shuffled</option>
+                    <option value="ordered">Ordered &mdash; in order, five words at a time</option>
                     <option value="spaced" selected>Spaced &mdash; until each word sticks</option>
                   </select>
                 </label>
@@ -1839,6 +1840,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   </div>
 
   <script src="./shared-vocab/spaced-session.js?v=1.3.0"></script>
+  <script src="./shared-vocab/ordered-session.js?v=1.0.0"></script>
   <script src="./shared-vocab/handwriting-pad.js?v=1.1.0"></script>
   <script src="./shared-vocab/quiz-popout.js?v=1.3.0"></script>
   <script src="./shared-vocab/review-banks.js?v=1.4.0"></script>
@@ -2244,7 +2246,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         groups: BANKS.flatMap(bank => pickedGroups(bank).map(group => bank.id + "::" + group.id)),
         stars: tickedStars(vEl),
         limit: Math.max(0, Number($v(".menu-limit").value) || 0),
-        run: $v(".menu-run").value === "spaced" ? "spaced" : "regular",
+        run: ["spaced", "ordered"].includes($v(".menu-run").value) ? $v(".menu-run").value : "regular",
         repeat: $v(".menu-repeat").checked,
         mode: "typed",
         passes: Math.max(1, Math.min(5, Number($v(".menu-passes").value) || 1)),
@@ -2377,7 +2379,9 @@ html.has-quiz-popout .utility-controls { display: none; }
         const tally = tallies.get(entry.id) || { entry, clean: true, solved: true, produced: false };
         const right = result.correct || result.solved;
         if (!result.correct) tally.clean = false;
-        if (!right) tally.solved = false;
+        /* An ordered run asks a missed word again until it goes right, so
+        whether it came good is its last answer. */
+        tally.solved = vocabState.run === "ordered" ? right : tally.solved && right;
         if (right && vocabState.directions[index].answerLang === "ko") tally.produced = true;
         tallies.set(entry.id, tally);
       });
@@ -2422,6 +2426,30 @@ html.has-quiz-popout .utility-controls { display: none; }
       return out;
     }
 
+    /* ---- the ordered run ---------------------------------------------------
+       Part 1 of Today's Tasks' Comprehensive Quiz on its own: the selection in
+       its own order, five words at a time, merged into ever larger groups as
+       each is passed, a miss starting the group (or its five-word stretch)
+       again. The queue is shared-vocab/ordered-session.js; like a spaced run
+       the word list grows one question at a time, and the verdict waits until
+       the question is left so Count as correct can still change it.
+    ----------------------------------------------------------------------- */
+    function queueOrderedQuestion() {
+      const card = vocabState.ordered.next();
+      if (!card) return false;
+      vocabState.words.push(card.item);
+      vocabState.directions.push(pickDirection(vocabState.settings));
+      vocabState.results.push(null);
+      vocabState.attempts.push(0);
+      vocabState.i = vocabState.words.length - 1;
+      return true;
+    }
+
+    function gradeOrderedCard(correct) {
+      vocabState.pending = null;
+      vocabState.ordered.grade(correct);
+    }
+
     function vocabPool(settings) {
       const pool = pickedPool(settings);
       return settings.limit ? weakestFirst(pool).slice(0, settings.limit) : pool;
@@ -2429,10 +2457,21 @@ html.has-quiz-popout .utility-controls { display: none; }
 
     function paintVocabModeNote(settings) {
       const spaced = settings.run === "spaced";
+      /* Spaced and Ordered decide for themselves how often a word comes back. */
+      const fixedLength = settings.run !== "regular";
       [$v(".menu-passes"), $v(".menu-repeat")].forEach(control => {
-        control.disabled = spaced;
-        control.closest("label").style.opacity = spaced ? ".45" : "";
+        control.disabled = fixedLength;
+        control.closest("label").style.opacity = fixedLength ? ".45" : "";
       });
+      if (settings.run === "ordered") {
+        $v(".vocab-mode-note").innerHTML = "<ul>"
+          + "<li>The words go in their own order, five at a time, and groups join as they are passed: 1–5, 6–10, then 1–10, and so on up to the whole selection.</li>"
+          + "<li>A group passes once one attempt at it is all right. A miss shows the answer and starts the group again — a big group from the start of the missed word's five-word stretch.</li>"
+          + "<li>This is Part 1 of Today's Tasks' Comprehensive Quiz. Stars follow the other runs' rules and are shown at the end to confirm or reject.</li>"
+          + "<li>Length and the retry switch sit this one out.</li>"
+          + "</ul>";
+        return;
+      }
       $v(".vocab-mode-note").innerHTML = spaced
         ? "<ul>"
           + "<li>Three right answers and a word leaves the run; each one sends it further back in the queue.</li>"
@@ -2466,7 +2505,9 @@ html.has-quiz-popout .utility-controls { display: none; }
       const size = pool.length;
       const pages = new Set(pool.map(entry => entry.bank.id)).size;
       const mixed = settings.promptLangs.length > 1 || settings.answerLangs.length > 1;
-      const length = settings.run === "spaced"
+      const length = settings.run === "ordered"
+        ? ", " + window.OrderedSession.shortestRun(pool.length) + " questions at best, in order, more for anything you miss"
+        : settings.run === "spaced"
         ? ", " + shortestSpacedRun(pool) + " questions at best, more for anything you miss"
         : (settings.passes > 1
             ? ", asked " + settings.passes + " times each — "
@@ -2488,7 +2529,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       if ([...$v(".menu-limit").options].some(option => option.value === String(setup.limit))) {
         $v(".menu-limit").value = String(setup.limit);
       }
-      $v(".menu-run").value = setup.run === "regular" ? "regular" : "spaced";
+      $v(".menu-run").value = ["regular", "ordered"].includes(setup.run) ? setup.run : "spaced";
     }
 
     function buildVocabTest() {
@@ -2587,7 +2628,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         return;
       }
       const spaced = settings.run === "spaced";
-      const picked = spaced ? [] : buildRun(pool, settings.passes);
+      const picked = settings.run !== "regular" ? [] : buildRun(pool, settings.passes);
       vocabState = {
         settings,
         kind,
@@ -2613,6 +2654,13 @@ html.has-quiz-popout .utility-controls { display: none; }
         vocabState.card = null;
         vocabState.pending = null;
         if (!queueSpacedQuestion()) { paintPoolNote(); return; }
+      }
+      if (settings.run === "ordered") {
+        vocabState.ordered = window.OrderedSession.create({
+          items: pool.map(entry => ({ id: entry.id, item: entry }))
+        });
+        vocabState.pending = null;
+        if (!queueOrderedQuestion()) { paintPoolNote(); return; }
       }
       if (window.KoreanStudy) window.KoreanStudy.start(vocabState);
       $v(".exercise-menu").classList.add("hidden");
@@ -2664,6 +2712,18 @@ html.has-quiz-popout .utility-controls { display: none; }
       progress.firstElementChild.style.width = percent + "%";
       progress.setAttribute("aria-valuemax", stats ? "100" : String(vocabState.words.length));
       progress.setAttribute("aria-valuenow", String(stats ? percent : vocabState.i));
+
+      /* An ordered run counts groups: where it is in the build-up and which
+         attempt at the group this is. */
+      if (vocabState.run === "ordered") {
+        const o = vocabState.ordered.stats();
+        $v(".count").textContent = "Group " + o.group + " of " + o.groups + " · words " + o.from + "–" + o.to
+          + " · word " + o.position + " of " + o.size + (o.attempt > 1 ? " · attempt " + o.attempt : "");
+        const percent = o.groups ? Math.round((o.passed / o.groups) * 100) : 100;
+        progress.firstElementChild.style.width = percent + "%";
+        progress.setAttribute("aria-valuemax", "100");
+        progress.setAttribute("aria-valuenow", String(percent));
+      }
 
       $v(".prompt-label").textContent = (settings.mode === "handwriting" ? "Write the answer"
         : settings.mode === "speaking" ? "Say the answer" : "Type the answer")
@@ -2833,7 +2893,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         page: entry.bank.id, exercise: "review", item: entry.wordId, ko: entry.ko, en: entry.en,
         correct, attempt: attempts, given, mode: settings.mode,
         dir: direction ? direction.promptLang + ">" + direction.answerLang : "",
-        run: vocabState.run === "spaced" ? "spaced" : (settings.repeat ? "repeat" : "regular")
+        run: vocabState.run !== "regular" ? vocabState.run : (settings.repeat ? "repeat" : "regular")
       }) : null;
       if (!vocabState.results[vocabState.i]) {
         vocabState.results[vocabState.i] = { correct, given: given || "" };
@@ -2841,11 +2901,11 @@ html.has-quiz-popout .utility-controls { display: none; }
         vocabState.results[vocabState.i].solved = true;
       }
 
-      if (vocabState.run === "spaced") vocabState.pending = correct;
+      if (vocabState.run !== "regular") vocabState.pending = correct;
 
       /* Read live, so the quiz's gear can turn three tries on or off mid-run. */
       const repeatBox = $v(".menu-repeat");
-      const retry = Boolean(repeatBox ? repeatBox.checked : settings.repeat) && vocabState.run !== "spaced" && !correct;
+      const retry = Boolean(repeatBox ? repeatBox.checked : settings.repeat) && vocabState.run === "regular" && !correct;
       vocabState.retry = retry;
       /* I don't know (an empty typed answer) shows the answer at once. */
       const settle = correct || !retry || attempts >= 3 || (settings.mode === "typed" && !given);
@@ -2890,7 +2950,7 @@ html.has-quiz-popout .utility-controls { display: none; }
           result.selfMarked = true;
           if (window.KoreanStudy) window.KoreanStudy.amend(vocabState.logId, { correct: true, overridden: true });
           vocabState.retry = false;
-          if (vocabState.run === "spaced") vocabState.pending = true;
+          if (vocabState.run !== "regular") vocabState.pending = true;
           paintVocabScore();
           nextVocabQuestion();
         });
@@ -2898,7 +2958,9 @@ html.has-quiz-popout .utility-controls { display: none; }
 
       const next = $v(".next");
       next.classList.remove("hidden");
-      const lastQuestion = vocabState.run === "spaced"
+      const lastQuestion = vocabState.run === "ordered"
+        ? vocabState.ordered.finishes(correct)
+        : vocabState.run === "spaced"
         ? correct && vocabState.session.stats().live === 1
           && vocabState.card && vocabState.card.box + 1 >= SPACED_RUNGS
         : vocabState.i + 1 >= vocabState.words.length;
@@ -2908,7 +2970,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       next.focus({ preventScroll: true });
       next.scrollIntoView({ block: "nearest" });
 
-      if (!retry && vocabState.run !== "spaced") {
+      if (!retry && vocabState.run === "regular") {
         const progress = $v(".progress");
         progress.firstElementChild.style.width =
           Math.round(((vocabState.i + 1) / vocabState.words.length) * 100) + "%";
@@ -2920,6 +2982,12 @@ html.has-quiz-popout .utility-controls { display: none; }
     function nextVocabQuestion() {
       if (vocabState.retry) {
         vocabState.retry = false;
+        showVocabQuestion();
+        return;
+      }
+      if (vocabState.run === "ordered") {
+        if (vocabState.pending !== null) gradeOrderedCard(vocabState.pending);
+        if (!queueOrderedQuestion()) { finishVocabTest(""); return; }
         showVocabQuestion();
         return;
       }
