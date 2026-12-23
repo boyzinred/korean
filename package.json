@@ -5,7 +5,7 @@
   "description": "React islands (Kokonut UI / shadcn) mounted into the site's static pages. Builds to assets/ui/.",
   "scripts": {
     "build": "vite build",
-    "dev": "vite build --watch",
+    "dev": "node scripts/dev.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

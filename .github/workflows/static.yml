@@ -50,7 +50,7 @@ jobs:
           mkdir _site
           rsync -a ./ _site/ \
             --exclude _site --exclude .git --exclude .github --exclude node_modules \
-            --exclude islands --exclude components --exclude lib \
+            --exclude islands --exclude components --exclude lib --exclude scripts \
             --exclude package.json --exclude package-lock.json --exclude tsconfig.json \
             --exclude vite.config.mts --exclude components.json --exclude graphify-out
           # The bundle keeps its name from build to build, so the pages ask
