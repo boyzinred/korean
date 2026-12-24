@@ -61,6 +61,8 @@
   const SHADOW_KEY = "korean.cloudSync.shadow.v1";
   const CURSOR_KEY = "korean.cloudSync.cursor.v1";
   const LAST_SYNC_KEY = "korean.cloudSync.last.v1";
+  const USER_KEY = "korean.cloudSync.user.v1";
+  const ADMIN_EMAIL = "admin@example.com";
   const PAGE_SIZE = 1000;
   const PUSH_CHUNK = 500;
 
@@ -123,11 +125,38 @@
      sb-<project ref>-auth-token, which is how a page knows without loading it. */
   let clientPromise = null;
 
-  function hasSavedSession() {
+  function savedToken() {
     try {
       const ref = new URL(config.url).hostname.split(".")[0];
-      return Boolean(nativeGet.call(localStorage, "sb-" + ref + "-auth-token"));
-    } catch (_) { return false; }
+      return JSON.parse(nativeGet.call(localStorage, "sb-" + ref + "-auth-token") || "null");
+    } catch (_) { return null; }
+  }
+
+  function hasSavedSession() {
+    return Boolean(savedToken());
+  }
+
+  function isAdmin() {
+    const tok = savedToken();
+    const email = tok && tok.user && tok.user.email ? String(tok.user.email).toLowerCase() : "";
+    return email === ADMIN_EMAIL;
+  }
+
+  /* Clear all per-account progress and sync state from this browser so
+     switching between profiles (e.g. Rio <-> Admin) never leaks stars,
+     Today's Tasks, bank edits, or the profile name into the other account. */
+  function clearAccountData() {
+    const drop = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (isSynced(key) || (typeof key === "string" && key.startsWith("korean.studyPlanUnits:"))) {
+        drop.push(key);
+      }
+    }
+    drop.forEach(key => { try { nativeRemove.call(localStorage, key); } catch (_) {} });
+    [SHADOW_KEY, CURSOR_KEY, LAST_SYNC_KEY].forEach(key => {
+      try { nativeRemove.call(localStorage, key); } catch (_) {}
+    });
   }
 
   /* The private pages (the TOPIK II section and the Complete Guide to the
@@ -140,13 +169,7 @@
     if (!configured || !hasSavedSession()) return false;
     const prefs = load("korean.dashboard.v1", {}) || {};
     if (typeof prefs.name === "string" && PRIVATE_NAMES.has(prefs.name.trim().toLowerCase())) return true;
-    try {
-      const ref = new URL(config.url).hostname.split(".")[0];
-      const tok = JSON.parse(nativeGet.call(localStorage, "sb-" + ref + "-auth-token") || "null");
-      const email = tok && tok.user && tok.user.email ? String(tok.user.email).toLowerCase() : "";
-      if (email === "admin@example.com") return true;
-    } catch (_) {}
-    return false;
+    return isAdmin();
   }
 
   function client() {
@@ -375,18 +398,47 @@
     const password = String(passcode || "");
     let lastError = null;
     for (const email of emails) {
-      const { error } = await supa.auth.signInWithPassword({ email, password });
+      const { data, error } = await supa.auth.signInWithPassword({ email, password });
       if (!error) {
-        if (email === "admin@example.com") {
-          const prefs = load("korean.dashboard.v1", {}) || {};
-          if (!prefs.name) save("korean.dashboard.v1", Object.assign({}, prefs, { name: "Admin" }));
+        const uid = data && data.user && data.user.id ? data.user.id : "";
+        const prevUid = load(USER_KEY, "");
+        if ((prevUid && uid && prevUid !== uid) || (!prevUid && email === ADMIN_EMAIL)) {
+          clearAccountData();
         }
+        if (uid) save(USER_KEY, uid);
         await syncNow();
+        if (email === ADMIN_EMAIL) {
+          const prefs = load("korean.dashboard.v1", {}) || {};
+          if (!prefs.name) {
+            save("korean.dashboard.v1", Object.assign({}, prefs, { name: "Admin" }));
+            await syncNow();
+          }
+        }
         return;
       }
       lastError = error;
     }
     throw lastError;
+  }
+
+  /* Wipe the dev Admin account's cloud and local progress back to a fresh
+     start with name "Admin". Refuses to run for any other account. */
+  async function resetAccount() {
+    if (!configured) return;
+    const current = await session();
+    if (!current || String(current.user.email || "").toLowerCase() !== ADMIN_EMAIL) {
+      throw new Error("Reset is only available on the Admin dev profile.");
+    }
+    const supa = await client();
+    const uid = current.user.id;
+    const delProgress = await supa.from(TABLE).delete().eq("user_id", uid);
+    if (delProgress.error) throw delProgress.error;
+    const delEvents = await supa.from("study_events").delete().eq("user_id", uid);
+    if (delEvents.error) throw delEvents.error;
+    clearAccountData();
+    save(USER_KEY, uid);
+    save("korean.dashboard.v1", { name: "Admin" });
+    await syncNow();
   }
 
   async function signOut() {
@@ -398,6 +450,7 @@
 
   window.KoreanCloud = {
     configured, signIn, signOut, syncNow, session, client, hasSavedSession, privateAccess,
+    isAdmin, resetAccount,
     status: () => status
   };
 
@@ -408,6 +461,8 @@
   function start() {
     if (!configured) { paintStatus("off", "Sign in"); return; }
     if (!hasSavedSession()) { paintStatus("signed-out", "Sign in"); return; }
+    const tok = savedToken();
+    if (!load(USER_KEY, "") && tok && tok.user && tok.user.id) save(USER_KEY, tok.user.id);
     paintSignedIn();
     syncNow();
   }
