@@ -54,6 +54,11 @@
       fields: [ko, en, { key: "sentence", label: "Example sentence", lang: "ko" }],
       reset: { sentence: "", shown: "", usage: "" }
     },
+    "moon-korean": {
+      noun: "word",
+      fields: [ko, en, { key: "sentence", label: "Example sentence", lang: "ko" }],
+      reset: { sentence: "", shown: "", usage: "" }
+    },
     moon: {
       noun: "word",
       fields: [ko, en],

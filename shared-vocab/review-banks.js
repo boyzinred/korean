@@ -122,6 +122,15 @@
       word: word => Object.assign(plain(word), { usage: word.sentence || "" })
     },
     {
+      id: "moon-korean",
+      title: "문 Korean",
+      href: "moon-korean.html",
+      starKey: "koreanMoonKoreanFamiliarity:v1",
+      exports: STANDARD,
+      shape: standard,
+      word: word => Object.assign(plain(word), { usage: word.sentence || "" })
+    },
+    {
       id: "moon",
       title: "문지현",
       href: "soongsil-moon-ji-hyeon.html",
