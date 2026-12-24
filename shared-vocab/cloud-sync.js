@@ -131,15 +131,22 @@
   }
 
   /* The private pages (the TOPIK II section and the Complete Guide to the
-     TOPIK I pages) are for one person only. This hides them from the home
-     page, the dashboard and the review and sends anyone else away from
+     TOPIK I pages) are for authorized profiles only. This hides them from the
+     home page, the dashboard and the review and sends anyone else away from
      them; it does not encrypt them, so it keeps them out of sight rather
      than secret. */
-  const PRIVATE_NAME = "rio";
+  const PRIVATE_NAMES = new Set(["rio", "admin"]);
   function privateAccess() {
     if (!configured || !hasSavedSession()) return false;
     const prefs = load("korean.dashboard.v1", {}) || {};
-    return typeof prefs.name === "string" && prefs.name.trim().toLowerCase() === PRIVATE_NAME;
+    if (typeof prefs.name === "string" && PRIVATE_NAMES.has(prefs.name.trim().toLowerCase())) return true;
+    try {
+      const ref = new URL(config.url).hostname.split(".")[0];
+      const tok = JSON.parse(nativeGet.call(localStorage, "sb-" + ref + "-auth-token") || "null");
+      const email = tok && tok.user && tok.user.email ? String(tok.user.email).toLowerCase() : "";
+      if (email === "admin@example.com") return true;
+    } catch (_) {}
+    return false;
   }
 
   function client() {
@@ -362,9 +369,24 @@
   /* ---- signing in and out ------------------------------------------------ */
   async function signIn(passcode) {
     const supa = await client();
-    const { error } = await supa.auth.signInWithPassword({ email: config.email, password: String(passcode || "") });
-    if (error) throw error;
-    await syncNow();
+    const emails = Array.isArray(config.accounts) && config.accounts.length
+      ? config.accounts
+      : [config.email];
+    const password = String(passcode || "");
+    let lastError = null;
+    for (const email of emails) {
+      const { error } = await supa.auth.signInWithPassword({ email, password });
+      if (!error) {
+        if (email === "admin@example.com") {
+          const prefs = load("korean.dashboard.v1", {}) || {};
+          if (!prefs.name) save("korean.dashboard.v1", Object.assign({}, prefs, { name: "Admin" }));
+        }
+        await syncNow();
+        return;
+      }
+      lastError = error;
+    }
+    throw lastError;
   }
 
   async function signOut() {

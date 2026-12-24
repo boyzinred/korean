@@ -206,17 +206,24 @@ function goToSection(host: HTMLElement, id?: string) {
   requestAnimationFrame(jump);
 }
 
-/* Shows the picked section, opened the first time it is picked; after
-   that its own summary folds and unfolds it. */
-function showOnly(host: HTMLElement, id: string) {
+/* Shows the picked section, collapsed on first load and opened when a
+   card in the rail is clicked; after that its own summary folds and
+   unfolds it. */
+function showOnly(host: HTMLElement, id: string, open: boolean) {
   host.querySelectorAll<HTMLDetailsElement>(".vocab-category").forEach((section) => {
     const on = section.dataset.sectionId === id;
     section.classList.toggle("is-selected", on);
-    if (on && section.dataset.uiShown !== "1") {
-      section.dataset.uiShown = "1";
-      section.open = true;
+    if (on) {
+      if (open) {
+        section.dataset.uiShown = "1";
+        section.open = true;
+      } else if (section.dataset.uiShown !== "1") {
+        section.dataset.uiShown = "1";
+        section.open = false;
+      }
+    } else {
+      delete section.dataset.uiShown;
     }
-    if (!on) delete section.dataset.uiShown;
   });
 }
 
@@ -226,13 +233,13 @@ function GenericBank({ host }: { host: HTMLElement }) {
   const [picked, setPicked] = useState(() => remember(key) ?? "");
   const current = sections.some((s) => s.id === picked) ? picked : (sections[0]?.id ?? "");
   useEffect(() => {
-    if (current) showOnly(host, current);
+    if (current) showOnly(host, current, false);
   });
   if (sections.length < 2) return null;
   const pick = (id: string) => {
     remember(key, id);
     setPicked(id);
-    showOnly(host, id);
+    showOnly(host, id, true);
     goToSection(host, id);
   };
   const tabs = [...new Set(sections.map((s) => s.tab))];

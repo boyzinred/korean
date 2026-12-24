@@ -16,5 +16,6 @@
 window.KoreanCloudConfig = {
   url: "https://vyztpkbrwykingftgeiz.supabase.co",
   anonKey: "sb_publishable_kT_cQ26WzEyZDV2juwfzwQ_R3DawMAp",
-  email: "me@example.com"
+  email: "me@example.com",
+  accounts: ["me@example.com", "admin@example.com"]
 };

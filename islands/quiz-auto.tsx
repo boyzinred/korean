@@ -630,10 +630,78 @@ export function fitCards(root: ParentNode = document, force = false) {
   }
 }
 
+/* ---- double Enter to check --------------------------------------------------
+   Matches grammar-quiz.html and study-quiz.html: pressing Enter once in a
+   typed answer box arms submission ("Press Enter again to check.") and the
+   second Enter submits, so a stray or IME-confirming Enter never burns a try.
+   Pages that already render their own .enter-hint are left alone. */
+
+function requireDoubleEnter(root: ParentNode = document) {
+  root.querySelectorAll<HTMLElement>(".answer-row").forEach((row) => {
+    if (row.dataset.uiDoubleEnter) return;
+    const input = row.querySelector<HTMLInputElement>("input.answer-input, input[type=text]");
+    const submit = row.querySelector<HTMLButtonElement>(".submit");
+    if (!input || !submit) return;
+    const scope = row.parentElement;
+    if (scope?.querySelector(".enter-hint")) {
+      row.dataset.uiDoubleEnter = "native";
+      return;
+    }
+    row.dataset.uiDoubleEnter = "1";
+    const hint = document.createElement("p");
+    hint.className = "enter-hint";
+    hint.setAttribute("aria-live", "polite");
+    hint.textContent = "Press Enter twice to check.";
+    row.insertAdjacentElement("afterend", hint);
+
+    let armed = false;
+    const disarm = () => {
+      armed = false;
+      hint.classList.remove("armed");
+      hint.textContent = "Press Enter twice to check.";
+    };
+
+    input.addEventListener("input", () => { if (armed) disarm(); });
+    input.addEventListener("blur", () => { if (armed) disarm(); });
+    submit.addEventListener("click", () => { if (armed) disarm(); });
+
+    /* Capture phase on the row so we run before the page's own listener on
+       input, and can stop the first Enter before it submits. */
+    row.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.target !== input || event.key !== "Enter") return;
+        if (input.disabled || input.readOnly) return;
+        if (event.isComposing) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        if (!input.value.trim()) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        if (!armed) {
+          event.preventDefault();
+          event.stopPropagation();
+          armed = true;
+          hint.classList.add("armed");
+          hint.textContent = "Press Enter again to check.";
+          return;
+        }
+        disarm();
+      },
+      true
+    );
+  });
+}
+
 export function enhanceQuizzes(root: ParentNode = document) {
   wrapCards(root);
   emptyPickers(root);
   addDontKnow(root);
+  requireDoubleEnter(root);
   foldPickers(root);
   autoReceipts(root);
   autoParticles(root);

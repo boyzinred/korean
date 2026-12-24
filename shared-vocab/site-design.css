@@ -294,9 +294,9 @@ main .exercise-menu .exercise-option:has(input:checked)::after {
 main .exercise-menu .exercise-option:has(input:checked) { border-color: color-mix(in srgb, var(--primary) 45%, var(--surface)); }
 main .exercise-menu .exercise-option:has(input:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
 main .exercise-menu .exercise-option:has(input:disabled) { opacity: .45; cursor: default; }
-main .exercise-menu-grid .ui-length { min-height: 56px; display: flex; align-items: center; padding: 8px 12px 8px 16px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface)); border-radius: var(--radius-md, 8px); }
-main .exercise-menu-grid .ui-length > span { width: 100%; }
-main .exercise-menu-grid .ui-length { text-transform: none; letter-spacing: normal; font-weight: 600; white-space: nowrap; }
+main :is(.exercise-menu-grid, .ui-length-field) .ui-length { min-height: 56px; display: flex; align-items: center; padding: 8px 12px 8px 16px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface)); border-radius: var(--radius-md, 8px); }
+main :is(.exercise-menu-grid, .ui-length-field) .ui-length > span { width: 100%; }
+main :is(.exercise-menu-grid, .ui-length-field) .ui-length { text-transform: none; letter-spacing: normal; font-weight: 600; white-space: nowrap; }
 
 /* One section at a time: the island's tabs and rail pick which, so the
    outline's headings and the other sections step aside, and the section
@@ -551,8 +551,9 @@ a.btn:not(.hidden):not([hidden]) { display: inline-flex; align-items: center; ju
 /* ---- The quiz menu's last rows -------------------------------------------- */
 /* "Repetition algorithm" gets the room its long option names need. */
 main .exercise-menu .exercise-menu-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
-main .exercise-menu .exercise-menu-grid .ui-select-trigger,
-main .exercise-menu .exercise-menu-grid select { font-size: .82rem; }
+main .exercise-menu .exercise-menu-grid:has(> :only-child) { grid-template-columns: 1fr; }
+main .exercise-menu :is(.exercise-menu-grid, .ui-repetition) .ui-select-trigger,
+main .exercise-menu :is(.exercise-menu-grid, .ui-repetition) select { font-size: .82rem; }
 @media (max-width: 640px) { main .exercise-menu .exercise-menu-grid { grid-template-columns: 1fr; } }
 
 /* Advanced: the settings most runs leave alone, folded shut
@@ -707,9 +708,10 @@ main .exercise-menu .exercise-menu-grid {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg, 12px);
 }
+main .exercise-menu .exercise-menu-grid[hidden] { display: none !important; }
 main .exercise-menu .exercise-menu-grid > label { display: grid; gap: var(--gap-2); }
 main .exercise-menu .ui-select-trigger { padding-left: 16px !important; padding-right: 14px !important; }
-main .exercise-menu-grid .ui-length { padding: 8px 10px 8px 16px !important; }
+main :is(.exercise-menu-grid, .ui-length-field) .ui-length { padding: 8px 10px 8px 16px !important; }
 
 /* ---- Export: one dropdown (islands/export-menu.tsx) ----------------------- */
 .ui-export-source { display: none !important; }
@@ -837,6 +839,8 @@ html.ui-no-quiz-motion :is(.exercise, .finish, .quiz-card) {
    hint. When the card still won't fit its room, data-ui-fit 1–3 sets the
    prompt and the feedback tighter, step by step; the label and the part of
    speech keep their own lines and spacing at every step. */
+.quiz-card .enter-hint { margin: 6px 0 0; font-size: .8rem; opacity: .65; }
+.quiz-card .enter-hint.armed { opacity: 1; font-weight: 700; }
 .quiz-card[data-ui-answered] .enter-hint,
 .quiz-card[data-ui-answered] .answer-row .answer-buttons,
 .quiz-card[data-ui-answered] .answer-row > .submit,
@@ -929,14 +933,15 @@ main .exercise-menu .ui-quiz-colors .exercise-option::after { display: none; }
 main .exercise-menu .ui-quiz-colors .exercise-option:has(input:checked) { box-shadow: 0 0 0 2px var(--primary); }
 main .exercise-menu .ui-quiz-colors .exercise-option:has(input:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
 
-/* Repetition algorithm: a plain box like Length beside it, not a filled one. */
-main .exercise-menu .exercise-menu-grid .ui-select-trigger,
-main .exercise-menu .exercise-menu-grid select:not([data-ui-native]) {
+/* Repetition algorithm: a plain box like Length, in the grid or in Advanced. */
+main .exercise-menu :is(.exercise-menu-grid, .ui-repetition) .ui-select-trigger,
+main .exercise-menu :is(.exercise-menu-grid, .ui-repetition) select:not([data-ui-native]) {
   background: var(--surface) !important;
   color: var(--surface-text) !important;
   border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface)) !important;
   box-shadow: none !important;
 }
+main .exercise-menu :is(.ui-repetition, .ui-length-field) > label { display: grid; }
 
 /* Export, laid out in its section in Advanced (menu-advanced.ts). */
 main .exercise-menu .ui-export { display: grid; gap: var(--gap-3); }

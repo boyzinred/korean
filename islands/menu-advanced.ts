@@ -142,6 +142,30 @@ function buildAdvanced(menu: HTMLElement) {
     body.append(set);
   });
 
+  /* Repetition algorithm and Length: moved out of the main grid into Advanced
+     so the top of the menu keeps only the everyday choices. */
+  const moveGridSelect = (selector: string, legend: string, cls: string) => {
+    menu.querySelectorAll<HTMLSelectElement>(selector).forEach((select) => {
+      const label = select.closest("label");
+      if (!label || label.closest(`.${ADVANCED}`)) return;
+      const holder = label.parentElement;
+      const box = fieldset(legend);
+      box.set.classList.add(cls);
+      const titleNode = Array.from(label.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+      if (titleNode) {
+        const sr = document.createElement("span");
+        sr.className = "sr-only";
+        sr.textContent = titleNode.textContent?.trim() || legend;
+        titleNode.replaceWith(sr);
+      }
+      box.grid.replaceWith(label);
+      body.append(box.set);
+      if (holder && holder !== menu && !holder.children.length) holder.hidden = true;
+    });
+  };
+  moveGridSelect('select.menu-run, select[id^="menu-mode-"]', "Repetition algorithm", "ui-repetition");
+  moveGridSelect('select.menu-passes, select[id^="menu-multiplier-"]', "Length", "ui-length-field");
+
   /* Romanization, from both sides, into one picker of its own. */
   const ro = Array.from(menu.querySelectorAll<HTMLInputElement>("input[type=checkbox]")).filter(
     (input) => isRomanization(input) && input.closest(".lang-picks, fieldset") && !input.closest(`.${ADVANCED}`),
@@ -375,6 +399,36 @@ function buildStart(menu: HTMLElement) {
   paint();
 }
 
+/* Keep English and Korean on the same row across Questions in and
+   Answers in, and normalize their legends. */
+function alignLangPicks(menu: HTMLElement) {
+  const rank = (value: string) => {
+    if (value === "en" || value === "english") return 0;
+    if (value === "ko" || value === "korean") return 1;
+    return 2;
+  };
+  menu.querySelectorAll<HTMLElement>(".lang-picks fieldset").forEach((set) => {
+    const legend = set.querySelector<HTMLElement>(":scope > legend");
+    if (legend) {
+      const text = (legend.textContent || "").trim();
+      if (/^question shows$/i.test(text)) legend.textContent = "Questions in";
+      else if (/^answer in$/i.test(text)) legend.textContent = "Answers in";
+    }
+    const grid = set.querySelector<HTMLElement>(".group-grid");
+    if (!grid) return;
+    const labels = Array.from(grid.querySelectorAll<HTMLLabelElement>(":scope > label.exercise-option"));
+    if (labels.length < 2) return;
+    const ordered = labels.slice().sort((a, b) => {
+      const va = a.querySelector<HTMLInputElement>("input")?.value || "";
+      const vb = b.querySelector<HTMLInputElement>("input")?.value || "";
+      return rank(va) - rank(vb);
+    });
+    if (ordered.some((label, i) => label !== labels[i])) {
+      ordered.forEach((label) => grid.append(label));
+    }
+  });
+}
+
 let settingsWired = false;
 
 export function tidyMenus(root: ParentNode = document) {
@@ -389,6 +443,7 @@ export function tidyMenus(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>(".exercise-menu").forEach((menu) => {
     if (!menu.dataset.uiTidy) {
       menu.dataset.uiTidy = "1";
+      alignLangPicks(menu);
       buildAdvanced(menu);
       buildStart(menu);
       syncSettings(menu);
