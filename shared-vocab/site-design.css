@@ -966,3 +966,72 @@ main .exercise-menu fieldset.group-picker.ui-blink { animation: ui-must-pick-bli
 
 /* The section rail stays inside the page; its list scrolls. */
 .ui-wordbank { min-width: 0; max-width: 100%; }
+
+/* Grammar quiz: Translation mode (Standard / Easy / Hard) in Advanced. */
+main .exercise-menu .ui-translate-mode .group-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+main .exercise-menu .ui-translate-mode input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+main .exercise-menu .ui-translate-mode .exercise-option::after { display: none; }
+main .exercise-menu .ui-translate-mode .exercise-option:has(input:checked) { box-shadow: 0 0 0 2px var(--primary); }
+main .exercise-menu .ui-translate-mode .exercise-option:has(input:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* Grammar quiz: Collapsed vocabulary bank with individually collapsed word chips
+   (works both inline and in pop-out mode). */
+.gq-vocab {
+  margin: 8px 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 6px);
+  background: var(--surface-muted);
+}
+.gq-vocab > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--surface-text);
+  list-style: none;
+}
+.gq-vocab > summary::-webkit-details-marker { display: none; }
+.gq-vocab > summary::after { content: "+"; font-weight: 800; opacity: .7; }
+.gq-vocab[open] > summary::after { content: "−"; }
+.gq-vocab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 12px 12px;
+  list-style: none;
+}
+.gq-vocab-item { display: inline-flex; }
+.gq-vocab-word {
+  display: inline-flex;
+  align-items: baseline;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 6px);
+  background: var(--surface);
+  font-size: .82rem;
+}
+.gq-vocab-word > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--surface-text);
+  list-style: none;
+  user-select: none;
+}
+.gq-vocab-word > summary::-webkit-details-marker { display: none; }
+.gq-vocab-word > summary::after { content: "▸"; font-size: .72em; opacity: .55; }
+.gq-vocab-word[open] > summary::after { content: "·"; opacity: .45; }
+.gq-vocab-reveal {
+  display: inline-block;
+  padding: 4px 10px 4px 0;
+  font-weight: 800;
+  color: var(--primary);
+}
+.exercise.is-popout .gq-vocab { margin: 4px 0 12px; text-align: left; }

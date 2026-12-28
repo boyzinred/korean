@@ -174,6 +174,7 @@ function buildAdvanced(menu: HTMLElement) {
   const ro = Array.from(menu.querySelectorAll<HTMLInputElement>("input[type=checkbox]")).filter(
     (input) => isRomanization(input) && input.closest(".lang-picks, fieldset") && !input.closest(`.${ADVANCED}`),
   );
+  let roSet: HTMLFieldSetElement | null = null;
   if (ro.length) {
     const { set, grid } = fieldset("Romanization");
     set.dataset.uiRomanization = "";
@@ -185,8 +186,15 @@ function buildAdvanced(menu: HTMLElement) {
       if (span && !span.children.length) span.textContent = /answer/i.test(legend) ? "In the answer" : "In the question";
       grid.append(label);
     });
-    body.append(set);
+    roSet = set;
   }
+
+  /* Questions in / Answers in (.lang-picks): moved into Advanced right before
+     Romanization so every vocab test keeps only What to test + Start quiz on top. */
+  menu.querySelectorAll<HTMLElement>(":scope > .lang-picks").forEach((picks) => {
+    if (!picks.closest(`.${ADVANCED}`)) body.append(picks);
+  });
+  if (roSet) body.append(roSet);
 
   /* Three tries: the page's retry switch, or, on a page whose quiz reads the
      setting itself (data-three-tries), one of ours. Either way it follows
@@ -399,7 +407,9 @@ function buildStart(menu: HTMLElement) {
   });
   start.addEventListener("click", () => sourceOf().click());
   row.prepend(start);
-  row.insertAdjacentElement("beforebegin", modes);
+  const advBody = menu.querySelector<HTMLElement>(`.${ADVANCED}__body`);
+  if (advBody) advBody.prepend(modes);
+  else row.insertAdjacentElement("beforebegin", modes);
   paint();
 }
 

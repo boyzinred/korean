@@ -235,7 +235,7 @@ function GenericBank({ host }: { host: HTMLElement }) {
   useEffect(() => {
     if (current) showOnly(host, current, false);
   });
-  if (sections.length < 2) return null;
+  if (!sections.length) return null;
   const pick = (id: string) => {
     remember(key, id);
     setPicked(id);
@@ -269,7 +269,7 @@ function GenericBank({ host }: { host: HTMLElement }) {
       title="Sections"
     />
   );
-  if (tabs.length < 2) return railFor(sections, `${sections.length} sections`);
+  if (tabs.length < 2) return railFor(sections, `${sections.length} ${sections.length === 1 ? "section" : "sections"}`);
   const currentTab = sections.find((s) => s.id === current)?.tab ?? tabs[0];
   return (
     <SmoothTab
