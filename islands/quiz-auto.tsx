@@ -148,7 +148,7 @@ function foldGroups(fieldset: HTMLElement) {
 export function foldPickers(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>("fieldset.group-picker.ui-picker").forEach(foldGroups);
   root.querySelectorAll<HTMLElement>("fieldset.group-picker").forEach((fieldset) => {
-    if (fieldset.dataset.uiPicker || !fieldset.querySelector(".group-actions")) return;
+    if (fieldset.dataset.uiPicker || !fieldset.querySelector(".group-actions") || fieldset.closest(".ui-menu-advanced")) return;
     fieldset.dataset.uiPicker = "1";
     fieldset.classList.add("ui-picker");
     /* "What to test" starts open (its own groups folded); the other pickers

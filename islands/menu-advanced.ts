@@ -136,9 +136,13 @@ function buildAdvanced(menu: HTMLElement) {
   body.className = `${ADVANCED}__body`;
   details.append(summary, body);
 
-  /* Familiarity. */
+  /* Familiarity first, then any extra menu picker marked for Advanced. */
   menu.querySelectorAll<HTMLElement>("fieldset.group-picker").forEach((set) => {
     if (set.closest(`.${ADVANCED}`) || !isFamiliarity(set)) return;
+    body.append(set);
+  });
+  menu.querySelectorAll<HTMLElement>("fieldset.group-picker[data-ui-advanced]").forEach((set) => {
+    if (set.closest(`.${ADVANCED}`)) return;
     body.append(set);
   });
 
@@ -164,7 +168,7 @@ function buildAdvanced(menu: HTMLElement) {
     });
   };
   moveGridSelect('select.menu-run, select[id^="menu-mode-"]', "Repetition algorithm", "ui-repetition");
-  moveGridSelect('select.menu-passes, select[id^="menu-multiplier-"]', "Length", "ui-length-field");
+  moveGridSelect('select.menu-passes, select.menu-length[data-ui-advanced], select[id^="menu-multiplier-"]', "Length", "ui-length-field");
 
   /* Romanization, from both sides, into one picker of its own. */
   const ro = Array.from(menu.querySelectorAll<HTMLInputElement>("input[type=checkbox]")).filter(

@@ -168,7 +168,6 @@ details.section > summary {
   cursor: pointer;
   list-style: none;
 }
-details.section:nth-of-type(2) > summary { background: var(--primary); }
 details.section > summary::-webkit-details-marker { display: none; }
 details.section > summary::after {
   content: "Collapse";
@@ -936,7 +935,7 @@ input:disabled, select:disabled { color: var(--on-muted); background: var(--mute
 .choice-list { display: grid; gap: 10px; }
 .choice {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   width: 100%;
   min-height: 58px;
@@ -964,6 +963,7 @@ input:disabled, select:disabled { color: var(--on-muted); background: var(--mute
   border-radius: 50%;
   font-size: .85rem;
   font-weight: 800;
+  line-height: 1;
 }
 .choice-text { min-width: 0; }
 .choice.correct { color: var(--on-secondary); background: var(--secondary); border-color: var(--secondary); --btn-bg: var(--secondary); }
@@ -1659,6 +1659,44 @@ html.has-quiz-popout .utility-controls { display: none; }
 .exercise.is-popout .next-row { margin-bottom: auto; padding-bottom: 8px; }
 .exercise.is-popout .next-row .next { scroll-margin-bottom: 16px; }
 
+/* Grammar bank & grammar test (mirrored from topik-i-complete-guide-grammar.html) */
+.yb-field { display: grid; gap: 3px; }
+.gb-list { display: grid; gap: 10px; padding: 14px; }
+.gb-card { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.gb-card.is-hidden { display: none; }
+.gb-card > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; padding: 12px 16px; cursor: pointer; list-style: none; }
+.gb-card > summary::-webkit-details-marker { display: none; }
+.gb-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.gb-code { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; color: var(--surface-text); background: var(--surface-muted); border: 1px solid var(--border); border-radius: 999px; font-size: .7rem; font-weight: 800; white-space: nowrap; }
+.gb-code-year { opacity: .7; font-weight: 700; }
+.gb-code-year::after { content: "·"; margin-left: 6px; }
+.gb-title { font-weight: 800; font-size: calc(1.02rem * var(--ko-size, 1)); }
+.gb-card > summary .familiarity-stars { justify-self: end; }
+.gb-meaning-short { grid-column: 1 / -1; font-size: .86rem; opacity: .8; }
+.gb-body { display: grid; gap: 12px; padding: 4px 16px 16px; }
+.gb-body p { margin: 0; }
+.gq-gap { display: inline-block; margin: 0 3px; padding: 0 6px; border-bottom: 2px solid var(--primary); font-weight: 800; }
+.gq-why { display: block; margin-top: 4px; }
+.gq-vocab { margin: 8px 0 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-muted); }
+.gq-vocab > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; cursor: pointer; font-size: .82rem; font-weight: 700; color: var(--surface-text); list-style: none; }
+.gq-vocab > summary::-webkit-details-marker { display: none; }
+.gq-vocab > summary::after { content: "+"; font-weight: 800; opacity: .7; }
+.gq-vocab[open] > summary::after { content: "−"; }
+.gq-vocab-list { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0; padding: 0 12px 10px; list-style: none; }
+.gq-vocab-item { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 9px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); font-size: .82rem; }
+.gq-vocab-ko { font-weight: 800; }
+.gq-vocab-en { opacity: .82; }
+.exercise.is-popout .gq-vocab { margin: 4px 0 12px; text-align: left; }
+#grammarQuiz .ui-menu-advanced #grammarKindGrid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+#grammarQuiz .ui-menu-advanced .ui-length-field .ui-select-trigger,
+#grammarQuiz .ui-menu-advanced .ui-length-field select:not([data-ui-native]) {
+  font-size: .82rem !important;
+  background: var(--surface) !important;
+  color: var(--surface-text) !important;
+  border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface)) !important;
+  box-shadow: none !important;
+}
+
 @media (max-width: 680px) {
   .end-confirm-actions { flex: 1 1 100%; }
   .end-confirm-actions .btn { flex: 1 1 0; }
@@ -1680,7 +1718,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   <main class="page-main">
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-inner">
-        <p class="hero-kicker">문 Korean &middot; Class vocabulary</p>
+        <p class="hero-kicker">문 Korean &middot; Class vocabulary &amp; grammar</p>
         <h1 id="page-title">문 Korean</h1>
       </div>
     </section>
@@ -1688,13 +1726,15 @@ html.has-quiz-popout .utility-controls { display: none; }
     <nav class="toc-card" aria-label="Page sections">
       <span class="toc-label">Jump to a section</span>
       <div class="toc-grid" id="tocGrid">
-        <a class="toc-link" href="#wordbank">Word bank</a>
+        <a class="toc-link" href="#wordbank">Vocab bank</a>
         <a class="toc-link" href="#vocabTest">Vocabulary test</a>
+        <a class="toc-link" href="#grammarbank">Grammar bank</a>
+        <a class="toc-link" href="#grammarTest">Grammar test</a>
       </div>
     </nav>
 
     <details class="section" id="wordbank" open>
-      <summary>Word bank</summary>
+      <summary>Vocab bank</summary>
       <div class="section-body">
         <div class="ref-toolbar">
           <div class="ref-modes" id="wordbankModes" role="group" aria-label="Group the word bank by">
@@ -1839,6 +1879,141 @@ html.has-quiz-popout .utility-controls { display: none; }
         </article>
       </div>
     </details>
+
+    <details class="section" id="grammarbank" open>
+      <summary>Grammar bank</summary>
+      <div class="section-body">
+        <div class="ref-toolbar">
+          <input class="ref-filter" id="grammarBankSearch" type="search" placeholder="Search a particle, meaning, example, or note" aria-label="Search the grammar bank">
+          <button class="blur-toggle" type="button" id="grammarBankExpand">Open all</button>
+          <button class="blur-toggle" type="button" id="grammarBankCollapse">Close all</button>
+          <span class="wordbank-count" id="grammarBankCount"></span>
+        </div>
+        <div id="grammarBankGroups"></div>
+      </div>
+    </details>
+
+    <details class="section" id="grammarTest" open>
+      <summary>Grammar test</summary>
+      <div class="section-body">
+        <article class="exercise" id="grammarQuiz">
+          <div class="exercise-head">
+            <div class="score">Not started</div>
+          </div>
+
+          <div class="exercise-body">
+            <div class="exercise-menu">
+              <h4>Test setup</h4>
+
+              <fieldset class="group-picker" data-ui-advanced>
+                <legend>Questions</legend>
+                <div class="group-grid" id="grammarKindGrid"></div>
+                <div class="group-actions">
+                  <button class="btn secondary small kinds-all" type="button">Select all</button>
+                  <button class="btn secondary small kinds-none" type="button">Select none</button>
+                </div>
+              </fieldset>
+
+              <fieldset class="group-picker">
+                <legend>What to test</legend>
+                <div class="ref-modes" id="grammarQuizModes" role="group" aria-label="Group the grammar questions by">
+                  <span class="ref-modes__label">Group by</span>
+                </div>
+                <div class="group-grid" id="grammarQuizGroupGrid"></div>
+                <div class="group-actions">
+                  <button class="btn secondary small groups-all" type="button">Select all</button>
+                  <button class="btn secondary small groups-none" type="button">Select none</button>
+                </div>
+              </fieldset>
+
+              <fieldset class="group-picker">
+                <legend>Familiarity</legend>
+                <div class="group-grid">
+                  <label class="exercise-option"><input class="menu-star" type="checkbox" value="0" checked><span>No star<small>Unfamiliar</small></span></label>
+                  <label class="exercise-option"><input class="menu-star" type="checkbox" value="1" checked><span>&#9733;<small>Shaky</small></span></label>
+                  <label class="exercise-option"><input class="menu-star" type="checkbox" value="2" checked><span>&#9733;&#9733;<small>Learning</small></span></label>
+                  <label class="exercise-option"><input class="menu-star" type="checkbox" value="3" checked><span>&#9733;&#9733;&#9733;<small>Familiar</small></span></label>
+                </div>
+              </fieldset>
+
+              <div class="exercise-menu-grid">
+                <label>Repetition algorithm
+                  <select class="menu-run">
+                    <option value="regular" selected>Random &mdash; shuffled</option>
+                    <option value="ordered">Ordered &mdash; unit order</option>
+                  </select>
+                </label>
+                <label>Length
+                  <select class="menu-length" data-ui-advanced>
+                    <option value="0" selected>Every question once</option>
+                    <option value="10">10 questions</option>
+                    <option value="20">20 questions</option>
+                    <option value="40">40 questions</option>
+                    <option value="80">80 questions</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="exercise-option" style="margin-top:12px;">
+                <input class="menu-repeat" type="checkbox">
+                <span>Repeat a question until I get it right</span>
+              </label>
+
+              <div class="exercise-menu-actions">
+                <button class="btn primary begin" type="button">Start test</button>
+                <button class="btn secondary export-md" type="button">Export as .md</button>
+                <label class="sr-only" for="grammarSep">Separator between question and answer</label>
+                <select class="export-sep" id="grammarSep">
+                  <option value="slash">Separator: /</option>
+                  <option value="dash">Separator: -</option>
+                  <option value="comma">Separator: ,</option>
+                  <option value="semicolon">Separator: ;</option>
+                  <option value="equals">Separator: =</option>
+                  <option value="tab">Separator: Tab</option>
+                </select>
+              </div>
+              <p class="assistant-status quiz-pool-note"></p>
+            </div>
+
+            <div class="live hidden">
+              <div class="runtime-bar">
+                <span class="wordbank-count quiz-kind"></span>
+                <div class="runtime-actions">
+                  <button class="btn secondary small popout-toggle" type="button" data-quiz-popout aria-label="Pop the test out to fill the screen">&#10530; Pop out</button>
+                  <button class="btn warning small end-early" type="button">End test early</button>
+                </div>
+                <div class="end-confirm hidden" role="group" aria-label="End the test early?">
+                  <p>End the test now? Grammar points you have not reached keep their stars.</p>
+                  <div class="end-confirm-actions">
+                    <button class="btn secondary small" type="button" data-end-keep>Keep going</button>
+                    <button class="btn warning small" type="button" data-end-yes>End test</button>
+                  </div>
+                </div>
+              </div>
+              <div class="status">
+                <span class="count"></span>
+                <span class="mode-label"></span>
+              </div>
+              <div class="progress" role="progressbar" aria-label="Grammar test progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div style="width:0%"></div></div>
+
+              <div class="prompt-label"></div>
+              <div class="prompt"></div>
+
+              <details class="gq-vocab hidden">
+                <summary>Vocabulary (base forms)</summary>
+                <ul class="gq-vocab-list"></ul>
+              </details>
+
+              <div class="zone"></div>
+              <div class="feedback" aria-live="polite"></div>
+              <div class="next-row"><button class="btn warning next hidden" type="button">Next question</button></div>
+            </div>
+
+            <div class="finish hidden"></div>
+          </div>
+        </article>
+      </div>
+    </details>
   </main>
 
   <div class="utility-controls" aria-label="Page utilities">
@@ -1850,6 +2025,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   <script src="./shared-vocab/ordered-session.js?v=1.0.0"></script>
   <script src="./shared-vocab/handwriting-pad.js?v=1.1.0"></script>
   <script src="./shared-vocab/quiz-popout.js?v=1.3.0"></script>
+  <script src="./shared-vocab/moon-korean-grammar-data.js?v=1.0.0"></script>
   <script>
   (() => {
     "use strict";
@@ -3607,6 +3783,679 @@ html.has-quiz-popout .utility-controls { display: none; }
       find: id => WORDS.find(entry => entry.id === id)
     });
     buildVocabTest();
+  })();
+  </script>
+
+  <script>
+  (() => {
+    "use strict";
+    if (!window.MoonKoreanGrammarData) return;
+
+    const UNITS = window.MoonKoreanGrammarData.UNITS || [];
+    const UNIT_BY_ID = new Map(UNITS.map(u => [u.id, u]));
+    const BUNDLES = UNITS.flatMap(u => u.bundles.map(b => Object.assign({}, b, { unitId: u.id, unitCode: u.code, unitLabel: u.label, unitSource: u.source })));
+    const BUNDLE_BY_ID = new Map(BUNDLES.map(b => [b.id, b]));
+    const pad2 = n => String(n).padStart(2, "0");
+    const bundleCode = b => pad2(b.n);
+    const bundleName = b => b.unitCode + " · " + bundleCode(b) + " " + b.title;
+
+    function esc(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+    function shuffled(list) {
+      const copy = list.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+    function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+    function load(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (_) { return fallback; }
+    }
+    function store(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+    }
+    function todayStamp() {
+      const now = new Date();
+      return now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+    }
+    function underlineIn(text, part) {
+      const i = text.indexOf(part);
+      if (!part || i < 0) return esc(text);
+      return esc(text.slice(0, i)) + "<u>" + esc(part) + "</u>" + esc(text.slice(i + part.length));
+    }
+
+    /* -----------------------------------------------------------------------
+       Familiarity stars for grammar points (separate from vocabulary stars).
+       Key contains "Familiarity" so cloud-sync.js syncs it automatically.
+    ----------------------------------------------------------------------- */
+    const FAMILIARITY_KEY = "koreanMoonKoreanGrammarFamiliarity:v1";
+    const MAX_STAR = 3;
+    let familiarity = load(FAMILIARITY_KEY, {}) || {};
+    const entryOf = id => {
+      const held = familiarity[id];
+      return held && typeof held === "object" ? held : { l: Math.min(MAX_STAR, Math.max(0, Number(held) || 0)) };
+    };
+    const ratingOf = id => Math.min(MAX_STAR, Math.max(0, Number(entryOf(id).l) || 0));
+    function setRating(id, level, options) {
+      const settings = options || {};
+      const safe = Math.min(MAX_STAR, Math.max(0, Number(level) || 0));
+      const held = entryOf(id);
+      const day = settings.cleanDay || held.d || "";
+      if (!safe && !day) delete familiarity[id];
+      else {
+        const record = { l: safe };
+        if (day) record.d = day;
+        if (settings.manual !== undefined ? settings.manual : held.m) record.m = true;
+        familiarity[id] = record;
+      }
+      store(FAMILIARITY_KEY, familiarity);
+    }
+    function starsHtml(id, label) {
+      return '<div class="familiarity-stars" data-word-id="' + esc(id) + '" data-level="' + ratingOf(id) + '" role="group" aria-label="Familiarity for ' + esc(label) + '">'
+        + [1, 2, 3].map(level => '<button class="familiarity-star" type="button" data-level="' + level + '" aria-pressed="' + (level <= ratingOf(id)) + '" aria-label="'
+          + ["Mark as shaky", "Mark as learning", "Mark as familiar"][level - 1] + '">★</button>').join("")
+        + '</div>';
+    }
+
+    const bankHost = document.getElementById("grammarBankGroups");
+    function paintStars() {
+      bankHost.querySelectorAll(".familiarity-stars").forEach(group => {
+        const level = ratingOf(group.dataset.wordId);
+        group.dataset.level = String(level);
+        group.querySelectorAll(".familiarity-star").forEach(button =>
+          button.setAttribute("aria-pressed", String(Number(button.dataset.level) <= level)));
+      });
+    }
+    bankHost.addEventListener("click", event => {
+      const star = event.target.closest(".familiarity-star");
+      if (!star) return;
+      if (star.closest("summary")) event.preventDefault();
+      const group = star.closest(".familiarity-stars");
+      const chosen = Number(star.dataset.level) || 0;
+      const next = Number(group.dataset.level) === chosen ? 0 : chosen;
+      setRating(group.dataset.wordId, next, { manual: true });
+      paintStars();
+      paintPoolNote();
+    });
+    window.addEventListener("korean-cloud-sync", event => {
+      if (!event.detail || !(event.detail.keys || []).includes(FAMILIARITY_KEY)) return;
+      event.preventDefault();
+      familiarity = load(FAMILIARITY_KEY, {}) || {};
+      paintStars();
+      paintPoolNote();
+    });
+
+    /* -----------------------------------------------------------------------
+       Grammar bank (mirrors topik-i-complete-guide-grammar.html)
+    ----------------------------------------------------------------------- */
+    function bundleCard(bundle) {
+      const exText = (bundle.ex || []).map(pair => pair.join(" ")).join(" ");
+      const haystack = [bundle.title, bundle.meaning, bundle.form, exText, (bundle.dialogue || []).join(" "),
+        bundle.compare || "", bundle.unitLabel, bundle.unitCode, bundleCode(bundle)].join(" ").toLowerCase();
+      return '<details class="gb-card" data-bank-entry="' + esc(bundle.id) + '" data-search="' + esc(haystack) + '">'
+        + '<summary><span class="gb-head">'
+        + '<span class="gb-code" title="' + esc(bundle.unitLabel + ", grammar " + bundleCode(bundle)) + '">'
+        + '<span class="gb-code-year">' + esc(bundle.unitCode) + '</span>' + esc(bundleCode(bundle)) + '</span>'
+        + '<span class="gb-title">' + esc(bundle.title) + '</span></span>'
+        + starsHtml(bundle.id, bundle.title)
+        + '<span class="gb-meaning-short">' + esc(bundle.meaning) + '</span></summary>'
+        + '<div class="gb-body">'
+        + '<div class="yb-field"><span class="word-note-label">의미 · Meaning</span><p>' + esc(bundle.meaning) + '</p></div>'
+        + '<div class="yb-field"><span class="word-note-label">형태 · Form</span><p>' + esc(bundle.form) + '</p></div>'
+        + '<div class="word-note-example"><span class="word-note-label">Examples</span>'
+        + (bundle.ex || []).map(pair => '<p class="word-note-ko">' + esc(pair[0]) + '</p><p class="word-note-en">' + esc(pair[1]) + '</p>').join("") + '</div>'
+        + (bundle.dialogue && bundle.dialogue.length
+          ? '<div class="word-note-example"><span class="word-note-label">In Conversation</span>'
+            + bundle.dialogue.map(line => '<p class="word-note-ko">' + esc(line) + '</p>').join("") + '</div>'
+          : '')
+        + (bundle.compare ? '<div class="yb-field"><span class="word-note-label">주의 · 비교 · Notes</span><p>' + esc(bundle.compare) + '</p></div>' : '')
+        + '<div class="word-note-tags"><span class="word-tag">' + esc(bundle.unitLabel) + '</span>'
+        + (bundle.unitSource ? '<span class="word-tag">' + esc(bundle.unitSource) + '</span>' : '')
+        + (bundle.pages ? '<span class="word-tag">p. ' + esc(bundle.pages) + '</span>' : '') + '</div>'
+        + '</div></details>';
+    }
+
+    function buildGrammarBank() {
+      const search = document.getElementById("grammarBankSearch");
+      const counter = document.getElementById("grammarBankCount");
+      bankHost.innerHTML = '<div class="vocab-category-stack">' + UNITS.map(unit => {
+        const unitBundles = BUNDLES.filter(b => b.unitId === unit.id);
+        return '<details class="vocab-category" data-section-id="' + esc(unit.id) + '">'
+          + '<summary><span>' + esc(unit.label) + '<span class="vocab-category-count">'
+          + plural(unitBundles.length, "grammar point", "grammar points") + '</span></span></summary>'
+          + '<div class="gb-list">' + unitBundles.map(bundleCard).join("") + '</div>'
+          + '</details>';
+      }).join("") + '</div>';
+
+      function filter() {
+        const query = search.value.trim().toLowerCase();
+        let shown = 0;
+        bankHost.querySelectorAll(".vocab-category").forEach(section => {
+          let inSection = 0;
+          section.querySelectorAll(".gb-card").forEach(card => {
+            const hit = !query || card.dataset.search.includes(query);
+            card.classList.toggle("is-hidden", !hit);
+            if (hit) inSection += 1;
+          });
+          section.classList.toggle("is-hidden", Boolean(query) && !inSection);
+          if (query && inSection) section.open = true;
+          shown += inSection;
+        });
+        counter.textContent = query ? plural(shown, "match", "matches") : plural(BUNDLES.length, "grammar point", "grammar points");
+      }
+
+      search.addEventListener("input", filter);
+      document.getElementById("grammarBankExpand").addEventListener("click", () =>
+        bankHost.querySelectorAll(".vocab-category:not(.is-hidden), .gb-card:not(.is-hidden)").forEach(el => { el.open = true; }));
+      document.getElementById("grammarBankCollapse").addEventListener("click", () =>
+        bankHost.querySelectorAll(".vocab-category, .gb-card").forEach(el => { el.open = false; }));
+      filter();
+    }
+
+    /* -----------------------------------------------------------------------
+       Grammar test (mirrors topik-i-complete-guide-grammar.html + vocab box)
+    ----------------------------------------------------------------------- */
+    const KINDS = ["fill", "type", "meaning", "diff", "m2f", "f2m"];
+    const KIND_LABELS = {
+      fill: "빈칸 · Fill in the particle",
+      type: "형태 · Write the form",
+      meaning: "의미 · Meaning of the form",
+      diff: "구별 · Choose the right form",
+      m2f: "Card · Meaning → form",
+      f2m: "Card · Form → meaning"
+    };
+    const KIND_NOTES = {
+      fill: "Multiple choice",
+      type: "Typed in 한국어",
+      meaning: "Multiple choice",
+      diff: "Usage & nuance",
+      m2f: "Every grammar point",
+      f2m: "Every grammar point"
+    };
+
+    const UNIT_QUESTIONS = UNITS.flatMap(unit => (unit.questions || []).map(q => Object.assign({}, q, {
+      unitId: unit.id,
+      unitLabel: unit.label,
+      bundle: q.bundle ? BUNDLE_BY_ID.get(q.bundle) : null
+    })));
+
+    function unitMates(bundle) {
+      return BUNDLES.filter(other => other.unitId === bundle.unitId && other !== bundle);
+    }
+    const CARD_QUESTIONS = BUNDLES.flatMap(bundle => {
+      if (unitMates(bundle).length < 3) return [];
+      const base = { unitId: bundle.unitId, unitLabel: bundle.unitLabel, bundle };
+      return [
+        Object.assign({ id: bundle.id + "|m2f", kind: "m2f" }, base),
+        Object.assign({ id: bundle.id + "|f2m", kind: "f2m" }, base)
+      ];
+    });
+    const ALL_QUESTIONS = UNIT_QUESTIONS.concat(CARD_QUESTIONS);
+
+    function renderQuestion(q) {
+      if (q.kind === "fill") {
+        return {
+          label: "알맞은 조사를 고르십시오 · Choose the particle that fits",
+          prompt: esc(q.q).replace(/\(\s*\)/g, '<span class="gq-gap">( &nbsp;&nbsp;&nbsp; )</span>'),
+          choices: q.opts, answer: q.ans - 1, why: q.why, vocab: q.vocab || []
+        };
+      }
+      if (q.kind === "type") {
+        return {
+          label: "알맞은 형태를 쓰십시오 · Write the form in 한국어",
+          prompt: esc(q.q),
+          typed: true, answer: q.answer, why: q.why, vocab: q.vocab || []
+        };
+      }
+      if (q.kind === "meaning") {
+        return {
+          label: "밑줄 친 표현의 의미를 고르십시오 · What does the underlined form mean?",
+          prompt: underlineIn(q.q, q.under),
+          choices: q.opts, answer: q.ans - 1, why: q.why, vocab: q.vocab || []
+        };
+      }
+      if (q.kind === "diff") {
+        return {
+          label: "알맞은 표현을 고르십시오 · Choose the right usage",
+          prompt: esc(q.q).replace(/\(\s*\)/g, '<span class="gq-gap">( &nbsp;&nbsp;&nbsp; )</span>'),
+          choices: q.opts, answer: q.ans - 1, why: q.why, vocab: q.vocab || []
+        };
+      }
+      const bundle = q.bundle;
+      const distractors = shuffled(unitMates(bundle)).slice(0, 3);
+      if (q.kind === "m2f") {
+        const choices = shuffled([bundle.title].concat(distractors.map(other => other.title)));
+        return {
+          label: "Which particle has this meaning?",
+          prompt: esc(bundle.meaning),
+          choices, answer: choices.indexOf(bundle.title),
+          why: bundleName(bundle) + " — " + (bundle.ex && bundle.ex[0] ? bundle.ex[0][0] : ""),
+          vocab: []
+        };
+      }
+      const choices = shuffled([bundle.meaning].concat(distractors.map(other => other.meaning)));
+      return {
+        label: "What does this particle mean?",
+        prompt: esc(bundle.title),
+        choices, answer: choices.indexOf(bundle.meaning),
+        why: bundleName(bundle) + " — " + (bundle.ex && bundle.ex[0] ? bundle.ex[0][0] : ""),
+        vocab: []
+      };
+    }
+
+    const looseKo = text => String(text || "").replace(/[\s.。!?]+/g, "");
+    function checkTyped(answer, given) {
+      const want = looseKo(answer), got = looseKo(given);
+      if (!got) return false;
+      return got === want;
+    }
+
+    const qEl = document.getElementById("grammarQuiz");
+    const $q = selector => qEl.querySelector(selector);
+    const QUIZ_MODES = ["unit", "point"];
+    const QUIZ_MODE_LABELS = { unit: "Unit", point: "Grammar point" };
+    const KINDS_KEY = "korean.moonKoreanGrammarQuizKinds";
+    let quizMode = "unit";
+    let state = null;
+
+    function quizGroups(mode) {
+      if (mode === "point") {
+        return BUNDLES.map(b => ({
+          id: "p-" + b.id,
+          label: b.unitCode + " · " + bundleCode(b) + " " + b.title,
+          test: q => q.bundle && q.bundle.id === b.id
+        }));
+      }
+      return UNITS.map(u => ({
+        id: "u-" + u.id,
+        label: u.label,
+        test: q => q.unitId === u.id
+      }));
+    }
+
+    function paintKinds() {
+      const saved = load(KINDS_KEY, null);
+      document.getElementById("grammarKindGrid").innerHTML = KINDS.map(kind => {
+        const n = ALL_QUESTIONS.filter(q => q.kind === kind).length;
+        const on = saved ? saved.includes(kind) : true;
+        return '<label class="exercise-option"><input class="quiz-kind-box" type="checkbox" value="' + kind + '"' + (on ? " checked" : "") + '><span>'
+          + esc(KIND_LABELS[kind]) + '<small>' + esc(KIND_NOTES[kind]) + " · " + n + '</small></span></label>';
+      }).join("");
+    }
+    function paintQuizGroups() {
+      const grid = document.getElementById("grammarQuizGroupGrid");
+      grid.innerHTML = quizGroups(quizMode).map(group =>
+        '<label class="exercise-option"><input class="quiz-group" type="checkbox" checked value="' + esc(group.id) + '"><span>'
+        + esc(group.label) + '<small>' + plural(ALL_QUESTIONS.filter(group.test).length, "question", "questions") + '</small></span></label>'
+      ).join("");
+    }
+
+    function readSettings() {
+      const kinds = [...qEl.querySelectorAll(".quiz-kind-box:checked")].map(input => input.value);
+      const groupIds = new Set([...qEl.querySelectorAll(".quiz-group:checked")].map(input => input.value));
+      const groups = quizGroups(quizMode).filter(group => groupIds.has(group.id));
+      const stars = new Set([...qEl.querySelectorAll(".menu-star:checked")].map(input => Number(input.value)));
+      return {
+        kinds, groups, stars,
+        run: ($q(".menu-run") && $q(".menu-run").value) || "regular",
+        length: Number($q(".menu-length").value) || 0,
+        repeat: $q(".menu-repeat").checked
+      };
+    }
+    function pool(settings) {
+      return ALL_QUESTIONS.filter(q => settings.kinds.includes(q.kind)
+        && settings.groups.some(group => group.test(q))
+        && (!q.bundle || settings.stars.has(ratingOf(q.bundle.id))));
+    }
+    function paintPoolNote() {
+      const settings = readSettings();
+      const size = pool(settings).length;
+      const note = $q(".quiz-pool-note");
+      const asked = settings.length ? Math.min(settings.length, size) : size;
+      note.textContent = !settings.kinds.length ? "Tick at least one kind of question."
+        : !settings.groups.length ? "Tick at least one group."
+        : size ? plural(size, "question", "questions") + " in your selection" + (asked < size ? "; " + asked + " will be asked, picked at random." : ", each asked once in a shuffled order.")
+        : "Nothing in your selection at the ticked star levels.";
+      $q(".begin").disabled = !size;
+    }
+
+    function buildGrammarQuiz() {
+      paintKinds();
+      const modes = document.getElementById("grammarQuizModes");
+      modes.insertAdjacentHTML("beforeend", QUIZ_MODES.map(mode =>
+        '<button class="mode-btn' + (mode === quizMode ? " active" : "") + '" type="button" data-qmode="' + mode + '" aria-pressed="' + (mode === quizMode) + '">'
+        + QUIZ_MODE_LABELS[mode] + '</button>').join(""));
+      modes.addEventListener("click", event => {
+        const button = event.target.closest("[data-qmode]");
+        if (!button || button.dataset.qmode === quizMode) return;
+        quizMode = button.dataset.qmode;
+        modes.querySelectorAll(".mode-btn").forEach(other => {
+          const on = other.dataset.qmode === quizMode;
+          other.classList.toggle("active", on);
+          other.setAttribute("aria-pressed", String(on));
+        });
+        paintQuizGroups();
+        paintPoolNote();
+      });
+      paintQuizGroups();
+      const menu = $q(".exercise-menu");
+      menu.addEventListener("change", event => {
+        if (event.target.classList.contains("quiz-kind-box")) {
+          store(KINDS_KEY, [...qEl.querySelectorAll(".quiz-kind-box:checked")].map(input => input.value));
+        }
+        paintPoolNote();
+      });
+      const tickAll = (selector, on) => {
+        qEl.querySelectorAll(selector).forEach(input => { input.checked = on; });
+        menu.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      $q(".kinds-all").addEventListener("click", () => { tickAll(".quiz-kind-box", true); store(KINDS_KEY, KINDS); });
+      $q(".kinds-none").addEventListener("click", () => { tickAll(".quiz-kind-box", false); store(KINDS_KEY, []); });
+      $q(".groups-all").addEventListener("click", () => tickAll(".quiz-group", true));
+      $q(".groups-none").addEventListener("click", () => tickAll(".quiz-group", false));
+      $q(".begin").addEventListener("click", start);
+      const exportBtn = $q(".export-md");
+      if (exportBtn) exportBtn.addEventListener("click", exportGrammarSelection);
+      $q(".next").addEventListener("click", next);
+      $q(".end-early").addEventListener("click", event => {
+        if (window.QuizPopout) window.QuizPopout.confirmEnd(event.currentTarget, () => finish(true));
+        else finish(true);
+      });
+      document.addEventListener("keydown", event => {
+        if (!state || state.finished || event.target.matches("input, textarea, select")) return;
+        if ($q(".live").classList.contains("hidden")) return;
+        const vocabLive = document.querySelector("#vocabExercise .live:not(.hidden)");
+        if (vocabLive && !qEl.classList.contains("is-popout") && !qEl.contains(document.activeElement)) return;
+        if (event.key === "Enter" && state.locked) { event.preventDefault(); next(); return; }
+        if (!state.locked && /^[1-4]$/.test(event.key)) {
+          const button = qEl.querySelectorAll(".zone .choice")[Number(event.key) - 1];
+          if (button) { event.preventDefault(); button.click(); }
+        }
+      });
+      paintPoolNote();
+    }
+
+    function exportGrammarSelection() {
+      const settings = readSettings();
+      const items = pool(settings);
+      if (!items.length) return;
+      const seps = { slash: " / ", dash: " - ", comma: ", ", semicolon: "; ", equals: " = ", tab: "\t" };
+      const sep = seps[($q(".export-sep") && $q(".export-sep").value) || "slash"] || " / ";
+      const lines = items.map(q => {
+        if (q.kind === "type") return q.q + sep + q.answer;
+        if (q.kind === "m2f") return q.bundle.meaning + sep + q.bundle.title;
+        if (q.kind === "f2m") return q.bundle.title + sep + q.bundle.meaning;
+        return q.q + sep + q.opts[q.ans - 1];
+      });
+      const blob = new Blob([lines.join("\n") + "\n"], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "moon-korean-grammar.md";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function start() {
+      const settings = readSettings();
+      let questions = settings.run === "ordered" ? pool(settings) : shuffled(pool(settings));
+      if (!questions.length) { paintPoolNote(); return; }
+      if (settings.length) questions = questions.slice(0, settings.length);
+      state = {
+        settings, queue: questions.map(q => ({ q, retry: false })), i: 0,
+        first: new Map(), attempts: new Map(), locked: false, finished: false, total: questions.length
+      };
+      if (window.KoreanStudy) window.KoreanStudy.start(state);
+      $q(".exercise-menu").classList.add("hidden");
+      $q(".finish").classList.add("hidden");
+      $q(".live").classList.remove("hidden");
+      show();
+    }
+
+    function paintScore() {
+      if (!state) { $q(".score").textContent = "Not started"; return; }
+      const answered = state.first.size;
+      const right = [...state.first.values()].filter(Boolean).length;
+      $q(".score").innerHTML = right + " / " + answered + " correct<br><small>" + plural(state.total, "question", "questions") + "</small>";
+    }
+
+    function show() {
+      const item = state.queue[state.i];
+      const q = item.q;
+      const view = renderQuestion(q);
+      state.view = view;
+      state.locked = false;
+      $q(".count").textContent = "Question " + (state.i + 1) + " of " + state.queue.length + (item.retry ? " · again" : "");
+      $q(".mode-label").textContent = q.unitLabel;
+      $q(".quiz-kind").textContent = KIND_LABELS[q.kind];
+      const done = state.i / state.queue.length;
+      $q(".progress").firstElementChild.style.width = Math.round(done * 100) + "%";
+      $q(".progress").setAttribute("aria-valuemax", String(state.queue.length));
+      $q(".progress").setAttribute("aria-valuenow", String(state.i));
+
+      $q(".prompt-label").textContent = view.label;
+      const prompt = $q(".prompt");
+      prompt.innerHTML = view.prompt;
+      prompt.classList.toggle("is-long", prompt.textContent.length > 24);
+
+      /* Collapsible vocab box (always starts collapsed on each question).
+         Contains base forms of content words only, excluding the grammar particle. */
+      const vocabBox = $q(".gq-vocab");
+      const vocabList = $q(".gq-vocab-list");
+      vocabBox.open = false;
+      if (view.vocab && view.vocab.length) {
+        vocabBox.classList.remove("hidden");
+        vocabBox.querySelector("summary").textContent = "Vocabulary (" + plural(view.vocab.length, "word", "words") + ")";
+        vocabList.innerHTML = view.vocab.map(pair =>
+          '<li class="gq-vocab-item"><span class="gq-vocab-ko" lang="ko">' + esc(pair[0]) + '</span>'
+          + '<span class="gq-vocab-en">' + esc(pair[1]) + '</span></li>'
+        ).join("");
+      } else {
+        vocabBox.classList.add("hidden");
+        vocabList.innerHTML = "";
+      }
+
+      const zone = $q(".zone");
+      if (view.typed) {
+        zone.innerHTML = '<div class="answer-row"><input class="answer-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" lang="ko" data-answer-lang="ko" placeholder="한국어">'
+          + '<button class="btn primary submit" type="button">Check</button></div>';
+        const input = zone.querySelector(".answer-input");
+        const submit = () => { if (!state.locked) answer(checkTyped(view.answer, input.value), input.value.trim()); };
+        zone.querySelector(".submit").addEventListener("click", submit);
+        input.addEventListener("keydown", event => {
+          if (event.key !== "Enter") return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (state.locked) next(); else submit();
+        });
+        input.focus({ preventScroll: true });
+      } else {
+        zone.innerHTML = '<div class="choice-list">' + view.choices.map((choice, index) =>
+          '<button class="choice" type="button" data-index="' + index + '"><span class="choice-letter">' + "①②③④"[index] + '</span>'
+          + '<span class="choice-text">' + esc(choice) + '</span></button>').join("") + '</div>';
+        zone.querySelectorAll(".choice").forEach(button => button.addEventListener("click", () => {
+          if (state.locked) return;
+          const index = Number(button.dataset.index);
+          answer(index === view.answer, view.choices[index], index);
+        }));
+      }
+      const feedback = $q(".feedback");
+      feedback.className = "feedback";
+      feedback.innerHTML = "";
+      $q(".next").classList.add("hidden");
+      paintScore();
+    }
+
+    function answer(correct, given, index) {
+      const item = state.queue[state.i];
+      const q = item.q;
+      const view = state.view;
+      state.locked = true;
+      const attempt = (state.attempts.get(q.id) || 0) + 1;
+      state.attempts.set(q.id, attempt);
+      if (!state.first.has(q.id)) state.first.set(q.id, correct);
+      const keyed = view.typed ? view.answer : view.choices[view.answer];
+      if (window.KoreanStudy) {
+        window.KoreanStudy.answer(state, {
+          page: "moon-korean", exercise: "grammar", item: q.id,
+          ko: q.bundle ? q.bundle.title : (q.q || "").slice(0, 120), en: keyed,
+          correct, attempt, given: given || "",
+          mode: view.typed ? "typed" : "mc", dir: q.kind,
+          run: state.settings.repeat ? "repeat" : "regular"
+        });
+      }
+      if (view.typed) {
+        const input = $q(".answer-input");
+        if (input) input.readOnly = true;
+        const submit = $q(".submit");
+        if (submit) submit.disabled = true;
+      } else {
+        qEl.querySelectorAll(".zone .choice").forEach((button, i) => {
+          button.classList.add("is-locked");
+          if (i === view.answer) button.classList.add("correct");
+          else if (i === index) button.classList.add("wrong");
+          else button.classList.add("faded");
+        });
+      }
+      const retry = !correct && state.settings.repeat;
+      if (retry) {
+        const at = Math.min(state.queue.length, state.i + 1 + 3 + Math.floor(Math.random() * 3));
+        state.queue.splice(at, 0, { q, retry: true });
+      }
+      const feedback = $q(".feedback");
+      feedback.className = "feedback " + (correct ? "good" : "bad");
+      const letter = view.typed ? "" : "①②③④"[view.answer] + " ";
+      feedback.innerHTML = "<strong>" + (correct ? "맞아요!" : "아니에요.") + "</strong>"
+        + (correct ? "" : " Answer: <em>" + esc(letter + keyed) + "</em>" + (view.typed && given ? "<br><small>You wrote: " + esc(given) + "</small>" : "") + "<br>")
+        + (view.why ? '<span class="gq-why">' + esc(view.why) + '</span>' : "")
+        + (q.bundle && q.kind !== "m2f" && q.kind !== "f2m" ? '<small class="gq-why">' + esc(bundleName(q.bundle)) + '</small>' : "")
+        + (retry ? "<br><small>This one comes back later in the run.</small>" : "");
+      $q(".next").classList.remove("hidden");
+      $q(".next").textContent = state.i + 1 >= state.queue.length ? "See results" : "Next question";
+      if (!view.typed) $q(".next").focus({ preventScroll: true });
+      paintScore();
+    }
+
+    function next() {
+      if (!state || !state.locked) return;
+      state.i += 1;
+      if (state.i >= state.queue.length) finish(false);
+      else show();
+    }
+
+    function proposals() {
+      const today = todayStamp();
+      const byBundle = new Map();
+      state.first.forEach((correct, id) => {
+        const q = ALL_QUESTIONS.find(item => item.id === id);
+        if (!q || !q.bundle) return;
+        const held = byBundle.get(q.bundle.id) || { bundle: q.bundle, right: 0, wrong: 0 };
+        if (correct) held.right += 1; else held.wrong += 1;
+        byBundle.set(q.bundle.id, held);
+      });
+      return [...byBundle.values()].map(row => {
+        const from = ratingOf(row.bundle.id);
+        const cleanDay = entryOf(row.bundle.id).d || "";
+        let to = from, stamp = "";
+        if (row.wrong) to = from === 0 ? 1 : Math.max(1, from - 1);
+        else if (from >= 2 && cleanDay && cleanDay < today) { to = 3; stamp = today; }
+        else { to = Math.max(from, 2); stamp = today; }
+        return Object.assign(row, { from, to, cleanDay: stamp });
+      });
+    }
+
+    function finish(early) {
+      if (!state || state.finished) return;
+      state.finished = true;
+      const answered = state.first.size;
+      const right = [...state.first.values()].filter(Boolean).length;
+      const percent = answered ? Math.round((right / answered) * 100) : 0;
+      const missed = [...state.first.entries()].filter(([, ok]) => !ok).map(([id]) => ALL_QUESTIONS.find(q => q.id === id));
+      const byKind = KINDS.map(kind => {
+        const ids = [...state.first.keys()].filter(id => ALL_QUESTIONS.find(q => q.id === id).kind === kind);
+        return { kind, n: ids.length, right: ids.filter(id => state.first.get(id)).length };
+      }).filter(row => row.n);
+      const changes = proposals();
+      const moving = changes.filter(change => change.to !== change.from);
+      const starText = level => level ? "★".repeat(level) : "no star";
+      const describe = q => {
+        if (q.kind === "fill" || q.kind === "meaning" || q.kind === "diff") {
+          return '<span class="word-ko">' + esc(q.q) + '</span><span class="word-en">' + esc("①②③④"[q.ans - 1] + " " + q.opts[q.ans - 1]) + '</span>';
+        }
+        if (q.kind === "type") return '<span class="word-ko">' + esc(q.q) + '</span><span class="word-en">' + esc(q.answer) + '</span>';
+        return '<span class="word-ko">' + esc(q.bundle.title) + '</span><span class="word-en">' + esc(q.bundle.meaning) + '</span>';
+      };
+      const fin = $q(".finish");
+      $q(".live").classList.add("hidden");
+      fin.classList.remove("hidden");
+      fin.innerHTML = '<h4>Grammar test ' + (early ? "ended early" : "complete") + '</h4>'
+        + '<div class="summary-grid">'
+        + '<div class="summary-tile"><strong>' + right + " / " + answered + '</strong><small>Correct first try</small></div>'
+        + '<div class="summary-tile"><strong>' + percent + '%</strong><small>Score</small></div>'
+        + byKind.map(row => '<div class="summary-tile"><strong>' + row.right + " / " + row.n + '</strong><small>' + esc(KIND_LABELS[row.kind]) + '</small></div>').join("")
+        + '</div>'
+        + '<div><h4>To review</h4>' + (missed.length
+          ? '<div class="word-list">' + missed.map(q => '<div class="word-card">' + describe(q)
+            + '<span class="word-ro">' + esc(q.bundle ? bundleName(q.bundle) : q.unitLabel) + '</span></div>').join("") + '</div>'
+          : "<p>Nothing missed. 잘했어요!</p>") + '</div>'
+        + (changes.length
+          ? '<div class="star-changes"><h4>Star changes</h4>'
+            + (moving.length ? '<ul class="star-change-list">' + moving.map(change =>
+                '<li><span class="star-change-word">' + esc(change.bundle.unitCode + " " + bundleCode(change.bundle)) + '</span>'
+                + '<span class="star-change-en">' + esc(change.bundle.title) + '</span>'
+                + '<span class="star-change-move">' + starText(change.from) + " → " + starText(change.to) + '</span></li>').join("") + '</ul>'
+              : "<p>No star moves.</p>")
+            + '<p class="wordbank-count">' + changes.filter(change => !change.wrong).length + " of " + plural(changes.length, "grammar point", "grammar points")
+            + " answered clean. A clean point goes to ★★, and to ★★★ when it was already ★★ from a clean run on an earlier day; a miss takes a rung off.</p>"
+            + '<div class="finish-actions star-change-actions"><button class="btn primary confirm-stars" type="button">Confirm these changes</button>'
+            + '<button class="btn secondary reject-stars" type="button">Reject these changes</button></div></div>'
+          : '')
+        + '<div class="finish-actions"><button class="btn primary again" type="button">Test again</button>'
+        + '<button class="btn secondary change-setup" type="button">Change setup</button></div>';
+      const actions = fin.querySelector(".star-change-actions");
+      if (actions) {
+        const decide = keep => {
+          if (keep) {
+            changes.forEach(change => setRating(change.bundle.id, change.to, {
+              cleanDay: change.cleanDay || undefined, manual: change.to === change.from ? undefined : false
+            }));
+            paintStars();
+            paintPoolNote();
+          }
+          actions.outerHTML = '<p class="wordbank-count"><strong>' + (keep ? "Star changes saved." : "Star changes rejected — nothing was written.") + "</strong></p>";
+        };
+        actions.querySelector(".confirm-stars").addEventListener("click", () => decide(true));
+        actions.querySelector(".reject-stars").addEventListener("click", () => decide(false));
+      }
+      fin.querySelector(".again").addEventListener("click", start);
+      fin.querySelector(".change-setup").addEventListener("click", () => {
+        fin.classList.add("hidden");
+        $q(".exercise-menu").classList.remove("hidden");
+        state = null;
+        paintScore();
+        paintPoolNote();
+      });
+      $q(".score").innerHTML = right + " / " + answered + " correct<br><small>" + percent + "%</small>";
+    }
+
+    buildGrammarBank();
+    if (window.KoreanBankEdits) window.KoreanBankEdits.mount({
+      bank: "moon-korean-grammar", host: bankHost,
+      groupItems: id => BUNDLES.filter(b => b.unitId === id),
+      find: id => BUNDLE_BY_ID.get(id)
+    });
+    buildGrammarQuiz();
   })();
   </script>
 
