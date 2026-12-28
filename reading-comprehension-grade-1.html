@@ -4174,6 +4174,12 @@ html.has-quiz-popout .utility-controls { display: none; }
     function saveFamiliarity() {
       try { localStorage.setItem(FAMILIARITY_KEY, JSON.stringify(familiarity)); } catch (_) {}
     }
+    window.addEventListener("korean-cloud-sync", event => {
+      if (!event.detail || !(event.detail.keys || []).includes(FAMILIARITY_KEY)) return;
+      event.preventDefault();
+      try { familiarity = JSON.parse(localStorage.getItem(FAMILIARITY_KEY) || "{}") || {}; } catch (_) {}
+      repaintRatings();
+    });
 
     /* ---- section sort ------------------------------------------------------
        Every section of the word bank and of the grammar bank carries its own
@@ -5936,6 +5942,12 @@ html.has-quiz-popout .utility-controls { display: none; }
           paintRating(group, grammarRatingOf(group.dataset.pointId)));
         syncStarToggles();
       }
+      window.addEventListener("korean-cloud-sync", event => {
+        if (!event.detail || !(event.detail.keys || []).includes(GRAMMAR_FAMILIARITY_KEY)) return;
+        event.preventDefault();
+        try { grammarFamiliarity = JSON.parse(localStorage.getItem(GRAMMAR_FAMILIARITY_KEY) || "{}") || {}; } catch (_) {}
+        repaintAllRatings();
+      });
       /* One switch for a section's stars: fill to both stars while anything is
          short of them, clear once every point has both. Pressing it just does
          the thing and renames itself. */

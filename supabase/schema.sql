@@ -36,6 +36,19 @@ create trigger progress_touch
 
 create index if not exists progress_user_updated on public.progress (user_id, updated_at);
 
+-- Live updates across devices via Supabase Realtime (postgres_changes).
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'progress'
+  ) then
+    alter publication supabase_realtime add table public.progress;
+  end if;
+end $$;
+
 -- The anon key is public, so row-level security is what keeps the rows
 -- private: a signed-in user sees and writes only their own, and a visitor who
 -- is not signed in sees nothing.

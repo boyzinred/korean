@@ -46,9 +46,9 @@
                           Supabase at sign-in and lives nowhere in this repo.
 
   Events
-    "korean-cloud-sync" on window, cancelable, detail { keys }, after a pull
-    changed stars on this browser. A page that repaints itself calls
-    preventDefault(); otherwise a small notice offers to reload.
+    "korean-cloud-sync" on window, detail { keys }, whenever a pull, a live
+    Supabase Realtime update, or another tab on this browser changes synced
+    data. Pages listen to it and repaint their stars in place.
 */
 (function () {
   "use strict";
@@ -252,31 +252,19 @@
     return cleanDay(remote) > cleanDay(local) ? remoteStr : localStr;
   }
 
-  async function pull(supa, shadow) {
-    const cursor = load(CURSOR_KEY, "");
-    const rows = [];
-    for (let from = 0; ; from += PAGE_SIZE) {
-      let query = supa.from(TABLE).select("store_key, item_id, record, updated_at")
-        .order("updated_at").order("store_key").order("item_id")
-        .range(from, from + PAGE_SIZE - 1);
-      if (cursor) query = query.gte("updated_at", cursor);
-      const { data, error } = await query;
-      if (error) throw error;
-      rows.push(...data);
-      if (data.length < PAGE_SIZE) break;
-    }
-
+  function applyRows(rows, shadow) {
     const stores = new Map();
     const changed = new Set();
-    let newest = cursor;
+    let newest = load(CURSOR_KEY, "");
     rows.forEach(row => {
-      if (row.updated_at > newest) newest = row.updated_at;
+      if (!row || !row.store_key || row.item_id === undefined) return;
+      if (row.updated_at && row.updated_at > newest) newest = row.updated_at;
       if (!stores.has(row.store_key)) stores.set(row.store_key, load(row.store_key, {}) || {});
       const store = stores.get(row.store_key);
       const known = shadow[row.store_key] || (shadow[row.store_key] = {});
 
       const localStr = store[row.item_id] === undefined ? undefined : JSON.stringify(store[row.item_id]);
-      const remoteStr = row.record === null ? undefined : JSON.stringify(row.record);
+      const remoteStr = row.record === null || row.record === undefined ? undefined : JSON.stringify(row.record);
       const shadowStr = known[row.item_id];
 
       let keep;
@@ -296,6 +284,23 @@
     changed.forEach(key => save(key, stores.get(key)));
     if (newest) save(CURSOR_KEY, newest);
     return [...changed];
+  }
+
+  async function pull(supa, shadow) {
+    const cursor = load(CURSOR_KEY, "");
+    const rows = [];
+    for (let from = 0; ; from += PAGE_SIZE) {
+      let query = supa.from(TABLE).select("store_key, item_id, record, updated_at")
+        .order("updated_at").order("store_key").order("item_id")
+        .range(from, from + PAGE_SIZE - 1);
+      if (cursor) query = query.gte("updated_at", cursor);
+      const { data, error } = await query;
+      if (error) throw error;
+      rows.push(...data);
+      if (data.length < PAGE_SIZE) break;
+    }
+
+    return applyRows(rows, shadow);
   }
 
   async function push(supa, shadow, userId) {
@@ -325,6 +330,63 @@
     return rows.length;
   }
 
+  /* ---- live updates via Supabase Realtime ----------------------------------
+     Keeps stars and progress in step across open devices without reloading. */
+  let realtimeChannel = null;
+  let realtimeUserId = "";
+  let realtimeSeen = false;
+  let realtimeQueue = Promise.resolve();
+
+  function stopRealtime() {
+    if (!realtimeChannel) return;
+    const ch = realtimeChannel;
+    realtimeChannel = null;
+    realtimeUserId = "";
+    realtimeSeen = false;
+    client().then(supa => supa.removeChannel(ch)).catch(() => {});
+  }
+
+  function handleRealtime(payload) {
+    const row = payload && payload.eventType !== "DELETE" ? payload.new : null;
+    if (!row || !isSynced(row.store_key)) return;
+    realtimeQueue = realtimeQueue.then(async () => {
+      if (running) { try { await running; } catch (_) {} }
+      const shadow = load(SHADOW_KEY, {}) || {};
+      const changed = applyRows([row], shadow);
+      save(SHADOW_KEY, shadow);
+      save(LAST_SYNC_KEY, new Date().toISOString());
+      paintSignedIn();
+      if (changed.length) announce(changed);
+    });
+  }
+
+  async function startRealtime(userId) {
+    if (!configured || !userId) return;
+    if (realtimeChannel && realtimeUserId === userId) return;
+    stopRealtime();
+    try {
+      const supa = await client();
+      realtimeUserId = userId;
+      realtimeSeen = false;
+      realtimeChannel = supa
+        .channel("progress-live-" + userId + "-" + Math.random().toString(36).slice(2, 8))
+        .on("postgres_changes", {
+          event: "*",
+          schema: "public",
+          table: TABLE,
+          filter: "user_id=eq." + userId
+        }, handleRealtime)
+        .subscribe(state => {
+          if (state === "SUBSCRIBED") {
+            if (realtimeSeen) syncNow();
+            realtimeSeen = true;
+          }
+        });
+    } catch (error) {
+      console.warn("[cloud-sync] realtime", error);
+    }
+  }
+
   /* ---- running a sync ------------------------------------------------------
      One at a time. A write that lands mid-sync asks for another round rather
      than starting a second one beside it. */
@@ -335,7 +397,8 @@
     if (running) { again = true; return running; }
     running = (async () => {
       const current = await session();
-      if (!current) { paintStatus("signed-out", "Sign in"); return; }
+      if (!current) { stopRealtime(); paintStatus("signed-out", "Sign in"); return; }
+      startRealtime(current.user.id);
       const supa = await client();
       paintStatus("syncing", "Syncing…");
       const shadow = load(SHADOW_KEY, {}) || {};
@@ -364,29 +427,13 @@
   function schedulePush() {
     if (!configured) return;
     clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => { if (hasSavedSession()) syncNow(); }, 2000);
+    pushTimer = setTimeout(() => { if (hasSavedSession()) syncNow(); }, 500);
   }
 
   /* ---- telling the page --------------------------------------------------- */
   function announce(keys) {
     const event = new CustomEvent("korean-cloud-sync", { detail: { keys }, cancelable: true });
-    const handled = !window.dispatchEvent(event);
-    if (handled || !keys.some(key => read.has(key))) return;
-    if (document.getElementById("cloudSyncNotice")) return;
-    const notice = document.createElement("div");
-    notice.id = "cloudSyncNotice";
-    notice.setAttribute("role", "status");
-    notice.style.cssText = "position:fixed;left:16px;bottom:16px;z-index:9999;max-width:calc(100% - 32px);"
-      + "display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:8px;"
-      + "background:var(--surface,#fff);color:var(--surface-text,#222);border:1px solid var(--border,#ccc);"
-      + "box-shadow:0 6px 24px rgba(0,0,0,.18);font:600 .9rem/1.3 inherit;";
-    notice.innerHTML = '<span>Stars changed on another device.</span>'
-      + '<button type="button" class="btn primary small">Reload</button>'
-      + '<button type="button" class="btn secondary small" aria-label="Dismiss">✕</button>';
-    const [reload, dismiss] = notice.querySelectorAll("button");
-    reload.addEventListener("click", () => location.reload());
-    dismiss.addEventListener("click", () => notice.remove());
-    document.body.appendChild(notice);
+    window.dispatchEvent(event);
   }
 
   /* ---- signing in and out ------------------------------------------------ */
@@ -442,6 +489,7 @@
   }
 
   async function signOut() {
+    stopRealtime();
     if (!configured) return;
     const supa = await client();
     await supa.auth.signOut();
@@ -474,9 +522,20 @@
       hiddenAt = Date.now();
       clearTimeout(pushTimer);
       syncNow();
-    } else if (Date.now() - hiddenAt > 30000) {
+    } else if (Date.now() - hiddenAt > 5000) {
       syncNow();
     }
+  });
+
+  /* Live updates across tabs on this browser: when another tab writes a
+     synced key, notify this page the same way a cloud pull does. */
+  window.addEventListener("storage", event => {
+    if (!event.key || !isSynced(event.key)) return;
+    announce([event.key]);
+  });
+
+  window.addEventListener("online", () => {
+    if (configured && hasSavedSession()) syncNow();
   });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

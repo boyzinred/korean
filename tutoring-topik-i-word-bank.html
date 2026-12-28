@@ -2905,6 +2905,14 @@ html.has-quiz-popout .utility-controls { display: none; }
       scope.querySelectorAll(".familiarity-stars").forEach(group => paintRating(group, ratingOf(group.dataset.wordKey)));
       syncStarToggles();
     }
+    window.addEventListener("korean-cloud-sync", event => {
+      if (!event.detail || !(event.detail.keys || []).includes(FAMILIARITY_KEY)) return;
+      event.preventDefault();
+      const fresh = loadObject(FAMILIARITY_KEY);
+      Object.keys(familiarity).forEach(k => { delete familiarity[k]; });
+      Object.assign(familiarity, fresh);
+      paintAllRatings(document);
+    });
 
     const isStarred = id => ratingOf(id) === MAX_STAR;
 
