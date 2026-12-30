@@ -2629,18 +2629,17 @@ html.has-quiz-popout .utility-controls { display: none; }
       state.locked = true;
       const attempt = (state.attempts.get(q.id) || 0) + 1;
       state.attempts.set(q.id, attempt);
-      if (!state.first.has(q.id)) state.first.set(q.id, correct);
+      const hadFirst = state.first.has(q.id);
+      if (!hadFirst) state.first.set(q.id, correct);
       const keyed = view.typed ? view.answer : view.choices[view.answer];
       if (q.generated) q.lastAnswer = keyed;
-      if (window.KoreanStudy) {
-        window.KoreanStudy.answer(state, {
-          page: "topik-ii-grammar", exercise: "grammar", item: q.id,
-          ko: q.bundle ? q.bundle.title : (q.q || "").slice(0, 120), en: keyed,
-          correct, attempt, given: given || "",
-          mode: view.typed ? "typed" : "mc", dir: q.kind,
-          run: state.settings.repeat ? "repeat" : "regular"
-        });
-      }
+      state.logId = window.KoreanStudy ? window.KoreanStudy.answer(state, {
+        page: "topik-ii-grammar", exercise: "grammar", item: q.id,
+        ko: q.bundle ? q.bundle.title : (q.q || "").slice(0, 120), en: keyed,
+        correct, attempt, given: given || "",
+        mode: view.typed ? "typed" : "mc", dir: q.kind,
+        run: state.settings.repeat ? "repeat" : "regular"
+      }) : null;
       if (view.typed) {
         const input = $q(".answer-input");
         if (input) input.readOnly = true;
@@ -2655,20 +2654,41 @@ html.has-quiz-popout .utility-controls { display: none; }
         });
       }
       const retry = !correct && state.settings.repeat;
+      let retryItem = null;
       if (retry) {
         /* Back later in the run, not straight away, so the answer just shown
            is not still on screen in your head. */
         const at = Math.min(state.queue.length, state.i + 1 + 3 + Math.floor(Math.random() * 3));
-        state.queue.splice(at, 0, { q, retry: true });
+        retryItem = { q, retry: true };
+        state.queue.splice(at, 0, retryItem);
       }
       const feedback = $q(".feedback");
       feedback.className = "feedback " + (correct ? "good" : "bad");
       const letter = view.typed ? "" : "①②③④"[view.answer] + " ";
-      feedback.innerHTML = "<strong>" + (correct ? "맞아요!" : "아니에요.") + "</strong>"
+      const head = correct
+        ? "<strong>맞아요!</strong>"
+        : '<div class="feedback-head"><strong>아니에요.</strong>'
+          + '<button class="btn secondary count-correct" type="button">Count as correct →</button></div>';
+      feedback.innerHTML = head
         + (correct ? "" : "Answer: <em>" + esc(letter + keyed) + "</em>" + (view.typed && given ? "<br><small>You wrote: " + esc(given) + "</small>" : "") + "<br>")
         + (view.why ? '<span class="gq-why">' + esc(view.why) + '</span>' : "")
         + (q.passage ? '<details class="gq-translation"><summary>Passage translation</summary><p>' + esc(q.passage.en) + '</p></details>' : "")
         + (retry ? "<br><small>This one comes back later in the run.</small>" : "");
+      const countCorrect = feedback.querySelector(".count-correct");
+      if (countCorrect) {
+        countCorrect.addEventListener("click", () => {
+          if (!hadFirst) state.first.set(q.id, true);
+          if (retryItem) {
+            const idx = state.queue.indexOf(retryItem);
+            if (idx > state.i) state.queue.splice(idx, 1);
+          }
+          if (window.KoreanStudy && state.logId) {
+            window.KoreanStudy.amend(state.logId, { correct: true, overridden: true });
+          }
+          paintScore();
+          next();
+        });
+      }
       $q(".next").classList.remove("hidden");
       $q(".next").textContent = state.i + 1 >= state.queue.length ? "See results" : "Next question";
       if (!view.typed) $q(".next").focus({ preventScroll: true });

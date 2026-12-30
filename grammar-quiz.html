@@ -2470,10 +2470,21 @@ html.has-quiz-popout .utility-controls { display: none; }
         const head = result.how === "unknown" ? "Here it is."
           : result.how === "missed" ? "Marked as missed."
           : tries() > 1 ? "아니에요 — three tries." : "아니에요.";
-        feedback.innerHTML = '<div class="feedback-head"><strong>' + head + "</strong></div>"
+        feedback.innerHTML = '<div class="feedback-head"><strong>' + head + '</strong>'
+          + '<button class="btn secondary count-correct" type="button">Count as correct →</button></div>'
           + (result.choice ? "" : 'Answer: <em lang="ko">' + esc(item.answer) + "</em>")
           + (result.given && !result.choice ? "<br><small>You wrote: " + esc(result.given) + "</small>" : "")
           + line;
+        const countCorrect = feedback.querySelector(".count-correct");
+        if (countCorrect) {
+          countCorrect.addEventListener("click", () => {
+            state.result = { how: "right", tries: 1, given: result.given || "", overridden: true };
+            if (window.KoreanStudy && state.lastLogId) {
+              window.KoreanStudy.amend(state.lastLogId, { correct: true, overridden: true });
+            }
+            next();
+          });
+        }
       }
       const next = $("next");
       next.classList.remove("hidden");
@@ -2488,7 +2499,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       state.asked[item.id] = (state.asked[item.id] || 0) + 1;
       if (!window.KoreanStudy) return;
       const point = pointOf(item);
-      window.KoreanStudy.answer(state.logRun, {
+      state.lastLogId = window.KoreanStudy.answer(state.logRun, {
         page: GRAMMAR_PLAN, exercise: "grammar", item: point ? point.id : item.id,
         ko: point ? point.title : item.answer, en: point ? point.meaning || "" : item.prompt,
         correct: right,
