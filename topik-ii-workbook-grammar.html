@@ -1734,7 +1734,7 @@ html.has-quiz-popout .utility-controls { display: none; }
 .gq-translation summary { cursor: pointer; font-weight: 700; }
 .exercise-menu.hidden { display: none; }
 </style>
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.1" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.2" />
 </head>
 <body id="top">
 
@@ -2116,6 +2116,44 @@ html.has-quiz-popout .utility-controls { display: none; }
       return esc(text.slice(0, i)) + "<u>" + esc(part) + "</u>" + esc(text.slice(i + part.length));
     }
 
+    function renderGrammarPoints(text) {
+      const s = String(text || "").trim();
+      if (!s) return "";
+      const items = [];
+      let buf = "";
+      let depth = 0;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (ch === "(" || ch === "[") depth++;
+        else if ((ch === ")" || ch === "]") && depth > 0) depth--;
+        const next = s[i + 1] || "";
+        const after = s.slice(i + 1).trimStart();
+        if (depth === 0 && ch === ";" && /\s/.test(next)) {
+          if (buf.trim()) items.push(buf.trim());
+          buf = "";
+          continue;
+        }
+        if (depth === 0 && ch === "." && /\s/.test(next) && !after.startsWith("=")) {
+          const prev = buf.slice(-6);
+          if (/(?:^|[\s(])(?:e\.g|i\.e|vs|etc|p|pp|A\.M|P\.M|Mr|Ms|Dr)$/i.test(prev)) {
+            buf += ch;
+            continue;
+          }
+          buf += ch;
+          if (buf.trim()) items.push(buf.trim());
+          buf = "";
+          continue;
+        }
+        buf += ch;
+      }
+      if (buf.trim()) items.push(buf.trim());
+      return '<ul class="gb-points">' + items.map(item => {
+        const lead = item.match(/^((?:Check It Out|What's the Difference(?:\s*\([^)]*\))?|Pronoun contractions|Contractions|Note|Tip|Exception|Usage|Important)\s*:)\s*(.*)$/i);
+        if (lead) return '<li><strong>' + esc(lead[1]) + '</strong> ' + esc(lead[2]) + '</li>';
+        return '<li>' + esc(item) + '</li>';
+      }).join("") + '</ul>';
+    }
+
     function bundleCard(bundle, highlightTag) {
       const forms = bundle.forms.map(form =>
         '<li class="gb-form' + (highlightTag && form.tag === highlightTag ? " is-match" : "") + '">'
@@ -2134,13 +2172,13 @@ html.has-quiz-popout .utility-controls { display: none; }
         + '<span class="gb-meaning-short">' + esc(bundle.meaning) + '</span></summary>'
         + '<div class="gb-body">'
         + '<div class="yb-field"><span class="word-note-label">의미 · Meaning</span><p>' + esc(bundle.meaning) + '</p></div>'
-        + '<div class="yb-field"><span class="word-note-label">형태 · Form</span><p>' + esc(bundle.form) + '</p></div>'
+        + '<div class="yb-field gb-note-box"><span class="word-note-label">형태 · Form</span>' + renderGrammarPoints(bundle.form) + '</div>'
         + '<ul class="gb-forms">' + forms + '</ul>'
         + '<div class="word-note-example"><span class="word-note-label">Example</span>'
         + '<p class="word-note-ko">' + esc(bundle.ex[0]) + '</p><p class="word-note-en">' + esc(bundle.ex[1]) + '</p></div>'
         + '<div class="word-note-example"><span class="word-note-label">Dialogue</span>'
         + bundle.dialogue.map(line => '<p class="word-note-ko">' + esc(line) + '</p>').join("") + '</div>'
-        + '<div class="yb-field"><span class="word-note-label">비교 · Comparison</span><p>' + esc(bundle.compare) + '</p></div>'
+        + '<div class="yb-field gb-note-box gb-note-box--notes"><span class="word-note-label">주의 · 비교 · Notes</span>' + renderGrammarPoints(bundle.compare) + '</div>'
         + '<div class="word-note-tags"><span class="word-tag">' + esc(bundle.year + " · Unit " + bundle.unit + " " + unit.ko) + '</span>'
         + '<span class="word-tag">Source: ' + esc(bundle.src) + '</span></div>'
         + '</div></details>';

@@ -1035,3 +1035,45 @@ main .exercise-menu .ui-translate-mode .exercise-option:has(input:focus-visible)
   color: var(--primary);
 }
 .exercise.is-popout .gq-vocab { margin: 4px 0 12px; text-align: left; }
+
+/* Grammar bank: structured bullet lists for Form & Notes / Comparison */
+.gb-body .gb-note-box {
+  display: grid;
+  gap: 8px;
+  padding: 12px 15px;
+  background: color-mix(in srgb, var(--surface-muted) 55%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  border-radius: var(--radius-md, 8px);
+}
+.gb-body .gb-note-box--notes {
+  background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+  border-color: color-mix(in srgb, var(--primary) 18%, var(--border));
+}
+.gb-points {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gb-points > li {
+  position: relative;
+  padding-left: 16px;
+  line-height: 1.6;
+  font-size: .94rem;
+}
+.gb-points > li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: .68em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  opacity: .75;
+}
+.gb-points > li > strong {
+  color: var(--primary);
+  font-weight: 800;
+}
