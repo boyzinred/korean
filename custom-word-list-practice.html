@@ -1415,7 +1415,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   .end-confirm-actions .restart-top-btn { flex: 1 1 0; }
 }
 </style>
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.0" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.1" />
 <body id="top">
   <header class="site-header">
     <div class="header-inner">
@@ -1960,6 +1960,11 @@ html.has-quiz-popout .utility-controls { display: none; }
             ${langBlock(id, "answer", "Answers in", "korean")}
           </div>
           <div class="exercise-menu-grid three">
+            <label>Order of words<select id="menu-order-${id}">
+              <option value="shuffled" selected>Shuffled — random order</option>
+              <option value="forward">In order — first to last</option>
+              <option value="reverse">Reverse — last to first</option>
+            </select></label>
             <label>Repetitions<select id="menu-multiplier-${id}">${[1, 2, 3, 4, 5].map(n => `<option value="${n}">${n}× each word</option>`).join("")}</select></label>
             <label><span>Word limit <small class="menu-count-note">0 keeps all</small></span><input id="menu-cap-${id}" type="number" min="0" step="5" value="0"></label>
             <label><span>Timer, minutes <small class="menu-count-note">0 = untimed</small></span><input id="menu-timer-${id}" type="number" min="0" step="0.5" value="0"></label>
@@ -2155,9 +2160,12 @@ html.has-quiz-popout .utility-controls { display: none; }
 
     function startQuiz(exerciseId) {
       const exercise = EXERCISES.find(e => e.id === exerciseId);
-      // Shuffled up front, so a run never follows the order the words were
-      // listed, pasted, or sorted in — and the cap takes a random slice.
-      let words = shuffle(exercise.select());
+      const orderEl = document.getElementById(`menu-order-${exerciseId}`);
+      const wordOrder = (orderEl && ["shuffled", "forward", "reverse"].includes(orderEl.value)) ? orderEl.value : "shuffled";
+      const selected = exercise.select();
+      let words = wordOrder === "forward" ? selected.slice()
+        : wordOrder === "reverse" ? selected.slice().reverse()
+        : shuffle(selected);
       const error = document.getElementById(`menu-error-${exerciseId}`);
       if (!words.length) { error.classList.remove("hidden"); return; }
       error.classList.add("hidden");
@@ -2178,7 +2186,9 @@ html.has-quiz-popout .utility-controls { display: none; }
       const state = {
         exerciseId,
         pool: words,
-        questions: spacedOrder(pool, word => questionKeys(word, questionMode, answerMode)),
+        questions: (wordOrder === "forward" || wordOrder === "reverse")
+          ? pool
+          : spacedOrder(pool, word => questionKeys(word, questionMode, answerMode)),
         index: 0,
         score: 0,
         answered: false,

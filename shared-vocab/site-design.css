@@ -552,8 +552,8 @@ a.btn:not(.hidden):not([hidden]) { display: inline-flex; align-items: center; ju
 /* "Repetition algorithm" gets the room its long option names need. */
 main .exercise-menu .exercise-menu-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 main .exercise-menu .exercise-menu-grid:has(> :only-child) { grid-template-columns: 1fr; }
-main .exercise-menu :is(.exercise-menu-grid, .ui-repetition) .ui-select-trigger,
-main .exercise-menu :is(.exercise-menu-grid, .ui-repetition) select { font-size: .82rem; }
+main .exercise-menu :is(.exercise-menu-grid, .ui-repetition, .ui-word-order) .ui-select-trigger,
+main .exercise-menu :is(.exercise-menu-grid, .ui-repetition, .ui-word-order) select { font-size: .82rem; }
 @media (max-width: 640px) { main .exercise-menu .exercise-menu-grid { grid-template-columns: 1fr; } }
 
 /* Advanced: the settings most runs leave alone, folded shut
@@ -934,14 +934,14 @@ main .exercise-menu .ui-quiz-colors .exercise-option:has(input:checked) { box-sh
 main .exercise-menu .ui-quiz-colors .exercise-option:has(input:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
 
 /* Repetition algorithm: a plain box like Length, in the grid or in Advanced. */
-main .exercise-menu :is(.exercise-menu-grid, .ui-repetition) .ui-select-trigger,
-main .exercise-menu :is(.exercise-menu-grid, .ui-repetition) select:not([data-ui-native]) {
+main .exercise-menu :is(.exercise-menu-grid, .ui-repetition, .ui-word-order) .ui-select-trigger,
+main .exercise-menu :is(.exercise-menu-grid, .ui-repetition, .ui-word-order) select:not([data-ui-native]) {
   background: var(--surface) !important;
   color: var(--surface-text) !important;
   border: 1px solid color-mix(in srgb, var(--surface-text) 12%, var(--surface)) !important;
   box-shadow: none !important;
 }
-main .exercise-menu :is(.ui-repetition, .ui-length-field) > label { display: grid; }
+main .exercise-menu :is(.ui-repetition, .ui-word-order, .ui-length-field) > label { display: grid; }
 
 /* Export, laid out in its section in Advanced (menu-advanced.ts). */
 main .exercise-menu .ui-export { display: grid; gap: var(--gap-3); }

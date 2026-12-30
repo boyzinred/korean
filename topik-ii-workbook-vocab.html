@@ -1700,7 +1700,7 @@ html.has-quiz-popout .utility-controls { display: none; }
 .field-note { margin-top: 8px; }
 [hidden] { display: none !important; }
 </style>
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.0" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.1" />
 </head>
 <body id="top">
 
@@ -1793,6 +1793,13 @@ html.has-quiz-popout .utility-controls { display: none; }
                     <option value="regular" selected>Random &mdash; a fixed number of times, shuffled</option>
                     <option value="ordered">Ordered &mdash; in order, five words at a time</option>
                     <option value="spaced">Spaced &mdash; until each word sticks</option>
+                  </select>
+                </label>
+                <label>Order of words
+                  <select class="menu-order">
+                    <option value="shuffled" selected>Shuffled &mdash; random order</option>
+                    <option value="forward">In order &mdash; first to last</option>
+                    <option value="reverse">Reverse &mdash; last to first</option>
                   </select>
                 </label>
                 <label>Length
@@ -3484,6 +3491,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         groups: [...vEl.querySelectorAll(".vocab-group:checked")].map(input => input.value),
         stars: tickedStars(vEl),
         run: ["spaced", "ordered"].includes($v(".menu-run").value) ? $v(".menu-run").value : "regular",
+        order: ($v(".menu-order") && ["shuffled", "forward", "reverse"].includes($v(".menu-order").value)) ? $v(".menu-order").value : "shuffled",
         repeat: $v(".menu-repeat").checked,
         mode: "typed",
         passes: Math.max(1, Math.min(5, Number($v(".menu-passes").value) || 1)),
@@ -3706,6 +3714,11 @@ html.has-quiz-popout .utility-controls { display: none; }
         control.disabled = fixedLength;
         control.closest("label").style.opacity = fixedLength ? ".45" : "";
       });
+      const orderCtrl = $v(".menu-order");
+      if (orderCtrl) {
+        orderCtrl.disabled = spaced;
+        orderCtrl.closest("label").style.opacity = spaced ? ".45" : "";
+      }
       if (settings.run === "ordered") {
         $v(".vocab-mode-note").innerHTML = "<ul>"
           + "<li>The words go in their own order, five at a time, and groups join as they are passed: 1–5, 6–10, then 1–10, and so on up to the whole selection.</li>"
@@ -3886,11 +3899,13 @@ html.has-quiz-popout .utility-controls { display: none; }
       paintPoolNote();
     }
 
-    function buildRun(pool, passes) {
+    function buildRun(pool, passes, order) {
       const out = [];
       for (let pass = 0; pass < passes; pass += 1) {
-        const round = shuffled(pool);
-        if (out.length && round.length > 1 && round[0].id === out[out.length - 1].id) {
+        const round = order === "forward" ? pool.slice()
+          : order === "reverse" ? pool.slice().reverse()
+          : shuffled(pool);
+        if (order !== "forward" && order !== "reverse" && out.length && round.length > 1 && round[0].id === out[out.length - 1].id) {
           const swap = 1 + Math.floor(Math.random() * (round.length - 1));
           const first = round[0];
           round[0] = round[swap];
@@ -3931,7 +3946,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         return;
       }
       const spaced = settings.run === "spaced";
-      const picked = settings.run !== "regular" ? [] : buildRun(pool, settings.passes);
+      const picked = settings.run !== "regular" ? [] : buildRun(pool, settings.passes, settings.order);
       vocabState = {
         settings,
         kind,
@@ -3959,8 +3974,11 @@ html.has-quiz-popout .utility-controls { display: none; }
         if (!queueSpacedQuestion()) { paintPoolNote(); return; }
       }
       if (settings.run === "ordered") {
+        const orderedPool = settings.order === "reverse" ? pool.slice().reverse()
+          : settings.order === "shuffled" ? shuffled(pool)
+          : pool;
         vocabState.ordered = window.OrderedSession.create({
-          items: pool.map(entry => ({ id: entry.id, item: entry }))
+          items: orderedPool.map(entry => ({ id: entry.id, item: entry }))
         });
         vocabState.pending = null;
         if (!queueOrderedQuestion()) { paintPoolNote(); return; }

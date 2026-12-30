@@ -168,6 +168,7 @@ function buildAdvanced(menu: HTMLElement) {
     });
   };
   moveGridSelect('select.menu-run, select[id^="menu-mode-"]', "Repetition algorithm", "ui-repetition");
+  moveGridSelect('select.menu-order, select[id^="menu-order-"]', "Order of words", "ui-word-order");
   moveGridSelect('select.menu-passes, select.menu-length[data-ui-advanced], select[id^="menu-multiplier-"]', "Length", "ui-length-field");
 
   /* Romanization, from both sides, into one picker of its own. */
@@ -304,6 +305,15 @@ function syncRomanization(menu: HTMLElement) {
   const picks = menu.querySelector<HTMLElement>(".lang-picks");
   const labels = Array.from(set.querySelectorAll<HTMLElement>("label"));
   const hide = Boolean(picks?.hidden) || labels.every((label) => label.hidden);
+  if (set.hidden !== hide) set.hidden = hide;
+}
+
+/* Order of words applies only to Regular and Ordered repetition. */
+function syncWordOrder(menu: HTMLElement) {
+  const set = menu.querySelector<HTMLElement>(".ui-word-order");
+  if (!set) return;
+  const run = menu.querySelector<HTMLSelectElement>('select.menu-run, select[id^="menu-mode-"]');
+  const hide = Boolean(run && run.value !== "regular" && run.value !== "ordered");
   if (set.hidden !== hide) set.hidden = hide;
 }
 
@@ -462,14 +472,29 @@ export function tidyMenus(root: ParentNode = document) {
       buildStart(menu);
       syncSettings(menu);
       menu.addEventListener("change", settingChanged);
+      const runSelect = menu.querySelector<HTMLSelectElement>('select.menu-run, select[id^="menu-mode-"]');
+      const orderSelect = menu.querySelector<HTMLSelectElement>('select.menu-order, select[id^="menu-order-"]');
+      if (runSelect && orderSelect) {
+        runSelect.addEventListener("change", () => {
+          if (runSelect.value === "ordered" && orderSelect.value === "shuffled") {
+            orderSelect.value = "forward";
+            orderSelect.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+          syncWordOrder(menu);
+        });
+      }
       let frame = 0;
       const again = () => {
         cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => syncRomanization(menu));
+        frame = requestAnimationFrame(() => {
+          syncRomanization(menu);
+          syncWordOrder(menu);
+        });
       };
       menu.addEventListener("change", again);
       menu.addEventListener("click", () => window.setTimeout(again, 0));
     }
     syncRomanization(menu);
+    syncWordOrder(menu);
   });
 }

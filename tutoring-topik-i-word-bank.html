@@ -2007,7 +2007,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   .end-confirm-actions .restart-top-btn { flex: 1 1 0; }
 }
 </style>
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.0" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.1" />
 </head>
 <body id="top">
   <header class="site-header">
@@ -3398,6 +3398,11 @@ html.has-quiz-popout .utility-controls { display: none; }
               <option value="ordered">Ordered — in order, five words at a time</option>
               <option value="spaced">Spaced — until each word sticks</option>
             </select></label>
+            <label>Order of words<select id="menu-order-${id}">
+              <option value="shuffled" selected>Shuffled — random order</option>
+              <option value="forward">In order — first to last</option>
+              <option value="reverse">Reverse — last to first</option>
+            </select></label>
             <label>Repetitions<select id="menu-multiplier-${id}">${[1, 2, 3, 4, 5].map(n => `<option value="${n}">${n}× each word</option>`).join("")}</select></label>
             <label><span>Word limit <small class="menu-count-note">0 keeps all</small></span><input id="menu-cap-${id}" type="number" min="0" step="5" value="0"></label>
             <label><span>Timer, minutes <small class="menu-count-note">0 = untimed</small></span><input id="menu-timer-${id}" type="number" min="0" step="0.5" value="0"></label>
@@ -3529,12 +3534,17 @@ html.has-quiz-popout .utility-controls { display: none; }
       const note = document.getElementById(`menu-mode-note-${exerciseId}`);
       const multiplier = document.getElementById(`menu-multiplier-${exerciseId}`);
       const repeat = document.getElementById(`menu-repeat-${exerciseId}`);
+      const orderCtrl = document.getElementById(`menu-order-${exerciseId}`);
       if (!note) return;
       [multiplier, repeat].forEach(control => {
         if (!control) return;
         control.disabled = fixedLength;
         control.closest("label").style.opacity = fixedLength ? ".45" : "";
       });
+      if (orderCtrl) {
+        orderCtrl.disabled = spaced;
+        orderCtrl.closest("label").style.opacity = spaced ? ".45" : "";
+      }
       if (runMode(exerciseId) === "ordered") {
         note.innerHTML = `<ul>
             <li>The words go in their own order, five at a time, and groups join as they are passed: 1–5, 6–10, then 1–10, and so on up to the whole selection.</li>
@@ -3686,9 +3696,13 @@ html.has-quiz-popout .utility-controls { display: none; }
       // Handwriting and speaking both answer in Korean.
       const korean = kind !== "typed";
       const exercise = EXERCISES.find(e => e.id === exerciseId);
-      // Shuffled up front, so a run never follows the order the words were
-      // listed, pasted, or sorted in — and the cap takes a random slice.
-      let words = shuffle(selectedItems(exerciseId));
+      const mode = runMode(exerciseId);
+      const orderEl = document.getElementById(`menu-order-${exerciseId}`);
+      const wordOrder = (orderEl && ["shuffled", "forward", "reverse"].includes(orderEl.value)) ? orderEl.value : "shuffled";
+      const selected = selectedItems(exerciseId);
+      let words = (mode === "spaced" || wordOrder === "shuffled")
+        ? shuffle(selected)
+        : wordOrder === "reverse" ? selected.slice().reverse() : selected.slice();
       const error = document.getElementById(`menu-error-${exerciseId}`);
       if (!words.length) {
         error.textContent = emptyMessageFor(exerciseId);
@@ -3700,7 +3714,6 @@ html.has-quiz-popout .utility-controls { display: none; }
       const cap = Math.max(0, Number(document.getElementById(`menu-cap-${exerciseId}`).value) || 0);
       if (cap > 0 && words.length > cap) words = words.slice(0, cap);
 
-      const mode = runMode(exerciseId);
       const multiplier = mode !== "regular"
         ? 1
         : Math.max(1, Number(document.getElementById(`menu-multiplier-${exerciseId}`).value) || 1);
@@ -3744,7 +3757,9 @@ html.has-quiz-popout .utility-controls { display: none; }
         handwriting: kind === "handwriting",
         speaking: kind === "speaking",
         pool: words,
-        questions: spacedOrder(tagged, word => questionKeys(word, word.questionMode, word.answerMode)),
+        questions: (mode === "regular" && (wordOrder === "forward" || wordOrder === "reverse"))
+          ? tagged
+          : spacedOrder(tagged, word => questionKeys(word, word.questionMode, word.answerMode)),
         index: 0,
         score: 0,
         answered: false,
