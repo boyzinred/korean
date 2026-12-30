@@ -1693,6 +1693,32 @@ html.has-quiz-popout .utility-controls { display: none; }
 #grammarQuiz .outline-head input { width: 20px; height: 20px; min-height: 20px; flex: 0 0 20px; margin: 0; padding: 0; accent-color: var(--primary); cursor: pointer; }
 #grammarQuiz .outline-leaves.group-grid { margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
 #grammarQuiz .group-outline { margin-top: 10px; }
+#grammarQuiz .quiz-card .prompt-label { display: none; }
+#grammarQuiz .quiz-card .prompt {
+  margin: 0;
+  padding: 18px 22px;
+  background: color-mix(in srgb, var(--primary) 7%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+  border-left: 5px solid var(--primary);
+  border-radius: var(--radius-md, 10px);
+  text-align: left;
+  line-height: 1.55;
+}
+#grammarQuiz .quiz-card .prompt[data-direction]::before {
+  content: attr(data-direction);
+  display: block;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 18%, var(--border));
+  color: var(--primary);
+  font-size: max(.92rem, 15px);
+  font-weight: 800;
+  letter-spacing: .01em;
+  text-transform: none;
+  line-height: 1.35;
+}
+#grammarQuiz .quiz-card[data-ui-fit] .prompt { padding: 12px 16px; }
+#grammarQuiz .quiz-card[data-ui-fit] .prompt[data-direction]::before { margin-bottom: 8px; padding-bottom: 8px; }
 
 @media (max-width: 680px) {
   .end-confirm-actions { flex: 1 1 100%; }
@@ -4016,7 +4042,7 @@ html.has-quiz-popout .utility-controls { display: none; }
     const KINDS = ["fill", "type", "meaning", "diff", "m2f", "f2m"];
     const KIND_LABELS = {
       fill: "빈칸 · Fill in the particle",
-      type: "형태 · Write the form",
+      type: "번역 · Translate the phrase",
       meaning: "의미 · Meaning of the form",
       diff: "구별 · Choose the right form",
       m2f: "Card · Meaning → form",
@@ -4063,9 +4089,9 @@ html.has-quiz-popout .utility-controls { display: none; }
       }
       if (q.kind === "type") {
         return {
-          label: "알맞은 형태를 쓰십시오 · Write the form in 한국어",
+          label: "한국어로 번역하십시오 · Translate the phrase into 한국어",
           prompt: esc(q.q),
-          typed: true, answer: q.answer, why: q.why, vocab: q.vocab || []
+          typed: true, answer: q.answer, alts: q.alts || [], enToKo: true, why: q.why, vocab: q.vocab || []
         };
       }
       if (q.kind === "meaning") {
@@ -4318,6 +4344,7 @@ html.has-quiz-popout .utility-controls { display: none; }
 
       $q(".prompt-label").textContent = view.label;
       const prompt = $q(".prompt");
+      prompt.dataset.direction = view.label;
       prompt.innerHTML = view.prompt;
       prompt.classList.toggle("is-long", prompt.textContent.length > 24);
 

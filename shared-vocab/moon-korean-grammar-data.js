@@ -426,16 +426,16 @@
         },
         {
           id: "u3-01-t1", kind: "type", bundle: "u3-01",
-          q: "과일 + subject particle (이/가)",
+          q: "fruit (as subject)",
           answer: "과일이",
-          why: "과일 ends in a consonant (ㄹ), so attach 이 → 과일이.",
+          why: "Use the subject particle 이/가: 과일 ends in a consonant (ㄹ), so 과일이.",
           vocab: [["과일", "fruit"]]
         },
         {
           id: "u3-01-t2", kind: "type", bundle: "u3-01",
-          q: "저 + subject particle (이/가)",
+          q: "I — humble (as subject)",
           answer: "제가",
-          why: "저 + 가 contracts to 제가 (never 저가).",
+          why: "Use the subject particle 이/가: 저 + 가 contracts to 제가 (never 저가).",
           vocab: [["저", "I (humble)"]]
         },
         {
@@ -471,16 +471,16 @@
         },
         {
           id: "u3-02-t1", kind: "type", bundle: "u3-02",
-          q: "이름 + topic particle (은/는)",
+          q: "as for the name (topic)",
           answer: "이름은",
-          why: "이름 ends in a consonant (ㅁ), so attach 은 → 이름은.",
+          why: "Use the topic particle 은/는: 이름 ends in a consonant (ㅁ), so 이름은.",
           vocab: [["이름", "name"]]
         },
         {
           id: "u3-02-t2", kind: "type", bundle: "u3-02",
-          q: "어머니 + topic particle (은/는)",
+          q: "as for mother (topic)",
           answer: "어머니는",
-          why: "어머니 ends in a vowel, so attach 는 → 어머니는.",
+          why: "Use the topic particle 은/는: 어머니 ends in a vowel, so 어머니는.",
           vocab: [["어머니", "mother"]]
         },
         {
@@ -516,16 +516,16 @@
         },
         {
           id: "u3-03-t1", kind: "type", bundle: "u3-03",
-          q: "음악 + object particle (을/를)",
+          q: "music (as direct object)",
           answer: "음악을",
-          why: "음악 ends in a consonant (ㄱ), so attach 을 → 음악을.",
+          why: "Use the object particle 을/를: 음악 ends in a consonant (ㄱ), so 음악을.",
           vocab: [["음악", "music"]]
         },
         {
           id: "u3-03-t2", kind: "type", bundle: "u3-03",
-          q: "노래 + object particle (을/를)",
+          q: "song (as direct object)",
           answer: "노래를",
-          why: "노래 ends in a vowel, so attach 를 → 노래를.",
+          why: "Use the object particle 을/를: 노래 ends in a vowel, so 노래를.",
           vocab: [["노래", "song"]]
         },
         {
@@ -561,16 +561,18 @@
         },
         {
           id: "u3-04-t1", kind: "type", bundle: "u3-04",
-          q: "신문 + 와/과",
+          q: "newspaper and …",
           answer: "신문과",
-          why: "신문 ends in a consonant (ㄴ), so attach 과 → 신문과.",
+          alts: ["신문이랑", "신문하고"],
+          why: "Use 와/과, (이)랑, or 하고: 신문 ends in a consonant (ㄴ), so 신문과, 신문이랑, or 신문하고.",
           vocab: [["신문", "newspaper"]]
         },
         {
           id: "u3-04-t2", kind: "type", bundle: "u3-04",
-          q: "동생 + (이)랑",
+          q: "with my younger sibling",
           answer: "동생이랑",
-          why: "동생 ends in a consonant (ㅇ), so attach 이랑 → 동생이랑.",
+          alts: ["동생하고", "동생과", "동생이랑 같이", "동생하고 같이", "동생과 같이"],
+          why: "Use (이)랑, 하고, or 와/과: 동생 ends in a consonant (ㅇ), so 동생이랑, 동생하고, or 동생과.",
           vocab: [["동생", "younger sibling"]]
         },
         {
@@ -606,16 +608,16 @@
         },
         {
           id: "u3-05-t1", kind: "type", bundle: "u3-05",
-          q: "저 + 의 (contracted form)",
+          q: "my (humble, contracted)",
           answer: "제",
-          why: "저 + 의 contracts to 제 (제 이름, 제 가방).",
+          why: "저 + 의 contracts to 제 (e.g., 제 이름, 제 가방).",
           vocab: [["저", "I (humble)"]]
         },
         {
           id: "u3-05-t2", kind: "type", bundle: "u3-05",
-          q: "친구 + 의",
+          q: "friend's",
           answer: "친구의",
-          why: "Attach 의 directly to the possessor noun → 친구의.",
+          why: "Attach the possessive particle 의 to the possessor noun → 친구의.",
           vocab: [["친구", "friend"]]
         },
         {
@@ -651,16 +653,17 @@
         },
         {
           id: "u3-06-t1", kind: "type", bundle: "u3-06",
-          q: "서점 + destination particle (에)",
+          q: "to the bookstore",
           answer: "서점에",
-          why: "Attach 에 directly to the place noun → 서점에.",
+          alts: ["서점으로"],
+          why: "Use 에 for a destination → 서점에 (서점으로 for direction 'toward' also works).",
           vocab: [["서점", "bookstore"]]
         },
         {
           id: "u3-06-t2", kind: "type", bundle: "u3-06",
-          q: "대학교 + destination particle (에)",
+          q: "at / to university (static or destination)",
           answer: "대학교에",
-          why: "다니다 ('to attend') takes N에 → 대학교에.",
+          why: "Use 에 for destination or static location (e.g., 대학교에 다녀요 / 있어요) → 대학교에.",
           vocab: [["대학교", "university"]]
         },
         {
@@ -696,16 +699,16 @@
         },
         {
           id: "u3-07-t1", kind: "type", bundle: "u3-07",
-          q: "토요일 + time particle (에)",
+          q: "on Saturday",
           answer: "토요일에",
-          why: "Days of the week take 에 → 토요일에.",
+          why: "Days of the week take the time particle 에 → 토요일에.",
           vocab: [["토요일", "Saturday"]]
         },
         {
           id: "u3-07-t2", kind: "type", bundle: "u3-07",
-          q: "겨울 + time particle (에)",
+          q: "in winter",
           answer: "겨울에",
-          why: "Seasons take 에 → 겨울에.",
+          why: "Seasons take the time particle 에 → 겨울에.",
           vocab: [["겨울", "winter"]]
         },
         {
@@ -741,16 +744,16 @@
         },
         {
           id: "u3-08-t1", kind: "type", bundle: "u3-08",
-          q: "식당 + action-location particle (에서)",
+          q: "at the restaurant (doing an action)",
           answer: "식당에서",
-          why: "Attach 에서 to the place where an action occurs → 식당에서.",
+          why: "Use 에서 for the place where an action happens → 식당에서.",
           vocab: [["식당", "restaurant / cafeteria"]]
         },
         {
           id: "u3-08-t2", kind: "type", bundle: "u3-08",
-          q: "은행 + action-location particle (에서)",
+          q: "at the bank (doing an action)",
           answer: "은행에서",
-          why: "Attach 에서 to the place where an action occurs → 은행에서.",
+          why: "Use 에서 for the place where an action happens → 은행에서.",
           vocab: [["은행", "bank"]]
         },
         {
@@ -786,15 +789,17 @@
         },
         {
           id: "u3-09-t1", kind: "type", bundle: "u3-09",
-          q: "서울 + 출발(from) ~ 부산 + 도착(to) (use 에서 ~ 까지)",
+          q: "from Seoul to Busan",
           answer: "서울에서 부산까지",
-          why: "Place range uses Place에서 Place까지 → 서울에서 부산까지.",
+          alts: ["서울부터 부산까지"],
+          why: "Place range normally uses Place에서 Place까지 → 서울에서 부산까지.",
           vocab: [["서울", "Seoul"], ["부산", "Busan"]]
         },
         {
           id: "u3-09-t2", kind: "type", bundle: "u3-09",
-          q: "오후 1시 + start ~ 2시 + end (use 부터 ~ 까지)",
+          q: "from 1:00 P.M. to 2:00",
           answer: "오후 1시부터 2시까지",
+          alts: ["오후 1시부터 오후 2시까지", "오후 한 시부터 두 시까지"],
           why: "Time range uses Time부터 Time까지 → 오후 1시부터 2시까지.",
           vocab: [["오후", "afternoon / P.M."], ["시", "o'clock"]]
         },
@@ -831,14 +836,15 @@
         },
         {
           id: "u3-10-t1", kind: "type", bundle: "u3-10",
-          q: "학생들 + 에게",
+          q: "to the students",
           answer: "학생들에게",
-          why: "Attach 에게 directly to the recipient noun → 학생들에게.",
+          alts: ["학생들한테"],
+          why: "Attach 에게 or 한테 to the recipient → 학생들에게 / 학생들한테.",
           vocab: [["학생", "student"]]
         },
         {
           id: "u3-10-t2", kind: "type", bundle: "u3-10",
-          q: "할아버지 + honorific recipient particle (께)",
+          q: "to grandfather (honorific)",
           answer: "할아버지께",
           why: "For someone of higher status/age, use honorific 께 instead of 에게/한테 → 할아버지께.",
           vocab: [["할아버지", "grandfather"]]
@@ -876,16 +882,17 @@
         },
         {
           id: "u3-11-t1", kind: "type", bundle: "u3-11",
-          q: "친구 + also (도)",
+          q: "friend too / also a friend",
           answer: "친구도",
           why: "Attach 도 directly, replacing 이/가 or 은/는 → 친구도.",
           vocab: [["친구", "friend"]]
         },
         {
           id: "u3-11-t2", kind: "type", bundle: "u3-11",
-          q: "일본 + 에 + 도 ('in Japan too')",
+          q: "in Japan too",
           answer: "일본에도",
-          why: "Keep 에 and attach 도 after it → 일본에도.",
+          alts: ["일본에서도"],
+          why: "Keep 에 (or 에서) and attach 도 after it → 일본에도.",
           vocab: [["일본", "Japan"]]
         },
         {
@@ -921,14 +928,15 @@
         },
         {
           id: "u3-12-t1", kind: "type", bundle: "u3-12",
-          q: "설탕 + only (만)",
+          q: "only sugar",
           answer: "설탕만",
+          alts: ["설탕밖에"],
           why: "Attach 만 directly to the noun → 설탕만.",
           vocab: [["설탕", "sugar"]]
         },
         {
           id: "u3-12-t2", kind: "type", bundle: "u3-12",
-          q: "학교 + 에서 + 만 ('only at school')",
+          q: "only at school (doing an action)",
           answer: "학교에서만",
           why: "With 에서, 만 comes AFTER the particle → 학교에서만 (never 학교만에서).",
           vocab: [["학교", "school"]]
@@ -966,16 +974,18 @@
         },
         {
           id: "u3-13-t1", kind: "type", bundle: "u3-13",
-          q: "한 개 + 밖에 ('only one item')",
+          q: "nothing but one item (with negative verb)",
           answer: "한 개밖에",
-          why: "Attach 밖에 directly after the counter → 한 개밖에.",
+          alts: ["1개밖에"],
+          why: "Use 밖에 (always followed by a negative verb) → 한 개밖에.",
           vocab: [["하나", "one"], ["개", "counter for items"]]
         },
         {
           id: "u3-13-t2", kind: "type", bundle: "u3-13",
-          q: "10분 + 밖에 ('only 10 minutes')",
+          q: "nothing but 10 minutes (with negative verb)",
           answer: "10분밖에",
-          why: "Attach 밖에 directly to the time noun → 10분밖에.",
+          alts: ["십 분밖에"],
+          why: "Use 밖에 (always followed by a negative verb) → 10분밖에.",
           vocab: [["분", "minute"]]
         },
         {
@@ -1011,16 +1021,16 @@
         },
         {
           id: "u3-14-t1", kind: "type", bundle: "u3-14",
-          q: "비행기 + (으)로 ('by airplane')",
+          q: "by airplane",
           answer: "비행기로",
-          why: "비행기 ends in a vowel, so attach 로 → 비행기로.",
+          why: "Use (으)로 for transport/means: 비행기 ends in a vowel, so 비행기로.",
           vocab: [["비행기", "airplane"]]
         },
         {
           id: "u3-14-t2", kind: "type", bundle: "u3-14",
-          q: "숟가락 + (으)로 ('with a spoon')",
+          q: "with a spoon (tool/means)",
           answer: "숟가락으로",
-          why: "숟가락 ends in ㄱ (not ㄹ), so attach 으로 → 숟가락으로.",
+          why: "Use (으)로 for tools/means: 숟가락 ends in ㄱ (not ㄹ), so 숟가락으로.",
           vocab: [["숟가락", "spoon"]]
         },
         {
@@ -1056,16 +1066,16 @@
         },
         {
           id: "u3-15-t1", kind: "type", bundle: "u3-15",
-          q: "빵 + (이)나 ('bread or')",
+          q: "bread or …",
           answer: "빵이나",
-          why: "빵 ends in a consonant (ㅇ), so attach 이나 → 빵이나.",
+          why: "Use (이)나 for 'or': 빵 ends in a consonant (ㅇ), so 빵이나.",
           vocab: [["빵", "bread"]]
         },
         {
           id: "u3-15-t2", kind: "type", bundle: "u3-15",
-          q: "구두 + (이)나 ('dress shoes or')",
+          q: "dress shoes or …",
           answer: "구두나",
-          why: "구두 ends in a vowel, so attach 나 → 구두나.",
+          why: "Use (이)나 for 'or': 구두 ends in a vowel, so 구두나.",
           vocab: [["구두", "dress shoes"]]
         },
         {
@@ -1101,16 +1111,18 @@
         },
         {
           id: "u3-16-t1", kind: "type", bundle: "u3-16",
-          q: "다섯 번 + (이)나 ('as many as five times')",
+          q: "as many as five times",
           answer: "다섯 번이나",
-          why: "번 ends in a consonant (ㄴ), so attach 이나 → 다섯 번이나.",
+          alts: ["5번이나"],
+          why: "Use (이)나 for 'as many as': 번 ends in a consonant (ㄴ), so 다섯 번이나.",
           vocab: [["다섯", "five"], ["번", "time / occurrence"]]
         },
         {
           id: "u3-16-t2", kind: "type", bundle: "u3-16",
-          q: "열 마리 + (이)나 ('as many as ten animals')",
+          q: "as many as ten animals",
           answer: "열 마리나",
-          why: "마리 ends in a vowel, so attach 나 → 열 마리나.",
+          alts: ["10마리나"],
+          why: "Use (이)나 for 'as many as': 마리 ends in a vowel, so 열 마리나.",
           vocab: [["열", "ten"], ["마리", "counter for animals"]]
         },
         {
@@ -1146,15 +1158,17 @@
         },
         {
           id: "u3-17-t1", kind: "type", bundle: "u3-17",
-          q: "30분 + about (쯤)",
+          q: "about 30 minutes",
           answer: "30분쯤",
+          alts: ["삼십 분쯤"],
           why: "Attach 쯤 directly to the time expression → 30분쯤.",
           vocab: [["분", "minute"]]
         },
         {
           id: "u3-17-t2", kind: "type", bundle: "u3-17",
-          q: "두 달 + about (쯤)",
+          q: "about two months",
           answer: "두 달쯤",
+          alts: ["2달쯤"],
           why: "Attach 쯤 directly to the duration → 두 달쯤.",
           vocab: [["둘", "two"], ["달", "month"]]
         },
@@ -1191,16 +1205,18 @@
         },
         {
           id: "u3-18-t1", kind: "type", bundle: "u3-18",
-          q: "아기 + 처럼 ('like a baby')",
+          q: "like a baby",
           answer: "아기처럼",
-          why: "Attach 처럼 directly with no space → 아기처럼.",
+          alts: ["아기같이"],
+          why: "Attach 처럼 or 같이 directly with no space → 아기처럼 / 아기같이.",
           vocab: [["아기", "baby"]]
         },
         {
           id: "u3-18-t2", kind: "type", bundle: "u3-18",
-          q: "가족 + 같이 ('like family')",
+          q: "like family",
           answer: "가족같이",
-          why: "Attach 같이 directly with no space → 가족같이.",
+          alts: ["가족처럼"],
+          why: "Attach 같이 or 처럼 directly with no space → 가족같이 / 가족처럼.",
           vocab: [["가족", "family"]]
         },
         {
@@ -1236,14 +1252,14 @@
         },
         {
           id: "u3-19-t1", kind: "type", bundle: "u3-19",
-          q: "시장 + than (보다)",
+          q: "than the market",
           answer: "시장보다",
           why: "Attach 보다 directly to the standard noun → 시장보다.",
           vocab: [["시장", "market"]]
         },
         {
           id: "u3-19-t2", kind: "type", bundle: "u3-19",
-          q: "어제 + than (보다)",
+          q: "than yesterday",
           answer: "어제보다",
           why: "Attach 보다 directly to 어제 → 어제보다.",
           vocab: [["어제", "yesterday"]]
@@ -1281,14 +1297,14 @@
         },
         {
           id: "u3-20-t1", kind: "type", bundle: "u3-20",
-          q: "주말 + every (마다)",
+          q: "every weekend",
           answer: "주말마다",
           why: "Attach 마다 directly to the time noun → 주말마다.",
           vocab: [["주말", "weekend"]]
         },
         {
           id: "u3-20-t2", kind: "type", bundle: "u3-20",
-          q: "집 + every household (special form with 마다)",
+          q: "every household",
           answer: "집집마다",
           why: "For 집, Korean uses 집집마다 instead of 집마다.",
           vocab: [["집", "house / household"]]
