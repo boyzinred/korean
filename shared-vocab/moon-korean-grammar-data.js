@@ -1325,6 +1325,287 @@
           vocab: [["날", "day"], ["매일", "every day"], ["일주일", "one week"], ["매주", "every week"], ["달", "month"], ["매달", "every month"], ["집", "house"]]
         }
       ]
+    },
+    {
+      id: "unit-4",
+      n: 4,
+      code: "UNIT 4",
+      ko: "나열과 대조",
+      en: "Listing and Contrast",
+      label: "Unit 4 · Listing and Contrast (나열과 대조)",
+      source: "Korean Grammar in Use: Beginning",
+      pages: "120–128",
+      bundles: [
+        {
+          id: "u4-01",
+          unit: 4,
+          n: 1,
+          title: "A/V-고",
+          pages: "120–122",
+          meaning: "Lists two or more actions, states, or facts ('and'), or expresses that the first action happened before the second ('and then').",
+          form: "Verb or adjective stem + -고 (가다 → 가고, 크다 → 크고, 읽다 → 읽고, 공부하다 → 공부하고, 예쁘다 → 예쁘고). Noun + (이)고 (한국 사람이고). For sequential actions ('and then'), tense is expressed only in the second clause, not the first (어제 밥을 먹고 숙제를 했어요 ○; 먹었고 ×).",
+          ex: [
+            ["캐럴 씨는 키가 크고 날씬해요.", "Carol is tall and slender."],
+            ["민우 씨는 한국 사람이고 댄 씨는 영국 사람입니다.", "Minu is Korean, and Dane is British."],
+            ["어제 파티에서 티루엔 씨가 노래도 부르고 춤도 췄어요.", "At yesterday's party, Tiluen sang songs and danced."]
+          ],
+          dialogue: [
+            "A: 내일 뭐 할 거예요?",
+            "B: 오전에는 친구를 만나고 오후에는 도서관에 갈 거예요.",
+            "A: 어제 뭐 했어요?",
+            "B: 피자도 먹고 영화도 봤어요."
+          ],
+          compare: "Check It Out: The pattern 'N도 Vst-고 N도 V' is used when combining two or more facts about the same subject (형은 수영도 잘하고 농구도 잘해요; 저는 딸기도 좋아하고 바나나도 좋아해요). For sequential actions, see also Unit 5 03 V-고 나서."
+        },
+        {
+          id: "u4-02",
+          unit: 4,
+          n: 2,
+          title: "V-거나",
+          pages: "123–124",
+          meaning: "Expresses a choice between two or more verbs or adjectives ('or').",
+          form: "Verb or adjective stem + -거나 (보다 → 보거나, 먹다 → 먹거나, 자다 → 자거나, 만들다 → 만들거나, 듣다 → 듣거나, 돕다 → 돕거나, 공부하다 → 공부하거나). No irregular stem changes before -거나. Can connect two or more clauses.",
+          ex: [
+            ["아침에 빵을 먹거나 우유를 마셔요.", "In the morning, I (either) eat bread or drink milk."],
+            ["주말에 음악을 듣거나 영화를 볼 거예요.", "On the weekend, I plan to listen to music or watch a movie."],
+            ["바쁘거나 가방이 무거울 때 택시를 타요.", "I take a taxi when I'm busy or my bag is too heavy."]
+          ],
+          dialogue: [
+            "A: 이번 주말에 뭐 할 거예요?",
+            "B: 운동을 할 거예요. 테니스를 치거나 수영을 할 거예요.",
+            "A: 목이 아파요.",
+            "B: 그럼 생강차를 마시거나 사탕을 드세요."
+          ],
+          compare: "Use -거나 on verb/adjective stems (먹거나, 바쁘거나); use -(이)나 ① on nouns to express the same 'or' meaning (빵이나 우유, Unit 3 15)."
+        },
+        {
+          id: "u4-03",
+          unit: 4,
+          n: 3,
+          title: "A/V-지만",
+          pages: "125–126",
+          meaning: "Connects two opposite or contrary clauses ('but / however').",
+          form: "Verb or adjective stem + -지만 (사다 → 사지만, 좋다 → 좋지만, 어렵다 → 어렵지만, 먹다 → 먹지만, 슬프다 → 슬프지만). Past tense takes -았/었지만. Noun + (이)지만 (외국 사람이지만, 학생이지만). No irregular stem changes before -지만.",
+          ex: [
+            ["한국말은 어렵지만 재미있어요.", "Korean is difficult but interesting."],
+            ["형은 크지만 동생은 작아요.", "My older brother is big, but my younger brother is small."],
+            ["하영 씨는 많이 먹지만 날씬해요.", "Hayeong eats a lot, but (she's) slim."]
+          ],
+          dialogue: [
+            "A: 오늘 날씨가 어때요?",
+            "B: 바람이 불지만 춥지는 않아요.",
+            "A: 댄 씨가 한국말을 잘해요?",
+            "B: 네, 외국 사람이지만 한국말을 잘해요."
+          ],
+          compare: "Compare with A/V-(으)ㄴ/는데 ① (Unit 4 04): -지만 states a direct, clear contrast ('but'), whereas -(으)ㄴ/는데 ① presents contrast or an unexpected result more softly while setting background."
+        },
+        {
+          id: "u4-04",
+          unit: 4,
+          n: 4,
+          title: "A/V-(으)ㄴ/는데 ①",
+          pages: "127–128",
+          meaning: "Connects two clauses where the second is opposite to, in contrast with, or an unexpected result of the first ('but').",
+          form: "Adjectives & present 이다 ending in vowel or ㄹ → -ㄴ데 (예쁜데, 큰데, 학생인데, 멀다 → 먼데, 빨갛다 → 빨간데). Adjectives ending in consonant → -은데 (높은데, 적은데, 낮은데, 덥다 → 더운데). Present verbs & 있다/없다 → -는데 (오는데, 읽는데, 있는데, 없는데, 살다 → 사는데, 듣다 → 듣는데). Past tense verbs & adjectives → -았/었는데 (왔는데, 많았는데, 학생이었는데, 귀여웠는데).",
+          ex: [
+            ["낮에는 차가 많은데 밤에는 차가 없어요.", "In the afternoon there are a lot of cars, but at night there aren't any."],
+            ["저는 오빠는 있는데 언니는 없어요.", "I have an older brother, but not an older sister."],
+            ["노래는 못하는데 춤은 잘 춰요.", "I can't sing, but I can dance well."]
+          ],
+          dialogue: [
+            "A: 왜 그 시장에 안 가요?",
+            "B: 가격은 싼데 너무 멀어요.",
+            "A: 회사가 어때요?",
+            "B: 일은 많은데 월급은 적어요."
+          ],
+          compare: "Irregulars: ㄹ drops before -ㄴ데/-는데 (멀다 → 먼데, 살다 → 사는데); ㅂ changes to 우 (덥다 → 더운데); ㅎ drops (빨갛다 → 빨간데); ㄷ stays ㄷ before -는데 (듣다 → 듣는데). Compare with A/V-지만 (Unit 4 03)."
+        }
+      ],
+      questions: [
+        /* ---- 01 A/V-고 ---- */
+        {
+          id: "u4-01-f1", kind: "fill", bundle: "u4-01",
+          q: "캐럴 씨는 키가 크( ) 날씬해요.",
+          opts: ["고", "거나", "지만", "는데"], ans: 1,
+          why: "To list two compatible qualities ('tall and slender'), attach -고 to the stem 크다 → 크고.",
+          vocab: [["키", "height"], ["크다", "to be tall / big"], ["날씬하다", "to be slender"]]
+        },
+        {
+          id: "u4-01-f2", kind: "fill", bundle: "u4-01",
+          q: "오전에는 친구를 만나( ) 오후에는 도서관에 갈 거예요.",
+          opts: ["지만", "고", "거나", "은데"], ans: 2,
+          why: "Use -고 to connect two planned actions in sequence ('meet a friend and then go to the library').",
+          vocab: [["오전", "morning / A.M."], ["친구", "friend"], ["만나다", "to meet"], ["오후", "afternoon"], ["도서관", "library"], ["가다", "to go"]]
+        },
+        {
+          id: "u4-01-t1", kind: "type", bundle: "u4-01",
+          q: "is smart and (smart = 똑똑하다)",
+          answer: "똑똑하고",
+          why: "Attach -고 directly to the adjective stem 똑똑하- → 똑똑하고.",
+          vocab: [["똑똑하다", "to be smart"]]
+        },
+        {
+          id: "u4-01-t2", kind: "type", bundle: "u4-01",
+          q: "eat and then (eat = 먹다)",
+          answer: "먹고",
+          why: "Attach -고 directly to the verb stem 먹- → 먹고 (tense goes only on the final clause).",
+          vocab: [["먹다", "to eat"]]
+        },
+        {
+          id: "u4-01-m1", kind: "meaning", bundle: "u4-01",
+          q: "어제 밥을 먹고 숙제를 했어요.",
+          under: "먹고",
+          opts: ["Shows sequential actions ('ate dinner and then did homework')", "Shows a choice ('either ate or did homework')", "Shows contrast ('ate, but did homework')", "Shows a reason ('because I ate')"], ans: 1,
+          why: "-고 connects two actions in chronological order ('and then'), with past tense marked only at the end.",
+          vocab: [["어제", "yesterday"], ["밥", "meal / rice"], ["먹다", "to eat"], ["숙제", "homework"], ["하다", "to do"]]
+        },
+        {
+          id: "u4-01-d1", kind: "diff", bundle: "u4-01",
+          q: "Choose the grammatically correct sentence for 'Yesterday I ate dinner and then did my homework.'",
+          opts: ["어제 밥을 먹었고 숙제를 했어요.", "어제 밥을 먹고 숙제를 했어요.", "어제 밥을 먹거나 숙제를 했어요.", "어제 밥을 먹지만 숙제를 했어요."], ans: 2,
+          why: "When -고 expresses sequential actions ('and then'), tense is marked only in the second clause (먹고 숙제를 했어요 ○; 먹었고 ×).",
+          vocab: [["어제", "yesterday"], ["밥", "meal"], ["먹다", "to eat"], ["숙제", "homework"], ["하다", "to do"]]
+        },
+
+        /* ---- 02 V-거나 ---- */
+        {
+          id: "u4-02-f1", kind: "fill", bundle: "u4-02",
+          q: "주말에 음악을 듣( ) 영화를 볼 거예요.",
+          opts: ["고", "거나", "지만", "는데"], ans: 2,
+          why: "Use -거나 on verb stems to express a choice ('listen to music or watch a movie').",
+          vocab: [["주말", "weekend"], ["음악", "music"], ["듣다", "to listen"], ["영화", "movie"], ["보다", "to watch"]]
+        },
+        {
+          id: "u4-02-f2", kind: "fill", bundle: "u4-02",
+          q: "목이 아파요. 그럼 생강차를 마시( ) 사탕을 드세요.",
+          opts: ["지만", "는데", "거나", "고"], ans: 3,
+          why: "-거나 offers alternatives ('drink ginger tea or eat candy').",
+          vocab: [["목", "throat"], ["아프다", "to hurt"], ["생강차", "ginger tea"], ["마시다", "to drink"], ["사탕", "candy"], ["드시다", "to eat/drink (honorific)"]]
+        },
+        {
+          id: "u4-02-t1", kind: "type", bundle: "u4-02",
+          q: "eat or …",
+          answer: "먹거나",
+          why: "Attach -거나 directly to the verb stem 먹- → 먹거나.",
+          vocab: [["먹다", "to eat"]]
+        },
+        {
+          id: "u4-02-t2", kind: "type", bundle: "u4-02",
+          q: "write or … (e.g. write a letter or send an email)",
+          answer: "쓰거나",
+          why: "Attach -거나 directly to the verb stem 쓰- → 쓰거나.",
+          vocab: [["쓰다", "to write"]]
+        },
+        {
+          id: "u4-02-m1", kind: "meaning", bundle: "u4-02",
+          q: "바쁘거나 가방이 무거울 때 택시를 타요.",
+          under: "바쁘거나",
+          opts: ["Expresses a choice/alternative ('when busy or when the bag is heavy')", "Expresses contrast ('busy, but...')", "Expresses sequence ('busy and then...')", "Expresses 'only when busy'"], ans: 1,
+          why: "-거나 connects alternative verbs or adjectives ('or').",
+          vocab: [["바쁘다", "to be busy"], ["가방", "bag"], ["무겁다", "to be heavy"], ["택시", "taxi"], ["타다", "to ride / take"]]
+        },
+        {
+          id: "u4-02-d1", kind: "diff", bundle: "u4-02",
+          q: "Which sentence correctly uses -거나 vs. -(이)나 for 'or'?",
+          opts: ["아침에 빵거나 우유를 마셔요.", "주말에 운동을 하이나 집에서 쉬어요.", "테니스를 치거나 수영을 할 거예요.", "도서관거나 공원에서 공부해요."], ans: 3,
+          why: "-거나 attaches to verb/adjective stems (치거나), whereas -(이)나 attaches to nouns (빵이나, 도서관이나).",
+          vocab: [["아침", "morning"], ["빵", "bread"], ["우유", "milk"], ["테니스", "tennis"], ["치다", "to play (tennis)"], ["수영", "swimming"]]
+        },
+
+        /* ---- 03 A/V-지만 ---- */
+        {
+          id: "u4-03-f1", kind: "fill", bundle: "u4-03",
+          q: "한국말은 어렵( ) 재미있어요.",
+          opts: ["고", "거나", "지만", "은데"], ans: 3,
+          why: "-지만 connects contrasting qualities ('difficult, but interesting') with no irregular change on 어렵다 → 어렵지만.",
+          vocab: [["한국말", "Korean language"], ["어렵다", "to be difficult"], ["재미있다", "to be interesting"]]
+        },
+        {
+          id: "u4-03-f2", kind: "fill", bundle: "u4-03",
+          q: "바람이 불( ) 춥지는 않아요.",
+          opts: ["지만", "거나", "고", "은데"], ans: 1,
+          why: "Use -지만 to express contrast ('It is windy, but not cold').",
+          vocab: [["바람", "wind"], ["불다", "to blow"], ["춥다", "to be cold"]]
+        },
+        {
+          id: "u4-03-t1", kind: "type", bundle: "u4-03",
+          q: "is small, but …",
+          answer: "작지만",
+          alts: ["작은데"],
+          why: "Attach -지만 directly to the stem 작- → 작지만 (작은데 also expresses contrast).",
+          vocab: [["작다", "to be small"]]
+        },
+        {
+          id: "u4-03-t2", kind: "type", bundle: "u4-03",
+          q: "is spicy, but …",
+          answer: "맵지만",
+          alts: ["매운데"],
+          why: "Attach -지만 directly to the stem 맵- → 맵지만 (no ㅂ irregular change before -지만; 매운데 also works).",
+          vocab: [["맵다", "to be spicy"]]
+        },
+        {
+          id: "u4-03-m1", kind: "meaning", bundle: "u4-03",
+          q: "하영 씨는 많이 먹지만 날씬해요.",
+          under: "먹지만",
+          opts: ["Contrasts two contrary facts ('eats a lot, but is slim')", "Lists two similar facts ('eats a lot and is slim')", "Offers a choice ('eats a lot or is slim')", "Gives a time sequence ('eats a lot and then...')"], ans: 1,
+          why: "-지만 links two opposite or unexpected facts ('but').",
+          vocab: [["많이", "a lot"], ["먹다", "to eat"], ["날씬하다", "to be slender / slim"]]
+        },
+        {
+          id: "u4-03-d1", kind: "diff", bundle: "u4-03",
+          q: "How do you say 'I'm a foreigner, but I speak Korean well' using -지만?",
+          opts: ["외국 사람지만 한국말을 잘해요.", "외국 사람이지만 한국말을 잘해요.", "외국 사람고 한국말을 잘해요.", "외국 사람거나 한국말을 잘해요."], ans: 2,
+          why: "With a noun ending in a consonant (외국 사람), attach 이다 + -지만 → 외국 사람이지만.",
+          vocab: [["외국 사람", "foreigner"], ["한국말", "Korean"], ["잘하다", "to be good at"]]
+        },
+
+        /* ---- 04 A/V-(으)ㄴ/는데 ① ---- */
+        {
+          id: "u4-04-f1", kind: "fill", bundle: "u4-04",
+          q: "가격은 싼( ) 너무 멀어요.",
+          opts: ["데", "는데", "은데", "지만"], ans: 1,
+          why: "싸다 is a vowel-stem adjective, so it takes -ㄴ데 → 싼데 ('The prices are cheap, but it's too far').",
+          vocab: [["가격", "price"], ["싸다", "to be cheap"], ["너무", "too"], ["멀다", "to be far"]]
+        },
+        {
+          id: "u4-04-f2", kind: "fill", bundle: "u4-04",
+          q: "일은 많( ) 월급은 적어요.",
+          opts: ["ㄴ데", "은데", "는데", "거나"], ans: 2,
+          why: "많다 is a consonant-stem adjective, so it takes -은데 → 많은데.",
+          vocab: [["일", "work"], ["많다", "to be many / a lot"], ["월급", "monthly salary"], ["적다", "to be few / small"]]
+        },
+        {
+          id: "u4-04-t1", kind: "type", bundle: "u4-04",
+          q: "is hot, but … (soft contrast with ㅂ irregular)",
+          answer: "더운데",
+          alts: ["덥지만"],
+          why: "덥다 is a ㅂ-irregular adjective: 덥- + -은데 → 더운데 (덥지만 also works).",
+          vocab: [["덥다", "to be hot (weather)"]]
+        },
+        {
+          id: "u4-04-t2", kind: "type", bundle: "u4-04",
+          q: "is delicious, but …",
+          answer: "맛있는데",
+          alts: ["맛있지만"],
+          why: "있다/없다 compounds (맛있다) take -는데 → 맛있는데 (맛있지만 also works).",
+          vocab: [["맛있다", "to be delicious"]]
+        },
+        {
+          id: "u4-04-m1", kind: "meaning", bundle: "u4-04",
+          q: "저는 오빠는 있는데 언니는 없어요.",
+          under: "있는데",
+          opts: ["Contrasts two clauses ('I have an older brother, but no older sister')", "Offers a choice ('either an older brother or sister')", "Expresses sequence ('after having an older brother')", "Expresses a condition ('if I have...')"], ans: 1,
+          why: "-(으)ㄴ/는데 ① introduces a contrast between the two clauses ('but').",
+          vocab: [["저", "I (humble)"], ["오빠", "older brother (for females)"], ["있다", "to have"], ["언니", "older sister (for females)"], ["없다", "to not have"]]
+        },
+        {
+          id: "u4-04-d1", kind: "diff", bundle: "u4-04",
+          q: "Which -(으)ㄴ/는데 form is conjugated INCORRECTLY?",
+          opts: ["멀다 → 먼데", "덥다 → 더운데", "살다 → 사는데", "있다 → 있은데"], ans: 4,
+          why: "있다 and 없다 always take -는데 (있는데, 없는데), never -은데.",
+          vocab: [["멀다", "to be far"], ["덥다", "to be hot"], ["살다", "to live"], ["있다", "to exist / have"]]
+        }
+      ]
     }
   ];
 
