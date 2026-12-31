@@ -1606,6 +1606,683 @@
           vocab: [["멀다", "to be far"], ["덥다", "to be hot"], ["살다", "to live"], ["있다", "to exist / have"]]
         }
       ]
+    },
+    {
+      id: "unit-5",
+      n: 5,
+      code: "UNIT 5",
+      ko: "시간 표현",
+      en: "Time Expressions",
+      label: "Unit 5 · Time Expressions (시간 표현)",
+      source: "Korean Grammar in Use: Beginning",
+      pages: "130–159",
+      bundles: [
+        {
+          id: "u5-01",
+          unit: 5,
+          n: 1,
+          title: "N 전에, V-기 전에",
+          pages: "130–132",
+          meaning: "Indicates that the action in the second clause happens earlier than the noun or action in the first clause ('before'). With a duration noun (1년 전, 3일 전), it also means 'ago'.",
+          form: "Noun + 전에 (식사 전에, 수업 전에, 1년 전에). Verb stem + -기 전에 (먹다 → 먹기 전에, 자다 → 자기 전에, 공부하다 → 공부하기 전에). No irregular stem changes and no tense marker before -기 전에 (먹었기 전에 ×).",
+          ex: [
+            ["밥을 먹기 전에 손을 씻어요.", "I wash my hands before eating."],
+            ["자기 전에 항상 책을 읽어요.", "I always read a book before going to sleep."],
+            ["수업 전에 커피를 한 잔 마셨어요.", "I drank a cup of coffee before class."]
+          ],
+          dialogue: [
+            "A: 한국에 오기 전에 무슨 일을 했어요?",
+            "B: 대학교에서 영어 선생님으로 일했어요.",
+            "A: 언제 한국에 왔어요?",
+            "B: 1년 전에 왔어요."
+          ],
+          compare: "Only action verbs and nouns take 전에 / -기 전에. Tense is always marked on the final clause, never before -기 전에 (오기 전에 왔어요 ○; 왔기 전에 ×)."
+        },
+        {
+          id: "u5-02",
+          unit: 5,
+          n: 2,
+          title: "N 후에, V-(으)ㄴ 후에",
+          pages: "133–135",
+          meaning: "Indicates that the action in the second clause happens later than the noun or action in the first clause ('after / later').",
+          form: "Noun + 후에 (수업 후에, 식사 후에, 10분 후에). Verb stem ending in vowel or ㄹ → -ㄴ 후에 (보다 → 본 후에, 만들다 → 만든 후에); consonant → -은 후에 (먹다 → 먹은 후에, 읽다 → 읽은 후에; 듣다 → 들은 후에). No tense marker before -(으)ㄴ 후에.",
+          ex: [
+            ["수업이 끝난 후에 친구를 만날 거예요.", "I'm going to meet a friend after class ends."],
+            ["식사 후에 이 약을 드세요.", "Please take this medicine after your meal."],
+            ["숙제를 다 한 후에 게임을 했어요.", "I played games after finishing all my homework."]
+          ],
+          dialogue: [
+            "A: 언제 출발할 거예요?",
+            "B: 점심을 먹은 후에 출발할 거예요.",
+            "A: 민수 씨가 언제 와요?",
+            "B: 30분 후에 올 거예요."
+          ],
+          compare: "뒤에 can replace 후에 with the same meaning (수업 뒤에, 먹은 뒤에). Irregulars: ㄹ drops (만들다 → 만든 후에), ㄷ → ㄹ (듣다 → 들은 후에). Compare with V-고 나서 (Unit 5 03)."
+        },
+        {
+          id: "u5-03",
+          unit: 5,
+          n: 3,
+          title: "V-고 나서",
+          pages: "136–138",
+          meaning: "Indicates that the second action happens after the first action has completely finished ('after finishing / and then').",
+          form: "Verb stem + -고 나서 (먹다 → 먹고 나서, 끝나다 → 끝나고 나서, 숙제를 하다 → 숙제를 하고 나서). Used only with verbs (not adjectives or nouns). No irregular stem changes and no tense marker before -고 나서 (먹었고 나서 ×).",
+          ex: [
+            ["숙제를 하고 나서 텔레비전을 봐요.", "I watch TV after finishing my homework."],
+            ["영화를 보고 나서 저녁을 먹었어요.", "After watching the movie, we ate dinner."],
+            ["청소를 하고 나서 좀 쉴 거예요.", "I'm going to rest a bit after I finish cleaning."]
+          ],
+          dialogue: [
+            "A: 지금 나갈까요?",
+            "B: 잠깐만요. 옷을 갈아입고 나서 나가요.",
+            "A: 시험이 끝나고 나서 뭐 할 거예요?",
+            "B: 친구들하고 여행을 갈 거예요."
+          ],
+          compare: "Similar to V-(으)ㄴ 후에, but V-고 나서 emphasizes completion of the first action before moving to the next. Unlike V-고 (Unit 4 01), -고 나서 cannot simply list parallel facts."
+        },
+        {
+          id: "u5-04",
+          unit: 5,
+          n: 4,
+          title: "V-아/어서 ①",
+          pages: "139–141",
+          meaning: "Connects two sequential actions where the first action is closely linked to and sets up the second ('and then / after doing').",
+          form: "Verb stem ending in ㅏ/ㅗ → -아서 (가다 → 가서, 만나다 → 만나서, 사다 → 사서); other vowels → -어서 (먹다 → 먹어서, 만들다 → 만들어서); 하다 → 해서 (요리하다 → 요리해서). Tense is NEVER added to -아/어서 (만났어서 ×). Both clauses share the same subject.",
+          ex: [
+            ["친구를 만나서 같이 커피를 마셨어요.", "I met a friend and we drank coffee together."],
+            ["시장에 가서 과일을 샀어요.", "I went to the market and bought fruit."],
+            ["편지를 써서 우체국에서 보냈어요.", "I wrote a letter and sent it at the post office."]
+          ],
+          dialogue: [
+            "A: 어제 저녁에 뭐 했어요?",
+            "B: 백화점에 가서 신발을 샀어요.",
+            "A: 이 김밥 어디에서 샀어요?",
+            "B: 집에서 직접 만들어서 가져왔어요."
+          ],
+          compare: "Compare with V-고: V-아/어서 ① links two tightly connected actions where the result/location of the first carries into the second (공원에 가서 산책했어요), whereas V-고 can join two independent actions."
+        },
+        {
+          id: "u5-05",
+          unit: 5,
+          n: 5,
+          title: "N 때, A/V-(으)ㄹ 때",
+          pages: "142–144",
+          meaning: "Expresses the time or period when an action or state takes place ('when / during').",
+          form: "Noun + 때 (방학 때, 시험 때, 점심 때 — not used with 아침, 저녁, 오전, 오후, or days of the week). Verb/adjective stem ending in vowel or ㄹ → -ㄹ 때 (가다 → 갈 때, 바쁘다 → 바쁠 때, 살다 → 살 때); consonant → -을 때 (먹다 → 먹을 때; 듣다 → 들을 때, 춥다 → 추울 때). Completed past state uses -았/었을 때 (어렸을 때).",
+          ex: [
+            ["바쁠 때 전화해서 미안해요.", "I'm sorry for calling when you're busy."],
+            ["시간이 있을 때 주로 음악을 들어요.", "When I have time, I mostly listen to music."],
+            ["방학 때 제주도에 여행을 갈 거예요.", "During vacation, I'm going to travel to Jeju Island."]
+          ],
+          dialogue: [
+            "A: 기분이 안 좋을 때 뭐 해요?",
+            "B: 맛있는 음식을 먹거나 산책을 해요.",
+            "A: 어렸을 때 꿈이 뭐였어요?",
+            "B: 의사가 되고 싶었어요."
+          ],
+          compare: "Irregulars: ㄹ stays as ㄹ (살다 → 살 때), ㄷ → ㄹ (듣다 → 들을 때), ㅂ → 우 (춥다 → 추울 때). Use -았/었을 때 for a completed past event or period (한국에 처음 왔을 때)."
+        },
+        {
+          id: "u5-06",
+          unit: 5,
+          n: 6,
+          title: "V-(으)면서",
+          pages: "145–147",
+          meaning: "Indicates that the same subject performs two actions at the same time ('while / at the same time').",
+          form: "Verb stem ending in vowel or ㄹ → -면서 (보다 → 보면서, 마시다 → 마시면서, 살다 → 살면서); consonant → -으면서 (먹다 → 먹으면서, 읽다 → 읽으면서; 듣다 → 들으면서, 걷다 → 걸으면서). Tense is marked only on the final clause (먹었으면서 ×). Both clauses MUST have the same subject.",
+          ex: [
+            ["음악을 들으면서 공부해요.", "I study while listening to music."],
+            ["커피를 마시면서 친구와 이야기했어요.", "I talked with my friend while drinking coffee."],
+            ["운전하면서 전화하면 안 돼요.", "You must not talk on the phone while driving."]
+          ],
+          dialogue: [
+            "A: 보통 아침에 뭐 하면서 준비해요?",
+            "B: 뉴스를 보면서 아침을 먹어요.",
+            "A: 주말에 어떻게 쉬어요?",
+            "B: 차를 마시면서 책을 읽어요."
+          ],
+          compare: "Compare with V-는 동안 (Unit 5 09): V-(으)면서 requires the same subject for both actions, whereas V-는 동안 can be used when two different subjects act during the same time span."
+        },
+        {
+          id: "u5-07",
+          unit: 5,
+          n: 7,
+          title: "N 중, V-는 중",
+          pages: "148–150",
+          meaning: "Indicates that an action or event is currently in progress ('in the middle of / currently doing').",
+          form: "Action noun + 중이다 / 중에 (수업 중이다, 회의 중이다, 식사 중이다, 통화 중이다). Verb stem + -는 중이다 / -는 중에 (가다 → 가는 중이다, 먹다 → 먹는 중이다, 만들다 → 만드는 중이다, 공부하다 → 공부하는 중이다). ㄹ drops before -는 중 (만들다 → 만드는 중). Not used with adjectives.",
+          ex: [
+            ["지금 회의 중이라서 전화를 못 받아요.", "I'm in a meeting right now, so I can't answer the phone."],
+            ["민수 씨는 지금 도서관에서 공부하는 중이에요.", "Minsu is currently studying at the library."],
+            ["점심을 먹는 중에 친구한테서 전화가 왔어요.", "While I was in the middle of eating lunch, a call came from my friend."]
+          ],
+          dialogue: [
+            "A: 여보세요, 지금 어디예요?",
+            "B: 지금 지하철을 타고 가는 중이에요.",
+            "A: 선생님 계세요?",
+            "B: 죄송하지만 지금 수업 중이세요."
+          ],
+          compare: "Compare with V-고 있다: V-는 중이다 highlights being right in the middle of an ongoing activity, and N 중이다 works directly with action nouns (회의 중, 식사 중, 통화 중)."
+        },
+        {
+          id: "u5-08",
+          unit: 5,
+          n: 8,
+          title: "V-자마자",
+          pages: "151–153",
+          meaning: "Indicates that the second action happens immediately after the first action ('as soon as / right after').",
+          form: "Verb stem + -자마자 (일어나다 → 일어나자마자, 도착하다 → 도착하자마자, 먹다 → 먹자마자, 끝나다 → 끝나자마자). Used with verbs only. No irregular stem changes and no tense marker before -자마자 (도착했자마자 ×).",
+          ex: [
+            ["아침에 일어나자마자 물을 마셔요.", "I drink water as soon as I wake up in the morning."],
+            ["집에 도착하자마자 샤워를 했어요.", "I took a shower as soon as I arrived home."],
+            ["수업이 끝나자마자 도서관에 갈 거예요.", "I'll go to the library as soon as class finishes."]
+          ],
+          dialogue: [
+            "A: 어제 집에 가서 뭐 했어요?",
+            "B: 너무 피곤해서 눕자마자 잠들었어요.",
+            "A: 공항에 도착하면 연락해 주세요.",
+            "B: 네, 도착하자마자 바로 전화할게요."
+          ],
+          compare: "Compare with V-고 나서 and V-(으)ㄴ 후에: V-자마자 emphasizes immediacy — zero gap between the two actions."
+        },
+        {
+          id: "u5-09",
+          unit: 5,
+          n: 9,
+          title: "N 동안, V-는 동안",
+          pages: "154–156",
+          meaning: "Indicates the duration or time span during which an action or state continues ('for / during / while').",
+          form: "Duration noun + 동안 (한 시간 동안, 3일 동안, 방학 동안, 여름 동안). Verb stem + -는 동안 (기다리다 → 기다리는 동안, 자다 → 자는 동안, 살다 → 사는 동안, 공부하다 → 공부하는 동안). ㄹ drops before -는 동안 (살다 → 사는 동안).",
+          ex: [
+            ["방학 동안 한국어를 열심히 공부했어요.", "I studied Korean hard during vacation."],
+            ["친구를 기다리는 동안 커피를 마셨어요.", "I drank coffee while waiting for my friend."],
+            ["제가 요리하는 동안 동생이 방을 청소했어요.", "While I cooked, my younger sibling cleaned the room."]
+          ],
+          dialogue: [
+            "A: 한국에서 얼마나 살았어요?",
+            "B: 2년 동안 살았어요.",
+            "A: 비행기를 타는 동안 뭐 했어요?",
+            "B: 영화를 두 편 봤어요."
+          ],
+          compare: "Compare with V-(으)면서 (Unit 5 06): V-는 동안 focuses on the duration and allows different subjects in each clause (제가 요리하는 동안 동생이 청소했어요)."
+        },
+        {
+          id: "u5-10",
+          unit: 5,
+          n: 10,
+          title: "V-(으)ㄴ 지",
+          pages: "157–159",
+          meaning: "Expresses how much time has passed since a past action occurred ('It has been [time] since…').",
+          form: "Verb stem ending in vowel or ㄹ → -ㄴ 지 (오다 → 온 지, 만나다 → 만난 지, 살다 → 산 지); consonant → -은 지 (먹다 → 먹은 지, 읽다 → 읽은 지; 듣다 → 들은 지). Always followed by a time duration + 되다 / 지나다 / 넘다 (한국에 온 지 1년이 됐어요). Notice the space before 지.",
+          ex: [
+            ["한국에 온 지 6개월이 됐어요.", "It has been 6 months since I came to Korea."],
+            ["한국어를 배운 지 1년이 넘었어요.", "It has been over a year since I started learning Korean."],
+            ["그 친구를 안 만난 지 오래됐어요.", "It has been a long time since I last met that friend."]
+          ],
+          dialogue: [
+            "A: 서울에서 산 지 얼마나 됐어요?",
+            "B: 3년쯤 됐어요.",
+            "A: 운전면허를 딴 지 오래됐어요?",
+            "B: 아니요, 한 달밖에 안 됐어요."
+          ],
+          compare: "Always put a space before 지 (온 지, 먹은 지) because 지 is a bound noun, and pair it with a time expression + 되다 / 지나다 / 넘다."
+        }
+      ],
+      questions: [
+        /* ---- 01 N 전에, V-기 전에 ---- */
+        {
+          id: "u5-01-f1", kind: "fill", bundle: "u5-01",
+          q: "밥을 먹( ) 손을 씻어요.",
+          opts: ["기 전에", "은 후에", "면서", "자마자"], ans: 1,
+          why: "To say 'before eating', attach -기 전에 directly to the verb stem 먹- → 먹기 전에.",
+          vocab: [["밥", "meal / rice"], ["먹다", "to eat"], ["손", "hand"], ["씻다", "to wash"]]
+        },
+        {
+          id: "u5-01-f2", kind: "fill", bundle: "u5-01",
+          q: "한국에 오( ) 대학교에서 영어를 가르쳤어요.",
+          opts: ["은 후에", "기 전에", "는 동안", "고 나서"], ans: 2,
+          why: "Use V-기 전에 for an action that happened before coming to Korea (오다 → 오기 전에).",
+          vocab: [["한국", "Korea"], ["오다", "to come"], ["대학교", "university"], ["영어", "English"], ["가르치다", "to teach"]]
+        },
+        {
+          id: "u5-01-t1", kind: "type", bundle: "u5-01",
+          q: "before sleeping (sleep = 자다)",
+          answer: "자기 전에",
+          why: "Attach -기 전에 to the verb stem 자- → 자기 전에.",
+          vocab: [["자다", "to sleep"]]
+        },
+        {
+          id: "u5-01-t2", kind: "type", bundle: "u5-01",
+          q: "before class (class = 수업)",
+          answer: "수업 전에",
+          why: "Attach 전에 directly after the noun 수업 → 수업 전에.",
+          vocab: [["수업", "class"]]
+        },
+        {
+          id: "u5-01-m1", kind: "meaning", bundle: "u5-01",
+          q: "한국에 1년 전에 왔어요.",
+          under: "1년 전에",
+          opts: ["1 year ago", "For 1 year", "After 1 year", "In 1 year"], ans: 1,
+          why: "With a time-duration noun (1년), 전에 means 'ago' ('1 year ago').",
+          vocab: [["한국", "Korea"], ["년", "year"], ["오다", "to come"]]
+        },
+        {
+          id: "u5-01-d1", kind: "diff", bundle: "u5-01",
+          q: "Choose the grammatically correct sentence for 'Before I ate dinner, I took a shower.'",
+          opts: ["저녁을 먹었기 전에 샤워를 했어요.", "저녁을 먹기 전에 샤워를 했어요.", "저녁을 먹은 전에 샤워를 했어요.", "저녁을 먹는 전에 샤워를 했어요."], ans: 2,
+          why: "Never add past tense before -기 전에; tense is marked only on the final verb (먹기 전에 샤워를 했어요).",
+          vocab: [["저녁", "dinner"], ["먹다", "to eat"], ["샤워를 하다", "to take a shower"]]
+        },
+
+        /* ---- 02 N 후에, V-(으)ㄴ 후에 ---- */
+        {
+          id: "u5-02-f1", kind: "fill", bundle: "u5-02",
+          q: "수업이 끝( ) 친구를 만날 거예요.",
+          opts: ["기 전에", "난 후에", "나면서", "나는 중"], ans: 2,
+          why: "끝나다 ends in a vowel, so it takes -ㄴ 후에 → 끝난 후에 ('after class ends').",
+          vocab: [["수업", "class"], ["끝나다", "to end"], ["친구", "friend"], ["만나다", "to meet"]]
+        },
+        {
+          id: "u5-02-f2", kind: "fill", bundle: "u5-02",
+          q: "점심을 먹( ) 출발할 거예요.",
+          opts: ["ㄴ 후에", "은 후에", "기 전에", "는 동안"], ans: 2,
+          why: "먹다 ends in a consonant, so it takes -은 후에 → 먹은 후에 ('after eating lunch').",
+          vocab: [["점심", "lunch"], ["먹다", "to eat"], ["출발하다", "to depart"]]
+        },
+        {
+          id: "u5-02-t1", kind: "type", bundle: "u5-02",
+          q: "after reading (read = 읽다)",
+          answer: "읽은 후에",
+          alts: ["읽은 뒤에"],
+          why: "읽다 ends in a consonant, so attach -은 후에 → 읽은 후에 (읽은 뒤에 is also accepted).",
+          vocab: [["읽다", "to read"]]
+        },
+        {
+          id: "u5-02-t2", kind: "type", bundle: "u5-02",
+          q: "after making (make = 만들다)",
+          answer: "만든 후에",
+          alts: ["만든 뒤에"],
+          why: "ㄹ drops before -ㄴ 후에: 만들다 → 만든 후에 (만든 뒤에 is also accepted).",
+          vocab: [["만들다", "to make"]]
+        },
+        {
+          id: "u5-02-m1", kind: "meaning", bundle: "u5-02",
+          q: "민수 씨는 30분 후에 올 거예요.",
+          under: "30분 후에",
+          opts: ["30 minutes later / in 30 minutes", "30 minutes ago", "For 30 minutes", "Every 30 minutes"], ans: 1,
+          why: "Duration noun + 후에 expresses 'after [time] / in [time]'.",
+          vocab: [["분", "minute"], ["오다", "to come"]]
+        },
+        {
+          id: "u5-02-d1", kind: "diff", bundle: "u5-02",
+          q: "Which V-(으)ㄴ 후에 form is conjugated INCORRECTLY?",
+          opts: ["보다 → 본 후에", "만들다 → 만든 후에", "듣다 → 들은 후에", "먹다 → 먹었은 후에"], ans: 4,
+          why: "Do not attach past tense -았/었- before -(으)ㄴ 후에; use 먹은 후에.",
+          vocab: [["보다", "to see"], ["만들다", "to make"], ["듣다", "to listen"], ["먹다", "to eat"]]
+        },
+
+        /* ---- 03 V-고 나서 ---- */
+        {
+          id: "u5-03-f1", kind: "fill", bundle: "u5-03",
+          q: "숙제를 하( ) 텔레비전을 봐요.",
+          opts: ["고 나서", "기 전에", "면서", "는 중"], ans: 1,
+          why: "Use V-고 나서 to express doing the second action after finishing the first (하고 나서).",
+          vocab: [["숙제", "homework"], ["하다", "to do"], ["텔레비전", "television"], ["보다", "to watch"]]
+        },
+        {
+          id: "u5-03-f2", kind: "fill", bundle: "u5-03",
+          q: "옷을 갈아입( ) 나가요.",
+          opts: ["기 전에", "고 나서", "는 동안", "은 지"], ans: 2,
+          why: "Attach -고 나서 to 갈아입다 → 갈아입고 나서 ('after changing clothes, let's go out').",
+          vocab: [["옷", "clothes"], ["갈아입다", "to change clothes"], ["나가다", "to go out"]]
+        },
+        {
+          id: "u5-03-t1", kind: "type", bundle: "u5-03",
+          q: "after finishing cleaning (clean = 청소하다)",
+          answer: "청소하고 나서",
+          alts: ["청소를 하고 나서"],
+          why: "Attach -고 나서 directly to the verb stem 청소하- → 청소하고 나서.",
+          vocab: [["청소하다", "to clean"]]
+        },
+        {
+          id: "u5-03-t2", kind: "type", bundle: "u5-03",
+          q: "after finishing watching (watch = 보다)",
+          answer: "보고 나서",
+          why: "Attach -고 나서 directly to the verb stem 보- → 보고 나서.",
+          vocab: [["보다", "to watch"]]
+        },
+        {
+          id: "u5-03-m1", kind: "meaning", bundle: "u5-03",
+          q: "시험이 끝나고 나서 친구들하고 여행을 갈 거예요.",
+          under: "끝나고 나서",
+          opts: ["After exams finish", "Before exams finish", "While exams are happening", "As soon as exams start"], ans: 1,
+          why: "V-고 나서 indicates the next action takes place after the first action finishes.",
+          vocab: [["시험", "exam"], ["끝나다", "to finish"], ["친구", "friend"], ["여행을 가다", "to go on a trip"]]
+        },
+        {
+          id: "u5-03-d1", kind: "diff", bundle: "u5-03",
+          q: "Which sentence uses V-고 나서 CORRECTLY?",
+          opts: ["영화를 봤고 나서 저녁을 먹었어요.", "날씨가 춥고 나서 눈이 왔어요.", "영화를 보고 나서 저녁을 먹었어요.", "수업고 나서 도서관에 갔어요."], ans: 3,
+          why: "-고 나서 attaches only to verb stems without past tense (보고 나서); it cannot attach to adjectives (춥다) or nouns (수업).",
+          vocab: [["영화", "movie"], ["보다", "to watch"], ["저녁", "dinner"], ["먹다", "to eat"]]
+        },
+
+        /* ---- 04 V-아/어서 ① ---- */
+        {
+          id: "u5-04-f1", kind: "fill", bundle: "u5-04",
+          q: "시장에 가( ) 과일을 샀어요.",
+          opts: ["서", "고 나서", "면서", "는 중"], ans: 1,
+          why: "가다 + -아서 contracts to 가서 ('went to the market and bought fruit').",
+          vocab: [["시장", "market"], ["가다", "to go"], ["과일", "fruit"], ["사다", "to buy"]]
+        },
+        {
+          id: "u5-04-f2", kind: "fill", bundle: "u5-04",
+          q: "집에서 직접 만들( ) 가져왔어요.",
+          opts: ["아서", "어서", "해서", "면서"], ans: 2,
+          why: "만들다 has the vowel ㅡ (not ㅏ/ㅗ), so it takes -어서 → 만들어서 ('made it and brought it').",
+          vocab: [["집", "home"], ["직접", "oneself / directly"], ["만들다", "to make"], ["가져오다", "to bring"]]
+        },
+        {
+          id: "u5-04-t1", kind: "type", bundle: "u5-04",
+          q: "meet and then … (connected sequence, meet = 만나다)",
+          answer: "만나서",
+          why: "만나다 ends in ㅏ, so 만나- + -아서 → 만나서.",
+          vocab: [["만나다", "to meet"]]
+        },
+        {
+          id: "u5-04-t2", kind: "type", bundle: "u5-04",
+          q: "write and then … (connected sequence, write = 쓰다)",
+          answer: "써서",
+          why: "쓰다 is a ㅡ-irregular verb: 쓰- + -어서 → 써서.",
+          vocab: [["쓰다", "to write"]]
+        },
+        {
+          id: "u5-04-m1", kind: "meaning", bundle: "u5-04",
+          q: "백화점에 가서 신발을 샀어요.",
+          under: "가서",
+          opts: ["Went to the department store and (there) bought shoes", "While going to the department store, bought shoes", "Before going to the department store, bought shoes", "Because the department store was far, bought shoes"], ans: 1,
+          why: "V-아/어서 ① links two closely connected sequential actions ('went to the store and bought shoes there').",
+          vocab: [["백화점", "department store"], ["가다", "to go"], ["신발", "shoes"], ["사다", "to buy"]]
+        },
+        {
+          id: "u5-04-d1", kind: "diff", bundle: "u5-04",
+          q: "Choose the grammatically correct sentence using V-아/어서 ①.",
+          opts: ["친구를 만났어서 커피를 마셨어요.", "친구를 만나서 커피를 마셨어요.", "친구를 만나겠어서 커피를 마셨어요.", "친구를 만나어서 커피를 마셨어요."], ans: 2,
+          why: "Tense is never attached before -아/어서 (만났어서 ×), and 만나- + -아서 contracts to 만나서.",
+          vocab: [["친구", "friend"], ["만나다", "to meet"], ["커피", "coffee"], ["마시다", "to drink"]]
+        },
+
+        /* ---- 05 N 때, A/V-(으)ㄹ 때 ---- */
+        {
+          id: "u5-05-f1", kind: "fill", bundle: "u5-05",
+          q: "시간이 있( ) 주로 음악을 들어요.",
+          opts: ["을 때", "ㄹ 때", "는 중", "은 지"], ans: 1,
+          why: "있다 ends in a consonant, so it takes -을 때 → 있을 때 ('when I have time').",
+          vocab: [["시간", "time"], ["있다", "to have"], ["주로", "mainly"], ["음악", "music"], ["듣다", "to listen"]]
+        },
+        {
+          id: "u5-05-f2", kind: "fill", bundle: "u5-05",
+          q: "기분이 안 좋( ) 산책을 해요.",
+          opts: ["ㄹ 때", "을 때", "기 전에", "자마자"], ans: 2,
+          why: "좋다 ends in a consonant, so it takes -을 때 → 좋을 때 ('when I'm in a bad mood').",
+          vocab: [["기분", "mood / feeling"], ["좋다", "to be good"], ["산책을 하다", "to take a walk"]]
+        },
+        {
+          id: "u5-05-t1", kind: "type", bundle: "u5-05",
+          q: "when busy (busy = 바쁘다)",
+          answer: "바쁠 때",
+          why: "바쁘다 ends in a vowel, so attach -ㄹ 때 → 바쁠 때.",
+          vocab: [["바쁘다", "to be busy"]]
+        },
+        {
+          id: "u5-05-t2", kind: "type", bundle: "u5-05",
+          q: "when it is cold (cold = 춥다)",
+          answer: "추울 때",
+          why: "춥다 is ㅂ-irregular: 춥- + -을 때 → 추울 때.",
+          vocab: [["춥다", "to be cold"]]
+        },
+        {
+          id: "u5-05-m1", kind: "meaning", bundle: "u5-05",
+          q: "어렸을 때 꿈이 뭐였어요?",
+          under: "어렸을 때",
+          opts: ["When you were young", "Before you grow up", "While you are young", "Since you were young"], ans: 1,
+          why: "-았/었을 때 refers to a completed past time or period ('when you were young').",
+          vocab: [["어리다", "to be young"], ["꿈", "dream"], ["뭐", "what"]]
+        },
+        {
+          id: "u5-05-d1", kind: "diff", bundle: "u5-05",
+          q: "Which N 때 expression is UNNATURAL in Korean?",
+          opts: ["방학 때", "시험 때", "점심 때", "오후 때"], ans: 4,
+          why: "때 is not used with 아침, 저녁, 오전, 오후, or days of the week (use 오후에 instead of 오후 때).",
+          vocab: [["방학", "school vacation"], ["시험", "exam"], ["점심", "lunch"], ["오후", "afternoon"]]
+        },
+
+        /* ---- 06 V-(으)면서 ---- */
+        {
+          id: "u5-06-f1", kind: "fill", bundle: "u5-06",
+          q: "커피를 마시( ) 친구와 이야기했어요.",
+          opts: ["면서", "으면서", "기 전에", "은 지"], ans: 1,
+          why: "마시다 ends in a vowel, so it takes -면서 → 마시면서 ('while drinking coffee').",
+          vocab: [["커피", "coffee"], ["마시다", "to drink"], ["친구", "friend"], ["이야기하다", "to talk"]]
+        },
+        {
+          id: "u5-06-f2", kind: "fill", bundle: "u5-06",
+          q: "음악을 들( ) 공부해요.",
+          opts: ["면서", "으면서", "자마자", "고 나서"], ans: 2,
+          why: "듣다 is ㄷ-irregular before a vowel: 듣- + -으면서 → 들으면서 ('while listening to music').",
+          vocab: [["음악", "music"], ["듣다", "to listen"], ["공부하다", "to study"]]
+        },
+        {
+          id: "u5-06-t1", kind: "type", bundle: "u5-06",
+          q: "while eating (eat = 먹다)",
+          answer: "먹으면서",
+          why: "먹다 ends in a consonant, so attach -으면서 → 먹으면서.",
+          vocab: [["먹다", "to eat"]]
+        },
+        {
+          id: "u5-06-t2", kind: "type", bundle: "u5-06",
+          q: "while walking (walk = 걷다)",
+          answer: "걸으면서",
+          why: "걷다 is ㄷ-irregular: 걷- + -으면서 → 걸으면서.",
+          vocab: [["걷다", "to walk"]]
+        },
+        {
+          id: "u5-06-m1", kind: "meaning", bundle: "u5-06",
+          q: "운전하면서 전화하면 안 돼요.",
+          under: "운전하면서",
+          opts: ["While driving", "After driving", "Before driving", "As soon as you drive"], ans: 1,
+          why: "V-(으)면서 expresses two simultaneous actions by the same subject ('while driving').",
+          vocab: [["운전하다", "to drive"], ["전화하다", "to make a phone call"]]
+        },
+        {
+          id: "u5-06-d1", kind: "diff", bundle: "u5-06",
+          q: "Which sentence uses V-(으)면서 INCORRECTLY?",
+          opts: ["뉴스를 보면서 아침을 먹어요.", "차를 마시면서 책을 읽어요.", "제가 요리하면서 동생이 청소했어요.", "음악을 들으면서 산책했어요."], ans: 3,
+          why: "V-(으)면서 requires the same subject in both clauses; for two different subjects, use V-는 동안 (제가 요리하는 동안 동생이 청소했어요).",
+          vocab: [["뉴스", "news"], ["요리하다", "to cook"], ["동생", "younger sibling"], ["청소하다", "to clean"]]
+        },
+
+        /* ---- 07 N 중, V-는 중 ---- */
+        {
+          id: "u5-07-f1", kind: "fill", bundle: "u5-07",
+          q: "지금 지하철을 타고 가( )이에요.",
+          opts: ["는 중", "은 지", "기 전", "자마자"], ans: 1,
+          why: "Attach -는 중이다 to the verb stem 가- → 가는 중이에요 ('I am on my way right now').",
+          vocab: [["지금", "now"], ["지하철", "subway"], ["타다", "to ride"], ["가다", "to go"]]
+        },
+        {
+          id: "u5-07-f2", kind: "fill", bundle: "u5-07",
+          q: "죄송하지만 선생님은 지금 수업 ( )이세요.",
+          opts: ["동안", "중", "전", "후"], ans: 2,
+          why: "Attach 중이다 directly to an action noun (수업) → 수업 중이세요 ('is currently in class').",
+          vocab: [["죄송하다", "to be sorry"], ["선생님", "teacher"], ["수업", "class"]]
+        },
+        {
+          id: "u5-07-t1", kind: "type", bundle: "u5-07",
+          q: "in the middle of studying (study = 공부하다, polite -이에요)",
+          answer: "공부하는 중이에요",
+          alts: ["공부 중이에요"],
+          why: "Attach -는 중이에요 to 공부하- → 공부하는 중이에요 (공부 중이에요 is also natural).",
+          vocab: [["공부하다", "to study"]]
+        },
+        {
+          id: "u5-07-t2", kind: "type", bundle: "u5-07",
+          q: "in the middle of making (make = 만들다, polite -이에요)",
+          answer: "만드는 중이에요",
+          why: "ㄹ drops before -는 중: 만들다 → 만드는 중이에요.",
+          vocab: [["만들다", "to make"]]
+        },
+        {
+          id: "u5-07-m1", kind: "meaning", bundle: "u5-07",
+          q: "점심을 먹는 중에 친구한테서 전화가 왔어요.",
+          under: "먹는 중에",
+          opts: ["In the middle of eating lunch", "After eating lunch", "Before eating lunch", "As soon as I ate lunch"], ans: 1,
+          why: "V-는 중에 means 'in the middle of doing [V]' when another event occurs.",
+          vocab: [["점심", "lunch"], ["먹다", "to eat"], ["친구", "friend"], ["전화", "phone call"], ["오다", "to come"]]
+        },
+        {
+          id: "u5-07-d1", kind: "diff", bundle: "u5-07",
+          q: "Which expression with 중 is INCORRECT?",
+          opts: ["회의 중이에요.", "통화 중이에요.", "케이크를 만드는 중이에요.", "날씨가 추운 중이에요."], ans: 4,
+          why: "N 중 / V-는 중 is used only with action nouns and action verbs, never with adjectives like 춥다.",
+          vocab: [["회의", "meeting"], ["통화", "phone call"], ["케이크", "cake"], ["날씨", "weather"], ["춥다", "to be cold"]]
+        },
+
+        /* ---- 08 V-자마자 ---- */
+        {
+          id: "u5-08-f1", kind: "fill", bundle: "u5-08",
+          q: "아침에 일어나( ) 물을 마셔요.",
+          opts: ["자마자", "는 동안", "은 지", "기 전에"], ans: 1,
+          why: "Attach -자마자 directly to 일어나- → 일어나자마자 ('as soon as I wake up').",
+          vocab: [["아침", "morning"], ["일어나다", "to wake up / get up"], ["물", "water"], ["마시다", "to drink"]]
+        },
+        {
+          id: "u5-08-f2", kind: "fill", bundle: "u5-08",
+          q: "공항에 도착하( ) 바로 전화할게요.",
+          opts: ["기 전에", "자마자", "는 중", "은 지"], ans: 2,
+          why: "도착하다 + -자마자 → 도착하자마자 ('as soon as I arrive at the airport').",
+          vocab: [["공항", "airport"], ["도착하다", "to arrive"], ["바로", "immediately"], ["전화하다", "to call"]]
+        },
+        {
+          id: "u5-08-t1", kind: "type", bundle: "u5-08",
+          q: "as soon as it ends (end = 끝나다)",
+          answer: "끝나자마자",
+          why: "Attach -자마자 directly to the verb stem 끝나- → 끝나자마자.",
+          vocab: [["끝나다", "to end"]]
+        },
+        {
+          id: "u5-08-t2", kind: "type", bundle: "u5-08",
+          q: "as soon as I lie down (lie down = 눕다)",
+          answer: "눕자마자",
+          why: "-자마자 starts with a consonant, so there is no ㅂ irregular change: 눕- + -자마자 → 눕자마자.",
+          vocab: [["눕다", "to lie down"]]
+        },
+        {
+          id: "u5-08-m1", kind: "meaning", bundle: "u5-08",
+          q: "집에 도착하자마자 샤워를 했어요.",
+          under: "도착하자마자",
+          opts: ["As soon as I arrived home", "Before arriving home", "While arriving home", "Long after arriving home"], ans: 1,
+          why: "V-자마자 emphasizes that the second action happened immediately after the first.",
+          vocab: [["집", "home"], ["도착하다", "to arrive"], ["샤워를 하다", "to take a shower"]]
+        },
+        {
+          id: "u5-08-d1", kind: "diff", bundle: "u5-08",
+          q: "Choose the grammatically correct sentence for 'I fell asleep as soon as I lay down.'",
+          opts: ["누웠자마자 잠들었어요.", "누우자마자 잠들었어요.", "눕자마자 잠들었어요.", "눕은자마자 잠들었어요."], ans: 3,
+          why: "Do not add past tense or ㅂ-irregular changes before -자마자: 눕- + -자마자 → 눕자마자.",
+          vocab: [["눕다", "to lie down"], ["잠들다", "to fall asleep"]]
+        },
+
+        /* ---- 09 N 동안, V-는 동안 ---- */
+        {
+          id: "u5-09-f1", kind: "fill", bundle: "u5-09",
+          q: "친구를 기다리( ) 커피를 마셨어요.",
+          opts: ["는 동안", "기 전에", "자마자", "은 지"], ans: 1,
+          why: "Attach -는 동안 to 기다리다 → 기다리는 동안 ('while waiting for my friend').",
+          vocab: [["친구", "friend"], ["기다리다", "to wait"], ["커피", "coffee"], ["마시다", "to drink"]]
+        },
+        {
+          id: "u5-09-f2", kind: "fill", bundle: "u5-09",
+          q: "한국에서 2년 ( ) 살았어요.",
+          opts: ["때", "동안", "중", "지"], ans: 2,
+          why: "Use N 동안 with a length of time ('for 2 years' → 2년 동안).",
+          vocab: [["한국", "Korea"], ["년", "year"], ["살다", "to live"]]
+        },
+        {
+          id: "u5-09-t1", kind: "type", bundle: "u5-09",
+          q: "during vacation (vacation = 방학)",
+          answer: "방학 동안",
+          why: "Attach 동안 after the duration noun 방학 → 방학 동안.",
+          vocab: [["방학", "school vacation"]]
+        },
+        {
+          id: "u5-09-t2", kind: "type", bundle: "u5-09",
+          q: "while living (live = 살다)",
+          answer: "사는 동안",
+          why: "ㄹ drops before -는 동안: 살다 → 사는 동안.",
+          vocab: [["살다", "to live"]]
+        },
+        {
+          id: "u5-09-m1", kind: "meaning", bundle: "u5-09",
+          q: "제가 요리하는 동안 동생이 방을 청소했어요.",
+          under: "요리하는 동안",
+          opts: ["During the time I was cooking", "After I finished cooking", "Before I started cooking", "As soon as I cooked"], ans: 1,
+          why: "V-는 동안 denotes the time span while an action continues, and works even when each clause has a different subject.",
+          vocab: [["요리하다", "to cook"], ["동생", "younger sibling"], ["방", "room"], ["청소하다", "to clean"]]
+        },
+        {
+          id: "u5-09-d1", kind: "diff", bundle: "u5-09",
+          q: "Which 동안 expression is conjugated INCORRECTLY?",
+          opts: ["한 시간 동안", "기다리는 동안", "살는 동안", "자는 동안"], ans: 3,
+          why: "ㄹ drops before -는 동안, so 살다 becomes 사는 동안 (never 살는 동안).",
+          vocab: [["시간", "hour"], ["기다리다", "to wait"], ["살다", "to live"], ["자다", "to sleep"]]
+        },
+
+        /* ---- 10 V-(으)ㄴ 지 ---- */
+        {
+          id: "u5-10-f1", kind: "fill", bundle: "u5-10",
+          q: "한국에 온 ( ) 6개월이 됐어요.",
+          opts: ["지", "동안", "때", "중"], ans: 1,
+          why: "Use V-(으)ㄴ 지 + [time] + 되다 to say how long it has been since an event (온 지 6개월이 됐어요).",
+          vocab: [["한국", "Korea"], ["오다", "to come"], ["개월", "months (duration)"], ["되다", "to become / pass"]]
+        },
+        {
+          id: "u5-10-f2", kind: "fill", bundle: "u5-10",
+          q: "한국어를 배( ) 1년이 넘었어요.",
+          opts: ["운 지", "우는 동안", "우기 전에", "우자마자"], ans: 1,
+          why: "배우다 ends in a vowel, so it takes -ㄴ 지 → 배운 지 ('over a year since I started learning Korean').",
+          vocab: [["한국어", "Korean language"], ["배우다", "to learn"], ["년", "year"], ["넘다", "to exceed / be over"]]
+        },
+        {
+          id: "u5-10-t1", kind: "type", bundle: "u5-10",
+          q: "since living (live = 살다)",
+          answer: "산 지",
+          why: "ㄹ drops before -ㄴ 지: 살다 → 산 지 (with a space before 지).",
+          vocab: [["살다", "to live"]]
+        },
+        {
+          id: "u5-10-t2", kind: "type", bundle: "u5-10",
+          q: "since eating (eat = 먹다)",
+          answer: "먹은 지",
+          why: "먹다 ends in a consonant, so attach -은 지 → 먹은 지.",
+          vocab: [["먹다", "to eat"]]
+        },
+        {
+          id: "u5-10-m1", kind: "meaning", bundle: "u5-10",
+          q: "그 친구를 안 만난 지 오래됐어요.",
+          under: "안 만난 지",
+          opts: ["Since I last met that friend (it's been a long time)", "Before I met that friend", "While I was not meeting that friend", "As soon as I met that friend"], ans: 1,
+          why: "안 V-(으)ㄴ 지 오래됐어요 expresses that a long time has passed since doing something.",
+          vocab: [["친구", "friend"], ["만나다", "to meet"], ["오래되다", "to be a long time"]]
+        },
+        {
+          id: "u5-10-d1", kind: "diff", bundle: "u5-10",
+          q: "Which sentence correctly uses V-(으)ㄴ 지?",
+          opts: ["서울에서 산 지 3년 동안 됐어요.", "서울에서 산 지 3년이 됐어요.", "서울에서 살은 지 3년이 됐어요.", "서울에서 사는 지 3년이 됐어요."], ans: 2,
+          why: "ㄹ drops before -ㄴ 지 (살다 → 산 지), and it pairs directly with the duration + 되다 (3년이 됐어요, without 동안).",
+          vocab: [["서울", "Seoul"], ["살다", "to live"], ["년", "year"], ["되다", "to become / pass"]]
+        }
+      ]
     }
   ];
 
