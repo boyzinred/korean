@@ -4249,7 +4249,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         byBook.get(book).push(unit);
       });
       grid.innerHTML = '<div class="outline-tree">' + [...byBook.entries()].map(([book, units]) =>
-        '<div class="outline-node" data-book="' + esc(book) + '">'
+        '<div class="outline-node" data-book="' + esc(book) + '" data-ui-open>'
         + '<label class="outline-head"><input class="outline-box" type="checkbox">'
         + '<span class="outline-tag">BOOK</span>'
         + '<span>' + esc(book) + '</span></label>'

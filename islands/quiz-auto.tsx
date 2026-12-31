@@ -117,12 +117,13 @@ function foldGroups(fieldset: HTMLElement) {
     const inner = node.querySelector<HTMLElement>(":scope > .outline-leaves, :scope > .outline-children");
     const head = node.querySelector<HTMLElement>(":scope > .outline-head");
     if (!inner || !head) return;
-    /* Every heading starts folded, so the picker opens on its top level. */
-    node.dataset.uiFold = "closed";
+    /* Headings start folded unless opted open (e.g. a book whose units show). */
+    const startOpen = node.hasAttribute("data-ui-open");
+    node.dataset.uiFold = startOpen ? "open" : "closed";
     const button = document.createElement("button");
     button.type = "button";
     button.className = "ui-group-toggle";
-    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-expanded", String(startOpen));
     button.setAttribute("aria-label", `Show or hide ${(head.textContent || "this group").trim()}`);
     button.title = "Show or hide";
     const count = document.createElement("span");
