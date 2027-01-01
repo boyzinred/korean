@@ -1003,7 +1003,6 @@ input:disabled, select:disabled { color: var(--on-muted); background: var(--mute
 .choice-list.choice-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); }
 .choice-list.choice-grid .choice { min-height: 44px; padding: 6px 10px; font-size: calc(.95rem * var(--ko-size, 1)); }
 .choice-list.choice-grid .choice-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.session-units .session-sections { display: block; color: var(--subtle); font-size: .86rem; line-height: 1.6; }
 
 
 /* ---------------------------------------------------------------------------
@@ -1740,17 +1739,8 @@ html.has-quiz-popout .utility-controls { display: none; }
   letter-spacing: .06em;
   text-transform: uppercase;
 }
-.session-units { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.session-units li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  padding: 12px 14px;
-  background: var(--surface-muted);
-  border-radius: var(--radius-md);
-}
-.session-units strong { font-weight: 800; }
+#menuPoints { display: grid; gap: 16px; }
+#menuPoints h5 { margin: 0 0 8px; font-size: .9rem; }
 .review-words { margin: 14px 0 0; }
 .review-words__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .review-words h5 { margin: 0; font-size: 1rem; font-weight: 800; }
@@ -1815,6 +1805,52 @@ html.has-quiz-popout .utility-controls { display: none; }
   .answer-buttons { grid-template-columns: 1fr; }
   .next-row .btn { width: 100%; }
 }
+
+/* Use the running quiz's toolbar, keeping the scored controls out of the lesson. */
+#live.teaching > :not(.runtime-bar, #lesson) { display: none !important; }
+#live.teaching { scroll-margin-top: 76px; }
+#lesson { width: 100%; min-width: 0; }
+.lesson-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lesson-label { color: var(--primary); font-size: .72rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.lesson-link { color: inherit; font-size: .78rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; border: 0; background: none; padding: 6px 0; }
+/* All points share a grid cell. Even unrevealed notes reserve their full height. */
+.lesson-sheet { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.lesson-slide { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+#lesson [aria-hidden="true"] { visibility: hidden; }
+.lesson-topic, .lesson-notes { padding: clamp(18px, 2vw, 30px); }
+.lesson-topic { background: var(--surface-muted); }
+.lesson-topic h2 { margin: 16px 0; font-size: clamp(1.25rem, 2.6vw, 1.85rem); letter-spacing: -.04em; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+#lesson p { margin: 0; font-size: .93rem; line-height: 1.45; }
+.lesson-steps { display: flex; gap: 6px; margin-top: 24px; }
+.lesson-steps span { flex: 1; height: 5px; border-radius: 4px; background: var(--border); }
+.lesson-steps .shown { background: var(--primary); }
+.lesson-notes > div + div { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+.lesson-label { display: block; margin-bottom: 5px; }
+.lesson-notes small { display: block; font-size: .8rem; }
+.lesson-nav { margin-top: 20px; }
+.lesson-nav span { font-size: .73rem; }
+.lesson-nav button { min-width: 185px; }
+@media (max-width: 740px) {
+  .page-main:has(#live.teaching) { width: calc(100% - 16px); }
+  #quizSection:has(.teaching) > .section-body { padding: 0; }
+  #quiz:not(.is-popout):has(.teaching) > .exercise-body { padding: 12px; }
+  #live.teaching .runtime-bar, #live.teaching .runtime-actions { gap: 6px; }
+  #live.teaching .runtime-actions { margin-left: 0; }
+  #live.teaching .runtime-actions .btn { min-height: 36px; padding: 0 8px; font-size: .65rem; }
+  #live.teaching .phase-name { font-size: .75rem; }
+  .lesson-slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .lesson-topic, .lesson-notes { padding: 12px 14px; }
+  .lesson-label { margin: 0; font-size: .6rem; }
+  .lesson-notes > div + div { margin-top: 8px; padding-top: 6px; }
+  .lesson-nav { margin-top: 10px; }
+  #lesson .lesson-nav button { min-height: 44px; }
+  .lesson-nav span { display: none; }
+  #lesson .lesson-nav button { min-width: 0; width: auto; padding-inline: 12px; font-size: .78rem; }
+  #lessonNext { flex: 1; }
+  .lesson-steps { margin-top: 14px; }
+  .lesson-topic h2 { margin: 4px 0; font-size: 1.1rem; }
+  #lesson p, .lesson-notes small { font-size: .72rem; line-height: 1.35; }
+}
   </style>
   <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.2" />
 </head>
@@ -1856,8 +1892,9 @@ html.has-quiz-popout .utility-controls { display: none; }
 
             <div class="exercise-menu hidden" id="menu" data-three-tries>
               <h4>Before you start</h4>
+              <button type="button" id="reviewLesson" class="lesson-link">Review lesson</button>
               <p id="menuNote"></p>
-              <ul class="session-units" id="menuPoints"></ul>
+              <div id="menuPoints"></div>
               <div class="exercise-menu-actions">
                 <button class="btn primary begin" type="button" data-mode="typed">Typed test</button>
                 <button class="btn handwrite begin" type="button" data-mode="handwriting">Handwriting test</button>
@@ -1870,7 +1907,16 @@ html.has-quiz-popout .utility-controls { display: none; }
                 <span class="phase-name" id="phaseName"></span>
                 <div class="runtime-actions">
                   <button class="btn secondary small popout-toggle" type="button" data-quiz-popout aria-label="Pop the quiz out to fill the screen">&#10530; Pop out</button>
+                  <button class="btn secondary small hidden" type="button" id="skipLesson">Skip to quiz setup</button>
                   <a class="btn warning small" href="./today-tasks.html" id="pause">Pause</a>
+                </div>
+              </div>
+              <div id="lesson" class="hidden" aria-label="Grammar lesson">
+                <div class="lesson-sheet" id="lessonSheet" aria-live="polite"></div>
+                <div class="lesson-nav">
+                  <button type="button" class="btn secondary" id="lessonBack">← Back</button>
+                  <span>← Back &nbsp; · &nbsp; → or Enter to continue</span>
+                  <button type="button" class="btn primary" id="lessonNext">Next →</button>
                 </div>
               </div>
               <div class="status">
@@ -2038,20 +2084,101 @@ html.has-quiz-popout .utility-controls { display: none; }
       $("quizParts").textContent = units().map(unit => unit.bookKo + " · " + String(unit.n).padStart(2, "0") + ". " + unit.ko).join(" · ");
     }
 
+    const lesson = $("lesson");
+    let slides = [], slide = 0, step = 0;
+
+    const hasAnswers = () => Boolean(state.run?.asks || state.run?.cur?.tries);
+    function openLesson() {
+      slides = units().flatMap(unit => unit.points);
+      if (!slides.length) return begin();
+      $("skipLesson").textContent = hasAnswers() ? "Back to quiz setup" : "Skip to questions";
+      slide = step = 0;
+      $("lessonSheet").innerHTML = slides.map(point => `
+        <div class="lesson-slide">
+          <div class="lesson-topic">
+            <span class="lesson-label"></span>
+            <h2 lang="ko">${esc(point.title)}</h2>
+            <p>${esc(point.meaning)}</p>
+            <div class="lesson-steps"><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div class="lesson-notes">
+            <div><span class="lesson-label">How it works</span><p>${esc(point.form)}</p></div>
+            <div><span class="lesson-label">Example</span><p><strong lang="ko">${esc(point.ex[0])}</strong><small>${esc(point.ex[1])}</small></p></div>
+            <div><span class="lesson-label">Conversation</span><p lang="ko">${point.dialogue.map(esc).join("<br>")}</p></div>
+            <div><span class="lesson-label">Compare</span><p>${esc(point.compare)}</p></div>
+          </div>
+        </div>`).join("");
+      $("menu").classList.add("hidden");
+      $("live").classList.add("teaching");
+      $("live").classList.remove("hidden");
+      $("skipLesson").classList.remove("hidden");
+      lesson.classList.remove("hidden");
+      paintLesson();
+      $("live").scrollIntoView({ block: "start", behavior: "instant" });
+    }
+
+    function closeLesson() {
+      lesson.classList.add("hidden");
+      $("skipLesson").classList.add("hidden");
+      $("live").classList.add("hidden");
+      $("live").classList.remove("teaching");
+      $("phaseName").textContent = "";
+      if (!hasAnswers()) return begin();
+      $("quizScore").textContent = state.run ? "Under way" : "Not started";
+      $("menu").classList.remove("hidden");
+      $("reviewLesson").focus({ preventScroll: true });
+      $("quizSection").scrollIntoView({ block: "start", behavior: "instant" });
+    }
+
+    function paintLesson() {
+      $("phaseName").textContent = "Unit " + (slides[slide].unitIndex + 1) + " · Grammar point " + (slide + 1) + " of " + slides.length;
+      $("quizScore").textContent = "Lesson";
+      const pages = $("lessonSheet").children;
+      for (let i = 0; i < pages.length; i++) pages[i].setAttribute("aria-hidden", String(i !== slide));
+      const page = pages[slide];
+      page.querySelector(".lesson-label").textContent = "Step " + (step + 1) + " of 4";
+      page.querySelectorAll(".lesson-steps span").forEach((bar, i) => bar.classList.toggle("shown", i <= step));
+      page.querySelectorAll(".lesson-notes > div").forEach((note, i) => note.setAttribute("aria-hidden", String(i > step)));
+      $("lessonBack").disabled = !slide && !step;
+      const next = $("lessonNext");
+      next.textContent = step < 3 ? "Next →" : slide < slides.length - 1 ? "Next point →" : hasAnswers() ? "Quiz setup →" : "First question →";
+      next.focus({ preventScroll: true });
+    }
+
+    function moveLesson(delta) {
+      const position = (slide * 4) + step + delta;
+      if (position < 0) return;
+      if (position >= slides.length * 4) return closeLesson();
+      slide = Math.floor(position / 4);
+      step = position % 4;
+      paintLesson();
+    }
+
+    $("reviewLesson").addEventListener("click", openLesson);
+    $("skipLesson").addEventListener("click", closeLesson);
+    $("lessonBack").addEventListener("click", () => moveLesson(-1));
+    $("lessonNext").addEventListener("click", () => moveLesson(1));
+    document.addEventListener("keydown", event => {
+      if (lesson.classList.contains("hidden") || (event.target !== document.body && !$("live").contains(event.target))) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+      if (!["Enter", "ArrowRight", "ArrowLeft"].includes(event.key)) return;
+      if (event.key === "Enter" && event.target !== document.body && event.target !== $("lessonNext")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) moveLesson(event.key === "ArrowLeft" || event.shiftKey ? -1 : 1);
+    });
+
     function showMenu() {
       $("loading").classList.add("hidden");
       const run = state.run;
-      const counts = {};
-      state.items.forEach(item => { counts[item.sec] = (counts[item.sec] || 0) + 1; });
       $("menuNote").textContent = (state.task.catchUp ? "Grammar Practice is catching up with the vocabulary, so today covers two units. " : "")
         + (run ? "Under way: " + run.retired.length + " of " + run.ids.length + " questions done."
           : plural(state.items.length, "question", "questions") + " of the units' " + state.pool.length + ", each exercise its share, the least practised first. " + (tries() > 1 ? "Three tries each, with a hint after a miss; anything not right within two tries comes back." : "One try each; a miss shows the answer and comes back later."));
-      const units_ = units();
-      $("menuPoints").innerHTML = units_.map(unit =>
-        "<li><strong>" + esc(unit.bookKo + " · " + String(unit.n).padStart(2, "0") + ". " + unit.ko) + "</strong> — "
-        + unit.points.map(point => '<span lang="ko">' + esc(point.title) + "</span>").join(" · ") + "</li>").join("")
-        + '<li class="session-sections">' + Object.keys(GD.SECTIONS).filter(sec => counts[sec])
-          .map(sec => esc(GD.SECTIONS[sec].en) + " · " + counts[sec]).join("<br>") + "</li>";
+      $("menuPoints").innerHTML = units().map(unit =>
+        '<div><h5>Grammar points · <span lang="ko">' + esc(unit.bookKo + " · " + String(unit.n).padStart(2, "0") + ". " + unit.ko) + "</span></h5>"
+        + '<div class="word-list">' + unit.points.map(point =>
+          '<div class="word-card"><span class="word-ko" lang="ko">' + esc(point.title) + '</span>'
+          + '<span class="word-en">' + esc(point.meaning) + "</span></div>").join("") + "</div></div>").join("");
       $("menu").classList.remove("hidden");
       $("quizScore").textContent = run ? "Under way" : "Not started";
       let saved = "typed";
@@ -2073,7 +2200,8 @@ html.has-quiz-popout .utility-controls { display: none; }
       button.addEventListener("click", () => {
         state.mode = button.dataset.mode;
         try { localStorage.setItem(MODE_KEY, state.mode); } catch (_) {}
-        begin();
+        if (hasAnswers()) begin();
+        else openLesson();
       });
     });
 
@@ -2715,6 +2843,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       else state.items = GD.pickSession(state.pool, repo.words(), taskId, StudyPlan.configFor(VOCAB_PLAN).grammar.questions);
       paintHeader();
       if (record && record.mode) state.mode = record.mode;
+      $("reviewLesson").classList.toggle("hidden", !hasAnswers());
       showMenu();
     }
 
