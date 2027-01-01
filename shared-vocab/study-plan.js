@@ -92,6 +92,7 @@
       allowVariableUnitSize: true,
       deriveWordCountFromData: true
     },
+    grammar: { questions: 30, expandBreakdown: true },
     scheduling: {
       newUnitsPerStudyDay: 1,
       maxDailyQuizSessions: 2,
@@ -284,6 +285,11 @@
     const revMax = clamp(sp.revMaxGroupAttempts, 0, 20, 0);
     const revRelearn = clamp(sp.revRelearnAfterMisses, 0, 10, 0);
     return {
+      grammar: {
+        questions: clamp(sp.grammarQuestions, 5, 60, DEFAULTS.grammar.questions),
+        expandBreakdown: sp.grammarExpandBreakdown !== false
+      },
+      srs: { targetRetention: clamp(sp.retentionPercent, 80, 95, 90) / 100 },
       scheduling: {
         allowMultipleStudyDaysPerCalendarDay: sp.allowMultipleStudyDays === true
       },

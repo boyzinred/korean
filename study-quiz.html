@@ -1825,7 +1825,7 @@ html.has-quiz-popout .utility-controls { display: none; }
                 <span class="phase-name" id="phaseName"></span>
                 <div class="runtime-actions">
                   <button class="btn secondary small popout-toggle" type="button" data-quiz-popout aria-label="Pop the quiz out to fill the screen">&#10530; Pop out</button>
-                  <a class="btn warning small" href="./index.html#todayTasks" id="pause">Pause</a>
+                  <a class="btn warning small" href="./today-tasks.html" id="pause">Pause</a>
                 </div>
               </div>
               <div class="status">
@@ -1865,8 +1865,8 @@ html.has-quiz-popout .utility-controls { display: none; }
   <script src="./shared-vocab/answer-check.js?v=1.2.0"></script>
   <script src="./shared-vocab/study-memory.js?v=1.0.0"></script>
   <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
-  <script src="./shared-vocab/study-plan.js?v=3.7.0"></script>
-  <script src="./shared-vocab/study-plan-store.js?v=3.1.0"></script>
+  <script src="./shared-vocab/study-plan.js?v=3.8.0"></script>
+  <script src="./shared-vocab/study-plan-store.js?v=3.2.0"></script>
   <script>
   (() => {
     "use strict";
@@ -2708,7 +2708,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       } else if (list.length) {
         html += "<p>Star changes: " + (starsState.state === "confirmed" ? "confirmed." : "rejected.") + "</p>";
       }
-      html += '<div class="finish-actions">' + nextTaskLink() + '<a class="btn secondary" href="./index.html#todayTasks">Back to Today’s Tasks</a></div>';
+      html += '<div class="finish-actions">' + nextTaskLink() + '<a class="btn secondary" href="./today-tasks.html">Back to Today’s Tasks</a></div>';
       const finish = $("finish");
       finish.innerHTML = html;
       finish.classList.remove("hidden");
@@ -2777,7 +2777,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       if (!task && record && record.status === "done") task = StudyPlan.findTask(config, unitIds, taskId);
       if (!task) {
         notice("<p>That quiz isn't on today's list. Sessions open on their own study day, once the day before is finished.</p>"
-          + '<p><a class="btn secondary small" href="./index.html#todayTasks">See Today’s Tasks</a></p>');
+          + '<p><a class="btn secondary small" href="./today-tasks.html">See Today’s Tasks</a></p>');
         return;
       }
       state.task = task;

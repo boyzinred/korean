@@ -93,6 +93,8 @@ ready(() => {
   if (manage) import("./manage/manage-app").then(({ ManageApp }) => mount(manage, <ManageApp />));
   const settings = document.getElementById("settings-root");
   if (settings) import("./settings-app").then(({ SettingsApp }) => mount(settings, <SettingsApp />));
+  const taskSettings = document.getElementById("task-settings-root");
+  if (taskSettings) import("./settings-app").then(({ TaskSettings }) => mount(taskSettings, <TaskSettings />));
   setUpQuiz();
   mountWordBank();
   enhance();

@@ -1163,6 +1163,7 @@ input:disabled, select:disabled { color: var(--on-muted); background: var(--mute
 .feedback .breakdown p { margin: 0; }
 .breakdown .bd-sentence { font-weight: 700; font-size: 1rem; }
 .breakdown .bd-en, .breakdown .bd-how { display: block; font-weight: 500; opacity: .8; font-size: .86rem; }
+.answer-explanation > summary { cursor: pointer; margin-top: 8px; font-weight: 700; }
 .breakdown .bd-head { margin-top: 8px !important; font-weight: 800; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; opacity: .75; }
 .breakdown .bd-list { margin: 2px 0 0; padding-left: 1.1em; }
 .breakdown .bd-list li + li { margin-top: 2px; }
@@ -1869,7 +1870,7 @@ html.has-quiz-popout .utility-controls { display: none; }
                 <span class="phase-name" id="phaseName"></span>
                 <div class="runtime-actions">
                   <button class="btn secondary small popout-toggle" type="button" data-quiz-popout aria-label="Pop the quiz out to fill the screen">&#10530; Pop out</button>
-                  <a class="btn warning small" href="./index.html#todayTasks" id="pause">Pause</a>
+                  <a class="btn warning small" href="./today-tasks.html" id="pause">Pause</a>
                 </div>
               </div>
               <div class="status">
@@ -1903,8 +1904,8 @@ html.has-quiz-popout .utility-controls { display: none; }
   <script src="./shared-vocab/review-banks.js?v=1.4.0"></script>
   <script src="./shared-vocab/study-memory.js?v=1.0.0"></script>
   <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
-  <script src="./shared-vocab/study-plan.js?v=3.7.0"></script>
-  <script src="./shared-vocab/study-plan-store.js?v=3.1.0"></script>
+  <script src="./shared-vocab/study-plan.js?v=3.8.0"></script>
+  <script src="./shared-vocab/study-plan-store.js?v=3.2.0"></script>
   <script src="./shared-vocab/topik-i-guide-ab.js?v=1.0.0"></script>
   <script src="./shared-vocab/grammar-drill.js?v=2.2.0"></script>
   <script src="./shared-vocab/korean-grammar.js?v=1.0.0"></script>
@@ -2451,7 +2452,10 @@ html.has-quiz-popout .utility-controls { display: none; }
       state.result = result;
       ["answer", "check", "dontKnow"].forEach(id => { if ($(id)) $(id).disabled = true; });
       const feedback = $("feedback");
-      const line = breakdown(item, result.how !== "right" && !result.choice ? item.answer : "");
+      const explanation = breakdown(item, result.how !== "right" && !result.choice ? item.answer : "");
+      const line = explanation && !StudyPlan.configFor(VOCAB_PLAN).grammar.expandBreakdown
+        ? '<details class="answer-explanation"><summary>Answer breakdown</summary>' + explanation + '</details>'
+        : explanation;
       const keeps = result.how === "right" && result.tries <= GD.KEEP_WITHIN;
       $("groupNote").textContent = "";
       if (result.how === "right") {
@@ -2657,7 +2661,7 @@ html.has-quiz-popout .utility-controls { display: none; }
           + '<span class="word-ro">' + entry.right + " of " + entry.scores.length + " right first try</span>"
           + '<span class="word-en">' + esc(point.meaning) + "</span></div>").join("") + "</div>";
       }
-      html += '<div class="finish-actions"><a class="btn primary" href="./index.html#todayTasks">Back to Today’s Tasks</a>'
+      html += '<div class="finish-actions"><a class="btn primary" href="./today-tasks.html">Back to Today’s Tasks</a>'
         + '<a class="btn secondary" href="./' + GRAMMAR_PAGE + '">Open the grammar notes</a></div>';
       $("finish").innerHTML = html;
       $("finish").classList.remove("hidden");
@@ -2666,7 +2670,7 @@ html.has-quiz-popout .utility-controls { display: none; }
     /* ---- starting --------------------------------------------------------- */
     async function start() {
       const parsed = GD.parseTaskId(taskId);
-      if (!parsed) { notice('<p>No such Grammar Practice task.</p><p><a class="btn secondary small" href="./index.html#todayTasks">Today’s Tasks</a></p>'); return; }
+      if (!parsed) { notice('<p>No such Grammar Practice task.</p><p><a class="btn secondary small" href="./today-tasks.html">Today’s Tasks</a></p>'); return; }
       try {
         const [grammarHtml, vocabHtml] = await Promise.all([
           page(GRAMMAR_PAGE),
@@ -2708,7 +2712,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       }
       state.run = record && record.run && record.run.v === 3 && !record.run.done ? record.run : null;
       if (state.run) adopt(state.run);
-      else state.items = GD.pickSession(state.pool, repo.words(), taskId);
+      else state.items = GD.pickSession(state.pool, repo.words(), taskId, StudyPlan.configFor(VOCAB_PLAN).grammar.questions);
       paintHeader();
       if (record && record.mode) state.mode = record.mode;
       showMenu();

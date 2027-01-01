@@ -52,7 +52,26 @@
   "use strict";
 
   const PREFIX = "korean.studyPlan:";
-  const keyOf = planId => PREFIX + planId + ":v1";
+  // One synced pointer switches both tracks together. Old devices can finish
+  // syncing their previous runs without merging them into the new progress.
+  const RESTART_KEY = PREFIX + "today-restart:v1";
+  function keyOf(planId, storage) {
+    let current;
+    try { current = JSON.parse((storage || localStorage).getItem(RESTART_KEY) || "{}").current; }
+    catch (_) { /* No saved restart. */ }
+    const suffix = current?.plans?.includes(planId) ? ":" + current.id : "";
+    return PREFIX + planId + suffix + ":v1";
+  }
+
+  function restartToday(vocabId, grammarId, storage) {
+    const store = storage || localStorage;
+    const previous = JSON.parse(store.getItem(RESTART_KEY) || "{}").current;
+    const current = {
+      plans: [vocabId, grammarId], id: token(), at: new Date().toISOString(),
+      n: Math.max(Date.now(), (Number(previous?.n) || 0) + 1)
+    };
+    store.setItem(RESTART_KEY, JSON.stringify({ current }));
+  }
   const unitsKeyOf = planId => "korean.studyPlanUnits:" + planId + ":v3";
 
   function token() {
@@ -70,7 +89,7 @@
 
   function open(planId, storage) {
     const store = storage || (typeof localStorage !== "undefined" ? localStorage : null);
-    const key = keyOf(planId);
+    const key = keyOf(planId, store);
     const me = token();
 
     function readAll() {
@@ -99,6 +118,7 @@
        { conflict, held }. */
     function put(item, record, seen) {
       const all = readAll();
+      if (key !== keyOf(planId, store)) return { conflict: true, held: null };
       const held = all[item] || null;
       const expected = seen || { rev: 0, by: "" };
       if ((held ? held.rev || 0 : 0) !== expected.rev || (held ? held.by || "" : "") !== expected.by) {
@@ -202,5 +222,5 @@
     } catch (_) {}
   }
 
-  return { PREFIX, keyOf, open, better, collection, pickUnits, cachedUnits, cacheUnits };
+  return { PREFIX, keyOf, restartToday, open, better, collection, pickUnits, cachedUnits, cacheUnits };
 }));

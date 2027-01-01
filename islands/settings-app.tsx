@@ -1,4 +1,4 @@
-import { Volume2, VolumeX } from "lucide-react";
+import { ChevronDown, Volume2, VolumeX } from "lucide-react";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import SwitchButton from "@/components/kokonutui/switch-button";
 import { cn } from "@/lib/utils";
@@ -148,7 +148,7 @@ const IDLE_OPTIONS: { value: number; label: string }[] = [
 function Row({ title, note, control, children }: { title: string; note?: ReactNode; control?: ReactNode; children?: ReactNode }) {
   return (
     <div className="border-border border-t px-5 py-4 first:border-t-0">
-      <div className="flex items-center justify-between gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-nowrap sm:gap-6">
         <div className="min-w-0">
           <p className="font-medium text-foreground text-sm">{title}</p>
           {note ? <p className="mt-0.5 text-muted-foreground text-xs leading-relaxed">{note}</p> : null}
@@ -201,12 +201,6 @@ export function SettingsApp() {
   const volumeId = useId();
   const [layoutReset, setLayoutReset] = useState(false);
   const percent = Math.round(settings.soundVolume * 100);
-  const sp = settings.studyPlan;
-  const updatePlan = (patch: Partial<StudyPlanPrefs>) => update({ studyPlan: { ...sp, ...patch } });
-  const planIsDefault = JSON.stringify(sp) === JSON.stringify(DEFAULT_STUDY_PLAN_PREFS);
-  const revHasPass = sp.revMode === "grouped-srs" || sp.revMode === "grouped-only";
-  const revHasSrs = sp.revMode === "grouped-srs" || sp.revMode === "spaced-only";
-
   return (
     <div className="mx-auto grid max-w-[760px] gap-8">
       <header className="grid gap-1">
@@ -269,7 +263,172 @@ export function SettingsApp() {
         </Row>
       </Section>
 
-      <Section title="Today's Tasks · Comprehensive Quiz">
+      <section className="grid gap-3">
+        <h2 className="font-semibold text-base text-foreground tracking-tight">Today's Tasks</h2>
+        <TaskSettings />
+      </section>
+
+      <Section title="Quiz colors">
+        <Row note="The background and text of every quiz: its setup, its questions and its results. Theme follows the site theme." title="Colors">
+          <div className="mt-3 grid gap-4">
+            <QuizColorChoice settings={settings} update={update} />
+            <QuizColorPreview settings={settings} />
+          </div>
+        </Row>
+      </Section>
+
+      <Section title="Sound">
+        <Row
+          control={<Toggle checked={settings.answerSounds} label="Answer sounds" onChange={(v) => update({ answerSounds: v })} />}
+          note="A sound when you get one right, another when you miss."
+          title="Answer sounds"
+        />
+        <Row note="Pick one to hear it." title="Sounds">
+          <div className={cn("mt-3", !settings.answerSounds && "pointer-events-none opacity-50")}>
+            <SoundChoice settings={settings} update={update} />
+          </div>
+        </Row>
+        <Row
+          control={
+            <div className="flex shrink-0 gap-2">
+              <button className={SMALL_BUTTON} onClick={() => playAnswerSound("good", settings.soundVolume)} type="button">
+                Right
+              </button>
+              <button className={SMALL_BUTTON} onClick={() => playAnswerSound("bad", settings.soundVolume)} type="button">
+                Wrong
+              </button>
+            </div>
+          }
+          note="Play one to hear it."
+          title="Volume"
+        >
+          <div className={cn("mt-3 flex items-center gap-3", !settings.answerSounds && "opacity-50")}>
+            <VolumeX aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            <input
+              aria-label="Volume"
+              aria-valuetext={`${percent}%`}
+              className="h-2 min-w-0 flex-1 cursor-pointer accent-[var(--primary)]"
+              disabled={!settings.answerSounds}
+              id={volumeId}
+              max={100}
+              min={0}
+              onChange={(event) => update({ soundVolume: Number(event.target.value) / 100 })}
+              onPointerUp={() => playAnswerSound("good")}
+              step={5}
+              type="range"
+              value={percent}
+            />
+            <Volume2 aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            <span className="w-10 shrink-0 text-right text-muted-foreground text-xs tabular-nums">{percent}%</span>
+          </div>
+        </Row>
+      </Section>
+
+      <Section title="Appearance">
+        <Row
+          control={<SwitchButton onThemeChange={(next) => window.SiteTheme?.setMode(next)} showLabel={false} size="sm" theme={theme.resolved} />}
+          note={theme.mode === "auto" ? `Following your device: ${theme.resolved} right now.` : undefined}
+          title={theme.resolved === "dark" ? "Dark mode" : "Light mode"}
+        />
+        <Row
+          control={
+            <Toggle
+              checked={theme.mode === "auto"}
+              label="Follow device"
+              onChange={() => window.SiteTheme?.setMode(theme.mode === "auto" ? theme.resolved : "auto")}
+            />
+          }
+          title="Follow device"
+        />
+        <Row note="Each theme has a light and a dark half." title="Theme">
+          <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Theme">
+            {themes.map((t) => (
+              <button
+                aria-checked={t.id === theme.id}
+                className={cn(
+                  "flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  t.id === theme.id ? "border-fill bg-muted font-medium text-foreground" : "border-border text-muted-foreground hover:bg-muted"
+                )}
+                key={t.id}
+                onClick={() => window.SiteTheme?.set(t.id)}
+                role="radio"
+                type="button"
+              >
+                <Swatch colors={theme.resolved === "dark" ? t.dark : t.light} />
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </Row>
+      </Section>
+
+      <Section title="Reset">
+        <Row
+          control={
+            <button
+              className={SMALL_BUTTON}
+              disabled={layoutReset}
+              onClick={() => {
+                try {
+                  localStorage.removeItem("korean.dashboard.widgets");
+                } catch {
+                  // Nothing kept.
+                }
+                setLayoutReset(true);
+              }}
+              type="button"
+            >
+              {layoutReset ? "Done" : "Reset"}
+            </button>
+          }
+          note="Put the home page's stat widgets back in their first order and sizes."
+          title="Dashboard layout"
+        />
+        <Row
+          control={
+            <button
+              className={SMALL_BUTTON}
+              disabled={JSON.stringify({ ...settings }) === JSON.stringify({ ...DEFAULT_SETTINGS })}
+              onClick={() => resetSettings()}
+              type="button"
+            >
+              Reset
+            </button>
+          }
+          note="Three tries, animations, sounds, quiz colors, part of speech and the typing helper back to how they start."
+          title="These settings"
+        />
+      </Section>
+    </div>
+  );
+}
+
+function TaskGroup({ title, summary, children }: { title: string; summary: string; children: ReactNode }) {
+  return (
+    <details className="group overflow-hidden rounded-lg border border-border bg-background">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 hover:bg-muted [&::-webkit-details-marker]:hidden">
+        <span className="flex flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span className="font-semibold text-foreground text-sm">{title}</span>
+          <span className="text-muted-foreground text-xs">{summary}</span>
+        </span>
+        <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-open:rotate-180" />
+      </summary>
+      <div className="border-border border-t">{children}</div>
+    </details>
+  );
+}
+
+export function TaskSettings() {
+  const [settings, update] = useSettings();
+  const sp = settings.studyPlan;
+  const updatePlan = (patch: Partial<StudyPlanPrefs>) => update({ studyPlan: { ...sp, ...patch } });
+  const planIsDefault = JSON.stringify(sp) === JSON.stringify(DEFAULT_STUDY_PLAN_PREFS);
+  const revHasPass = sp.revMode === "grouped-srs" || sp.revMode === "grouped-only";
+  const revHasSrs = sp.revMode === "grouped-srs" || sp.revMode === "spaced-only";
+
+  return (
+    <div className="grid min-w-0 gap-3">
+      <TaskGroup title="Comprehensive Quiz" summary={`${sp.compIncludeSRS ? "Ordered + Spaced" : "Ordered only"} · Groups of ${sp.compBaseGroupSize}`}>
         <Row
           note="Ordered build-up teaches the unit in groups; Spaced Part 2 shuffles every word afterwards to test recall without positional cues. Applies to new quiz runs."
           title="Algorithm"
@@ -448,9 +607,9 @@ export function SettingsApp() {
             />
           </>
         ) : null}
-      </Section>
+      </TaskGroup>
 
-      <Section title="Today's Tasks · Adaptive Review Quiz">
+      <TaskGroup title="Adaptive Review Quiz" summary={`${REVIEW_MODE_OPTIONS.find(option => option.value === sp.revMode)?.label} · ${sp.revTargetWords} words`}>
         <Row
           note="How the daily review runs over your selected words. Applies to new review runs."
           title="Algorithm"
@@ -499,11 +658,11 @@ export function SettingsApp() {
           note="How many distinct words each review picks (default 55)."
           title="Words per review"
         >
-          <div className="mt-3 grid grid-cols-3 gap-3">
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <label className="grid gap-1 text-muted-foreground text-xs">
               <span>Weak / overdue</span>
               <input
-                className="h-9 rounded-md border border-border bg-background px-2.5 text-foreground text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-9 min-w-0 rounded-md border border-border bg-background px-2.5 text-foreground text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 max={120}
                 min={0}
                 onChange={(e) => updatePlan({ revWeakTarget: Math.max(0, Math.min(120, Math.round(Number(e.target.value)) || 0)) })}
@@ -514,7 +673,7 @@ export function SettingsApp() {
             <label className="grid gap-1 text-muted-foreground text-xs">
               <span>Developing</span>
               <input
-                className="h-9 rounded-md border border-border bg-background px-2.5 text-foreground text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-9 min-w-0 rounded-md border border-border bg-background px-2.5 text-foreground text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 max={120}
                 min={0}
                 onChange={(e) => updatePlan({ revDevelopingTarget: Math.max(0, Math.min(120, Math.round(Number(e.target.value)) || 0)) })}
@@ -525,7 +684,7 @@ export function SettingsApp() {
             <label className="grid gap-1 text-muted-foreground text-xs">
               <span>Mastered</span>
               <input
-                className="h-9 rounded-md border border-border bg-background px-2.5 text-foreground text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-9 min-w-0 rounded-md border border-border bg-background px-2.5 text-foreground text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 max={120}
                 min={0}
                 onChange={(e) => updatePlan({ revMasteredTarget: Math.max(0, Math.min(120, Math.round(Number(e.target.value)) || 0)) })}
@@ -560,6 +719,11 @@ export function SettingsApp() {
           note="A word picked this many reviews running sits the next one out (default 3)."
           title="Cooldown after repeated picks"
         />
+        <Row title="Target recall" note="A word becomes due when estimated recall falls to this level. Higher targets bring words back sooner.">
+          <Segmented label="Target recall" value={sp.retentionPercent}
+            options={[80, 85, 90, 95].map(value => ({ value, label: value + "%" }))}
+            onChange={retentionPercent => updatePlan({ retentionPercent })} />
+        </Row>
         {revHasPass ? (
           <>
             <Row
@@ -692,9 +856,21 @@ export function SettingsApp() {
             />
           </>
         ) : null}
-      </Section>
+      </TaskGroup>
 
-      <Section title="Today's Tasks · Schedule">
+      <TaskGroup title="Grammar Practice" summary={`${sp.grammarQuestions} questions · ${settings.threeTries ? "Three tries" : "One try"}`}>
+        <Row title="Questions per session" note="New sessions use up to this many questions, balanced across exercise types. A session you resume keeps its original questions.">
+          <Segmented label="Questions per session" value={sp.grammarQuestions}
+            options={[5, 10, 15, 20, 30, 45, 60].map(value => ({ value, label: String(value) }))}
+            onChange={grammarQuestions => updatePlan({ grammarQuestions })} />
+        </Row>
+        <Row title="Three tries" note="Show hints before revealing the answer. This also changes the Three tries setting for other quizzes."
+          control={<Toggle label="Three tries for grammar and other quizzes" checked={settings.threeTries} onChange={threeTries => update({ threeTries })} />} />
+        <Row title="Expand answer breakdowns" note="Show the full explanation after each answer. Turn this off to open explanations on demand."
+          control={<Toggle label="Expand answer breakdowns" checked={sp.grammarExpandBreakdown} onChange={grammarExpandBreakdown => updatePlan({ grammarExpandBreakdown })} />} />
+      </TaskGroup>
+
+      <TaskGroup title="Schedule" summary={sp.allowMultipleStudyDays ? "Auto-advance" : "One study day at a time"}>
         <Row
           control={
             <Toggle
@@ -706,6 +882,8 @@ export function SettingsApp() {
           note="Automatically open the next study day as soon as today's quizzes finish, without waiting for tomorrow."
           title="Auto-advance to next study day"
         />
+      </TaskGroup>
+      <div className="rounded-lg border border-border">
         <Row
           control={
             <button
@@ -717,142 +895,10 @@ export function SettingsApp() {
               Reset
             </button>
           }
-          note="Restore all Comprehensive Quiz, Adaptive Review, and Schedule options to their defaults."
+          note="Reset task options on this browser. Your progress and the shared Three tries setting stay the same."
           title="Today's Tasks defaults"
         />
-      </Section>
-
-      <Section title="Quiz colors">
-        <Row note="The background and text of every quiz: its setup, its questions and its results. Theme follows the site theme." title="Colors">
-          <div className="mt-3 grid gap-4">
-            <QuizColorChoice settings={settings} update={update} />
-            <QuizColorPreview settings={settings} />
-          </div>
-        </Row>
-      </Section>
-
-      <Section title="Sound">
-        <Row
-          control={<Toggle checked={settings.answerSounds} label="Answer sounds" onChange={(v) => update({ answerSounds: v })} />}
-          note="A sound when you get one right, another when you miss."
-          title="Answer sounds"
-        />
-        <Row note="Pick one to hear it." title="Sounds">
-          <div className={cn("mt-3", !settings.answerSounds && "pointer-events-none opacity-50")}>
-            <SoundChoice settings={settings} update={update} />
-          </div>
-        </Row>
-        <Row
-          control={
-            <div className="flex shrink-0 gap-2">
-              <button className={SMALL_BUTTON} onClick={() => playAnswerSound("good", settings.soundVolume)} type="button">
-                Right
-              </button>
-              <button className={SMALL_BUTTON} onClick={() => playAnswerSound("bad", settings.soundVolume)} type="button">
-                Wrong
-              </button>
-            </div>
-          }
-          note="Play one to hear it."
-          title="Volume"
-        >
-          <div className={cn("mt-3 flex items-center gap-3", !settings.answerSounds && "opacity-50")}>
-            <VolumeX aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-            <input
-              aria-label="Volume"
-              aria-valuetext={`${percent}%`}
-              className="h-2 min-w-0 flex-1 cursor-pointer accent-[var(--primary)]"
-              disabled={!settings.answerSounds}
-              id={volumeId}
-              max={100}
-              min={0}
-              onChange={(event) => update({ soundVolume: Number(event.target.value) / 100 })}
-              onPointerUp={() => playAnswerSound("good")}
-              step={5}
-              type="range"
-              value={percent}
-            />
-            <Volume2 aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-            <span className="w-10 shrink-0 text-right text-muted-foreground text-xs tabular-nums">{percent}%</span>
-          </div>
-        </Row>
-      </Section>
-
-      <Section title="Appearance">
-        <Row
-          control={<SwitchButton onThemeChange={(next) => window.SiteTheme?.setMode(next)} showLabel={false} size="sm" theme={theme.resolved} />}
-          note={theme.mode === "auto" ? `Following your device: ${theme.resolved} right now.` : undefined}
-          title={theme.resolved === "dark" ? "Dark mode" : "Light mode"}
-        />
-        <Row
-          control={
-            <Toggle
-              checked={theme.mode === "auto"}
-              label="Follow device"
-              onChange={() => window.SiteTheme?.setMode(theme.mode === "auto" ? theme.resolved : "auto")}
-            />
-          }
-          title="Follow device"
-        />
-        <Row note="Each theme has a light and a dark half." title="Theme">
-          <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Theme">
-            {themes.map((t) => (
-              <button
-                aria-checked={t.id === theme.id}
-                className={cn(
-                  "flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  t.id === theme.id ? "border-fill bg-muted font-medium text-foreground" : "border-border text-muted-foreground hover:bg-muted"
-                )}
-                key={t.id}
-                onClick={() => window.SiteTheme?.set(t.id)}
-                role="radio"
-                type="button"
-              >
-                <Swatch colors={theme.resolved === "dark" ? t.dark : t.light} />
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </Row>
-      </Section>
-
-      <Section title="Reset">
-        <Row
-          control={
-            <button
-              className={SMALL_BUTTON}
-              disabled={layoutReset}
-              onClick={() => {
-                try {
-                  localStorage.removeItem("korean.dashboard.widgets");
-                } catch {
-                  // Nothing kept.
-                }
-                setLayoutReset(true);
-              }}
-              type="button"
-            >
-              {layoutReset ? "Done" : "Reset"}
-            </button>
-          }
-          note="Put the home page's stat widgets back in their first order and sizes."
-          title="Dashboard layout"
-        />
-        <Row
-          control={
-            <button
-              className={SMALL_BUTTON}
-              disabled={JSON.stringify({ ...settings }) === JSON.stringify({ ...DEFAULT_SETTINGS })}
-              onClick={() => resetSettings()}
-              type="button"
-            >
-              Reset
-            </button>
-          }
-          note="Three tries, animations, sounds, quiz colors, part of speech and the typing helper back to how they start."
-          title="These settings"
-        />
-      </Section>
+      </div>
     </div>
   );
 }

@@ -29,6 +29,9 @@ export type DirectionMode = "en>ko" | "ko>en";
 export type ReviewMode = "grouped-srs" | "grouped-only" | "spaced-only" | "single-pass";
 
 export interface StudyPlanPrefs {
+  grammarQuestions: number;
+  grammarExpandBreakdown: boolean;
+  retentionPercent: number;
   compIncludeSRS: boolean;
   compBaseGroupSize: number;
   compCumulativeGrouping: boolean;
@@ -64,6 +67,9 @@ export interface StudyPlanPrefs {
 }
 
 export const DEFAULT_STUDY_PLAN_PREFS: StudyPlanPrefs = {
+  grammarQuestions: 30,
+  grammarExpandBreakdown: true,
+  retentionPercent: 90,
   compIncludeSRS: true,
   compBaseGroupSize: 5,
   compCumulativeGrouping: true,
@@ -169,6 +175,9 @@ function readStudyPlanPrefs(raw: Partial<StudyPlanPrefs> | undefined): StudyPlan
   const s = raw || {};
   const d = DEFAULT_STUDY_PLAN_PREFS;
   return {
+    grammarQuestions: clampInt(s.grammarQuestions, 5, 60, d.grammarQuestions),
+    grammarExpandBreakdown: s.grammarExpandBreakdown !== false,
+    retentionPercent: clampInt(s.retentionPercent, 80, 95, d.retentionPercent),
     compIncludeSRS: s.compIncludeSRS !== false,
     compBaseGroupSize: clampInt(s.compBaseGroupSize, 2, 50, d.compBaseGroupSize),
     compCumulativeGrouping: s.compCumulativeGrouping !== false,

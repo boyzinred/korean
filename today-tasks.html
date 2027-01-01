@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <script src="./shared-vocab/site-theme.js?v=2.0.0"></script>
+
+  <script src="./shared-vocab/cloud-config.js"></script>
+  <script src="./shared-vocab/cloud-sync.js?v=1.6.0"></script>
+  <script src="./shared-vocab/study-log.js?v=1.1.0"></script>
+  <script src="./shared-vocab/bank-edits.js?v=2.1.0"></script>
+
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Today’s Tasks</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="stylesheet" href="./assets/ui/ui.css" />
+  <script type="module" src="./assets/ui/ui.js"></script>
+  <style>
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* Colours: shared-vocab/site-theme.js, picked from the Theme menu in the header. */
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  /* Outfit has no Hangul, so Korean falls past it to IBM Plex Sans KR, picked
+     for its branching ㅈ: the two legs meet at one point under the bar instead
+     of hooking off its left end. As a batchim, where the jamo is squeezed into
+     the bottom third of the block, that is the difference between reading 갖
+     and guessing at it. Latin never reaches Plex — Outfit covers that, and the
+     fallback runs character by character, not run by run. Plex KR stops at
+     700, so the 800s below land on its bold instead of a synthesised one,
+     which on Hangul would fill the counters straight back in. */
+  --font: 'Outfit', 'IBM Plex Sans KR', system-ui, sans-serif;
+  --transition: all 200ms ease;
+}
+
+
+* { box-sizing: border-box; }
+html {
+  scroll-behavior: smooth;
+  /* Base text 6pt larger than the browser default (16px -> 24px), the same as
+     the word bank pages. Every size below is in rem, so the layout scales. */
+  font-size: calc(100% + 6pt);
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font);
+  line-height: 1.6;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+.hidden { display: none !important; }
+
+.site-header {
+  color: var(--surface-text);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner,
+.page-main {
+  width: min(1320px, calc(100% - 40px));
+  margin-inline: auto;
+}
+.header-inner {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.brand {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--surface-text);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.header-link {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 13px;
+  color: var(--surface-text);
+  background: var(--surface-muted);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  text-decoration: none;
+}
+.header-link:hover {
+  border-color: var(--primary);
+  background: var(--blue-soft);
+  color: var(--foreground);
+}
+.page-main {
+  margin-top: 24px;
+  margin-bottom: 72px;
+  overflow: hidden;
+  color: var(--surface-text);
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+}
+.btn,
+.mode-btn,
+.utility-button {
+  --btn-bg: var(--surface);
+  --btn-ink: var(--surface-text);
+  --btn-edge: color-mix(in srgb, var(--btn-bg) 72%, #000);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  color: var(--btn-ink);
+  background: var(--btn-bg);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--btn-edge);
+  font-size: .88rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+.btn:hover:not(:disabled),
+.mode-btn:hover:not(:disabled),
+.utility-button:hover {
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 var(--btn-edge);
+}
+.btn:active:not(:disabled),
+.mode-btn:active:not(:disabled),
+.utility-button:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--btn-edge);
+}
+.btn:disabled,
+.mode-btn:disabled { opacity: .55; cursor: not-allowed; }
+/* Dark mode's surface is the dashboard's color darkened, so its lip would
+   vanish; the next step up keeps the key visible. */
+:where(html[data-theme='dark']) .btn,
+:where(html[data-theme='dark']) .mode-btn { --btn-bg: var(--muted-strong); }
+.btn.primary,
+.mode-btn.active { --btn-bg: var(--primary); --btn-ink: var(--on-primary); }
+:root { --dash-card: white; --dash-ink-soft: var(--primary); }
+html[data-theme="dark"] { --dash-card: color-mix(in srgb, var(--surface) 90%, black); --dash-ink-soft: var(--surface-text); }
+.page-main > section { padding: 24px clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--border); }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.4rem, 4vw, 2rem); letter-spacing: -.04em; }
+h2 { font-size: 1.15rem; letter-spacing: -.025em; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.head a, #message { font-size: .8rem; }
+.head a { font-weight: 700; }
+#todayPlans { margin-top: 10px; }
+#metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.metric { padding: 14px 18px; background: var(--dash-card); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.metric strong, .metric small { display: block; }
+.metric strong { font-size: 1.4rem; line-height: 1.3; }
+.metric small { color: var(--dash-ink-soft); font-size: .7rem; }
+.metric { font-weight: 700; font-size: .8rem; }
+.metric small { font-weight: 500; }
+#customize { scroll-margin-top: 72px; }
+#task-settings-root { margin-top: 14px; }
+#task-settings-root:not(:empty) + p { display: none; }
+#customize p { font-size: .75rem; color: var(--dash-ink-soft); }
+#restart { font-size: .8rem; }
+#restart p { max-width: 72ch; margin-top: 4px; }
+#restart .btn { min-height: 42px; font-size: .8rem; }
+#restart .warning { --btn-bg: var(--accent); --btn-ink: var(--on-accent); }
+#restartDialog { width: min(540px, calc(100% - 32px)); padding: clamp(18px, 4vw, 32px); background: var(--surface); color: var(--surface-text); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+#restartDialog::backdrop { background: rgb(0 0 0 / .5); }
+#restartDialog label { display: block; margin-top: 18px; }
+#restartPhrase { margin: 6px 0 18px; padding: 10px; width: 100%; color: inherit; background: var(--dash-card); border: 1px solid var(--border); border-radius: var(--radius-md); }
+#restartDialog .head { justify-content: flex-end; }
+#restartDialog .btn { flex: 1 1 auto; }
+@media(max-width: 880px) {
+  #metrics { grid-template-columns: repeat(2, 1fr); }
+  .metric { padding: 10px; }
+  .header-inner, .page-main { width: calc(100% - 16px); }
+  .metric strong { font-size: 1.15rem; }
+}
+  </style>
+  <link rel="stylesheet" href="./shared-vocab/today-tasks.css?v=1" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.2" />
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html" lang="ko">한국어</a>
+      <div class="header-actions">
+        <a class="header-link" href="./login.html" data-cloud-status>Sign in</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <section class="today-tasks" id="todayTasks">
+      <div class="head"><h1>Today's Tasks</h1><span class="today-day" id="todayDay"></span></div>
+      <div id="todayPlans" aria-live="polite"></div>
+      <p id="message" role="status">Loading your study plan…</p>
+    </section>
+    <section id="progress" hidden>
+      <div class="head"><h2>Your progress</h2><a href="#customize">Customize ↓</a></div>
+      <div id="metrics"></div>
+    </section>
+    <section id="customize">
+      <div class="head"><h2>Customize today’s tasks</h2><p>Saved on this browser</p></div>
+      <div id="task-settings-root"></div>
+      <p><a href="./settings.html">Open Settings</a></p>
+    </section>
+    <section id="restart" hidden aria-labelledby="restartTitle">
+      <div class="head">
+        <div>
+          <h2 id="restartTitle">Restart progress</h2>
+          <p>Start vocabulary and grammar again from study day 1. Your familiarity stars, study log and settings stay the same.</p>
+        </div>
+        <button type="button" class="btn warning" id="openRestart">Restart progress…</button>
+      </div>
+      <p id="restartStatus" role="status"></p>
+      <dialog id="restartDialog" aria-labelledby="restartHeading" aria-describedby="restartWarning">
+        <form id="restartForm">
+          <h2 id="restartHeading">Restart today’s tasks?</h2>
+          <p id="restartWarning">This resets completed tasks, unfinished quizzes, vocabulary review schedules and grammar scores across synced devices. You can’t undo this.</p>
+          <label for="restartPhrase">Type <strong id="requiredPhrase">RESTART DAY 1</strong> to confirm.</label>
+          <input id="restartPhrase" required autocomplete="off" spellcheck="false" autocapitalize="characters" autofocus>
+          <p role="alert" id="restartError"></p>
+          <div class="head">
+            <button type="button" class="btn" id="cancelRestart">Cancel</button>
+            <button type="submit" class="btn primary" id="confirmRestart" disabled>Restart progress</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+  </main>
+  <script src="./shared-vocab/spaced-session.js?v=1.3.0"></script>
+  <script src="./shared-vocab/review-banks.js?v=1.4.0"></script>
+  <script src="./shared-vocab/study-memory.js?v=1.0.0"></script>
+  <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
+  <script src="./shared-vocab/study-plan.js?v=3.8.0"></script>
+  <script src="./shared-vocab/study-plan-store.js?v=3.2.0"></script>
+  <script src="./shared-vocab/grammar-drill.js?v=2.2.0"></script>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const message = $("message");
+    const plan = StudyPlan.planById("topik-i-guide-vocab");
+    if (!window.KoreanCloud?.hasSavedSession() || !ReviewBanks.BANKS.some(bank => bank.id === plan.collection.bank)) {
+      message.innerHTML = '<a href="./login.html">Sign in</a> with access to the TOPIK I Complete Guide to view your tasks.';
+      return;
+    }
+    const dialog = $("restartDialog");
+    const phrase = $("restartPhrase");
+    const matches = () => phrase.value === $("requiredPhrase").textContent;
+    $("openRestart").addEventListener("click", () => {
+      $("restartStatus").textContent = "";
+      $("restartError").textContent = "";
+      phrase.value = "";
+      $("confirmRestart").disabled = true;
+      dialog.showModal();
+    });
+    $("cancelRestart").addEventListener("click", () => dialog.close());
+    phrase.addEventListener("input", () => { $("confirmRestart").disabled = !matches(); });
+    $("restartForm").addEventListener("submit", event => {
+      event.preventDefault();
+      if (!dialog.open || !matches() || $("confirmRestart").disabled) return;
+      try {
+        StudyPlanStore.restartToday(plan.id, GrammarDrill.STORE);
+      } catch {
+        $("restartError").textContent = "Couldn’t save the restart. Check browser storage and try again.";
+        return;
+      }
+      dialog.close();
+      window.dispatchEvent(new Event("today-restarted"));
+      $("restartStatus").textContent = "Progress restarted. Study day 1 is ready.";
+    });
+    const percent = (n, total) => total ? Math.round(100 * n / total) + "%" : "—";
+    $("todayTasks").addEventListener("plan-error", () => {
+      message.textContent = "Couldn’t load study progress. Reload to try again.";
+    });
+    $("todayTasks").addEventListener("plan-loaded", event => {
+      const { collection, stars } = event.detail;
+      if (event.detail.plan.id !== plan.id) return;
+      message.hidden = true;
+      const ids = [...new Set(collection.units.flatMap(unit => unit.ids))];
+      function refresh() {
+        const vocab = StudyPlanStore.open(plan.id);
+        const grammar = StudyPlanStore.open(GrammarDrill.STORE);
+        const records = vocab.words(), scores = grammar.words();
+        const today = StudyPlan.localDate(), config = StudyPlan.configFor(plan);
+        const level = stars();
+        const patterns = Object.entries(scores).filter(([id]) => /^[a-z0-9]+-g\d+$/.test(id));
+        const seen = ids.map(id => records[id]).filter(record => record?.last);
+        const sum = key => seen.reduce((n, record) => n + (Number(record[key]) || 0), 0);
+        const questions = Object.entries(scores).filter(([id]) => /^[a-z0-9]+-\d+-(V|X|DL|[A-G])/.test(id));
+        const first = questions.filter(([, record]) => record.tries === 1).length;
+        const tasks = [...Object.values(vocab.tasks()), ...Object.values(grammar.tasks())];
+        const metrics = [
+          ["Words practised", seen.length + " / " + ids.length.toLocaleString(), ids.filter(id => level(id) === 3).length + " at ★★★"],
+          ["Vocabulary accuracy", percent(sum("right"), sum("seen")), sum("right") + " of " + sum("seen") + " scored answers"],
+          ["Words due", seen.filter(record => StudyMemory.status(record, today, config.srs).isDue).length, seen.filter(record => record.relearn).length + " to relearn"],
+          ["Tasks completed", tasks.filter(task => task.status === "done").length, tasks.filter(task => task.status !== "done").length + " in progress"],
+          ["Strong grammar points", patterns.filter(([, record]) => record.avg >= .8).length, patterns.length + " practised · 80% target"],
+          ["First-try grammar", percent(first, questions.length), first + " of " + questions.length + " latest answers"]
+        ];
+        $("metrics").innerHTML = metrics.map(([title, value, note]) => '<div class="metric">' + title + '<strong>' + value + '</strong><small>' + note + '</small></div>').join("");
+        $("progress").hidden = false;
+        $("restart").hidden = false;
+      }
+      refresh();
+      window.addEventListener("today-restarted", refresh);
+      window.addEventListener("korean-settings", refresh);
+      window.addEventListener("storage", refresh);
+      window.addEventListener("korean-cloud-sync", refresh);
+      window.addEventListener("pageshow", event => { if (event.persisted) refresh(); });
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+    });
+  })();
+  </script>
+  <script src="./shared-vocab/today-tasks.js?v=4"></script>
+</body>
+</html>
