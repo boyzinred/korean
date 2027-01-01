@@ -254,7 +254,84 @@
     return { promptLang: base.promptLang, answerLang: base.answerLang };
   }
 
-  function configFor(plan) { return validate(merge(DEFAULTS, (plan && plan.config) || {})); }
+  /* User overrides from Settings (localStorage "korean.settings" → studyPlan).
+     Returns {} in Node / when nothing is customised so defaults & tests stay
+     untouched. */
+  function userOverrides() {
+    if (typeof localStorage === "undefined") return {};
+    let sp = null;
+    try {
+      const raw = JSON.parse(localStorage.getItem("korean.settings") || "{}");
+      sp = raw && isObject(raw.studyPlan) ? raw.studyPlan : null;
+    } catch (_) {
+      return {};
+    }
+    if (!sp) return {};
+    const clamp = (v, min, max, fallback) => {
+      const n = Math.round(Number(v));
+      return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+    };
+    const policies = ["checkpoint", "immediate", "step-back", "finish-attempt"];
+    const dirOf = value => (value === "ko>en" ? { promptLang: "ko", answerLang: "en" } : { promptLang: "en", answerLang: "ko" });
+    const revMode = sp.revMode || "grouped-srs";
+    const groupedReview = revMode === "grouped-srs" || revMode === "grouped-only";
+    const revIncludeSRS = revMode === "grouped-srs";
+    const spacedReview = revMode === "spaced-only" || groupedReview;
+    const target = clamp(sp.revTargetWords, 10, 120, DEFAULTS.adaptiveReview.targetUniqueWords);
+    const revBase = clamp(sp.revBaseGroupSize, 0, 50, 0);
+    const compMax = clamp(sp.compMaxGroupAttempts, 0, 20, 0);
+    const compRelearn = clamp(sp.compRelearnAfterMisses, 0, 10, DEFAULTS.comprehensive.relearnAfterMisses);
+    const revMax = clamp(sp.revMaxGroupAttempts, 0, 20, 0);
+    const revRelearn = clamp(sp.revRelearnAfterMisses, 0, 10, 0);
+    return {
+      scheduling: {
+        allowMultipleStudyDaysPerCalendarDay: sp.allowMultipleStudyDays === true
+      },
+      comprehensive: {
+        includeSRSPhase: sp.compIncludeSRS !== false,
+        baseGroupSize: clamp(sp.compBaseGroupSize, 2, 50, DEFAULTS.comprehensive.baseGroupSize),
+        cumulativeGrouping: sp.compCumulativeGrouping !== false,
+        preserveOriginalOrder: sp.compPreserveOrder !== false,
+        requirePerfectGroupPass: sp.compRequirePerfectPass !== false,
+        restartPolicy: policies.includes(sp.compRestartPolicy) ? sp.compRestartPolicy : DEFAULTS.comprehensive.restartPolicy,
+        checkpointSegmentSize: clamp(sp.compCheckpointSegment, 2, 25, DEFAULTS.comprehensive.checkpointSegmentSize),
+        checkpointMinGroupSize: clamp(sp.compCheckpointMinGroup, 2, 50, DEFAULTS.comprehensive.checkpointMinGroupSize),
+        restartStepBack: clamp(sp.compRestartStepBack, 1, 15, 2),
+        maxGroupAttempts: compMax > 0 ? compMax : null,
+        srsRetireAt: clamp(sp.compSrsRetireAt, 1, 5, DEFAULTS.comprehensive.srsRetireAt),
+        relearnAfterMisses: compRelearn > 0 ? compRelearn : null
+      },
+      adaptiveReview: {
+        groupedReview,
+        spacedReview,
+        includeSRSPhase: revIncludeSRS,
+        baseGroupSize: revBase > 0 ? revBase : null,
+        cumulativeGrouping: sp.revCumulativeGrouping === true,
+        requirePerfectGroupPass: sp.revRequirePerfectPass !== false,
+        restartPolicy: policies.includes(sp.revRestartPolicy) ? sp.revRestartPolicy : DEFAULTS.adaptiveReview.restartPolicy,
+        restartStepBack: clamp(sp.revRestartStepBack, 1, 15, DEFAULTS.adaptiveReview.restartStepBack),
+        checkpointSegmentSize: clamp(sp.revCheckpointSegment, 2, 25, 5),
+        maxGroupAttempts: revMax > 0 ? revMax : null,
+        srsRetireAt: clamp(sp.revSrsRetireAt, 1, 5, DEFAULTS.adaptiveReview.srsRetireAt),
+        relearnAfterMisses: revRelearn > 0 ? revRelearn : null,
+        targetUniqueWords: target,
+        minimumUniqueWords: Math.max(5, target - 5),
+        maximumUniqueWords: target + 5,
+        weakOverdueTarget: clamp(sp.revWeakTarget, 0, 120, DEFAULTS.adaptiveReview.weakOverdueTarget),
+        developingTarget: clamp(sp.revDevelopingTarget, 0, 120, DEFAULTS.adaptiveReview.developingTarget),
+        masteredTarget: clamp(sp.revMasteredTarget, 0, 120, DEFAULTS.adaptiveReview.masteredTarget),
+        flippedShare: clamp(sp.revFlippedPercent, 0, 100, Math.round(DEFAULTS.adaptiveReview.flippedShare * 100)) / 100,
+        maxConsecutiveSelections: clamp(sp.revMaxConsecutive, 1, 10, DEFAULTS.adaptiveReview.maxConsecutiveSelections),
+        adaptive: { enabled: sp.revAdaptiveQuotas !== false }
+      },
+      directions: {
+        comprehensive: dirOf(sp.compDirection),
+        review: dirOf(sp.revDirection)
+      }
+    };
+  }
+
+  function configFor(plan) { return validate(merge(merge(DEFAULTS, (plan && plan.config) || {}), userOverrides())); }
   function planById(id) { return PLANS.find(plan => plan.id === id) || null; }
 
   /* ======================================================================

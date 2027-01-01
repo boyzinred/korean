@@ -11,6 +11,7 @@ import { applySettings } from "./settings";
 import { watchAnswerSounds } from "./sounds";
 import { tidyMenus } from "./menu-advanced";
 import { wireQuizGears } from "./quiz-prefs";
+import { wireQuizTimers } from "./quiz-timer";
 import { enhanceSelects } from "./select";
 import { SiteNav } from "./site-nav";
 import { mountGenericBanks, mountWordBank } from "./wordbank";
@@ -65,6 +66,7 @@ function enhance() {
   /* First, so the pieces below find the menus' controls where they end up. */
   tidyMenus();
   wireQuizGears();
+  wireQuizTimers();
   enhanceQuizzes();
   wireExportMenus();
   wireHolds();

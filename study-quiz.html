@@ -1865,7 +1865,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   <script src="./shared-vocab/answer-check.js?v=1.2.0"></script>
   <script src="./shared-vocab/study-memory.js?v=1.0.0"></script>
   <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
-  <script src="./shared-vocab/study-plan.js?v=3.6.0"></script>
+  <script src="./shared-vocab/study-plan.js?v=3.7.0"></script>
   <script src="./shared-vocab/study-plan-store.js?v=3.1.0"></script>
   <script>
   (() => {
@@ -2473,7 +2473,10 @@ html.has-quiz-popout .utility-controls { display: none; }
       if (!now.group || policy === "finish-attempt") return "";
       if (lenientGroups(settings)) return "";
       let from = 1;
-      if (policy === "checkpoint" && now.group.size >= (Number(settings.checkpointMinGroupSize) || 21)) {
+      if (policy === "step-back") {
+        const back = Number(settings.restartStepBack);
+        from = Math.max(1, now.group.position - (Number.isFinite(back) ? Math.max(0, back) : 4));
+      } else if (policy === "checkpoint" && now.group.size >= (Number(settings.checkpointMinGroupSize) || 21)) {
         const segment = Math.max(1, Number(settings.checkpointSegmentSize) || 10);
         from = Math.floor((now.group.position - 1) / segment) * segment + 1;
       }

@@ -217,6 +217,9 @@ export function QuizSettingsPanel() {
       <PanelRow title="Korean typing helper">
         <Switch checked={settings.typingHelper} label="Korean typing helper" onChange={(v) => update({ typingHelper: v })} />
       </PanelRow>
+      <PanelRow note="Auto-pauses when idle" title="Live quiz timer">
+        <Switch checked={settings.showQuizTimer} label="Live quiz timer" onChange={(v) => update({ showQuizTimer: v })} />
+      </PanelRow>
       <div className="grid gap-2 border-border border-t pt-3">
         <p className="font-medium text-foreground text-sm">Quiz colors</p>
         <QuizColorChoice compact settings={settings} update={update} />

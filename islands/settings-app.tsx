@@ -2,7 +2,16 @@ import { Volume2, VolumeX } from "lucide-react";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import SwitchButton from "@/components/kokonutui/switch-button";
 import { cn } from "@/lib/utils";
-import { DEFAULT_SETTINGS, resetSettings, useSettings } from "./settings";
+import {
+  DEFAULT_SETTINGS,
+  DEFAULT_STUDY_PLAN_PREFS,
+  type DirectionMode,
+  resetSettings,
+  type RestartPolicy,
+  type ReviewMode,
+  type StudyPlanPrefs,
+  useSettings,
+} from "./settings";
 import { QuizColorChoice, QuizColorPreview, SoundChoice } from "./quiz-prefs";
 import { playAnswerSound } from "./sounds";
 
@@ -36,6 +45,105 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (nex
 
 const SMALL_BUTTON =
   "inline-flex h-9 items-center rounded-md border border-border bg-background px-3 font-medium text-foreground text-sm transition-[background-color,transform] duration-150 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring active:scale-[.97] disabled:pointer-events-none disabled:opacity-50";
+
+function NumberInput({
+  value,
+  min,
+  max,
+  step = 1,
+  suffix,
+  label,
+  onChange,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  suffix?: string;
+  label: string;
+  onChange: (next: number) => void;
+}) {
+  return (
+    <div className="flex shrink-0 items-center gap-2">
+      <input
+        aria-label={label}
+        className="h-9 w-20 rounded-md border border-border bg-background px-2.5 text-right text-foreground text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        max={max}
+        min={min}
+        onChange={(e) => {
+          const n = Math.round(Number(e.target.value));
+          if (Number.isFinite(n)) onChange(Math.min(max, Math.max(min, n)));
+        }}
+        step={step}
+        type="number"
+        value={value}
+      />
+      {suffix ? <span className="text-muted-foreground text-xs">{suffix}</span> : null}
+    </div>
+  );
+}
+
+function Segmented<T extends string | number>({
+  options,
+  value,
+  label,
+  onChange,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  label: string;
+  onChange: (next: T) => void;
+}) {
+  return (
+    <div aria-label={label} className="mt-3 flex flex-wrap gap-2" role="radiogroup">
+      {options.map((opt) => {
+        const on = opt.value === value;
+        return (
+          <button
+            aria-checked={on}
+            className={cn(
+              "rounded-md border px-3 py-1.5 text-sm transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              on ? "border-fill bg-muted font-medium text-foreground" : "border-border text-muted-foreground hover:bg-muted"
+            )}
+            key={String(opt.value)}
+            onClick={() => onChange(opt.value)}
+            role="radio"
+            type="button"
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const RESTART_OPTIONS: { value: RestartPolicy; label: string }[] = [
+  { value: "checkpoint", label: "Checkpoint" },
+  { value: "step-back", label: "Step back" },
+  { value: "immediate", label: "Restart group" },
+  { value: "finish-attempt", label: "Finish attempt" },
+];
+
+const REVIEW_MODE_OPTIONS: { value: ReviewMode; label: string }[] = [
+  { value: "grouped-srs", label: "Pass + Spaced" },
+  { value: "grouped-only", label: "Pass only" },
+  { value: "spaced-only", label: "Spaced only" },
+  { value: "single-pass", label: "Single pass" },
+];
+
+const DIRECTION_OPTIONS: { value: DirectionMode; label: string }[] = [
+  { value: "en>ko", label: "English → 한국어" },
+  { value: "ko>en", label: "한국어 → English" },
+];
+
+const IDLE_OPTIONS: { value: number; label: string }[] = [
+  { value: 30, label: "30 s" },
+  { value: 60, label: "1 min" },
+  { value: 120, label: "2 min" },
+  { value: 180, label: "3 min" },
+  { value: 300, label: "5 min" },
+];
 
 function Row({ title, note, control, children }: { title: string; note?: ReactNode; control?: ReactNode; children?: ReactNode }) {
   return (
@@ -93,6 +201,11 @@ export function SettingsApp() {
   const volumeId = useId();
   const [layoutReset, setLayoutReset] = useState(false);
   const percent = Math.round(settings.soundVolume * 100);
+  const sp = settings.studyPlan;
+  const updatePlan = (patch: Partial<StudyPlanPrefs>) => update({ studyPlan: { ...sp, ...patch } });
+  const planIsDefault = JSON.stringify(sp) === JSON.stringify(DEFAULT_STUDY_PLAN_PREFS);
+  const revHasPass = sp.revMode === "grouped-srs" || sp.revMode === "grouped-only";
+  const revHasSrs = sp.revMode === "grouped-srs" || sp.revMode === "spaced-only";
 
   return (
     <div className="mx-auto grid max-w-[760px] gap-8">
@@ -137,6 +250,476 @@ export function SettingsApp() {
             </label>
           ) : null}
         </Row>
+        <Row
+          control={<Toggle checked={settings.showQuizTimer} label="Live quiz timer" onChange={(v) => update({ showQuizTimer: v })} />}
+          note="Shows active working time while you take a quiz and pauses automatically when you step away or switch tabs."
+          title="Live quiz timer"
+        >
+          {settings.showQuizTimer ? (
+            <div className="mt-3">
+              <p className="text-muted-foreground text-xs">Auto-pause after inactivity</p>
+              <Segmented
+                label="Auto-pause after inactivity"
+                onChange={(v) => update({ timerIdleSeconds: v })}
+                options={IDLE_OPTIONS}
+                value={settings.timerIdleSeconds}
+              />
+            </div>
+          ) : null}
+        </Row>
+      </Section>
+
+      <Section title="Today's Tasks · Comprehensive Quiz">
+        <Row
+          note="Ordered build-up teaches the unit in groups; Spaced Part 2 shuffles every word afterwards to test recall without positional cues. Applies to new quiz runs."
+          title="Algorithm"
+        >
+          <Segmented
+            label="Comprehensive Quiz algorithm"
+            onChange={(v) => updatePlan({ compIncludeSRS: v === "ordered-srs" })}
+            options={[
+              { value: "ordered-srs", label: "Ordered + Spaced" },
+              { value: "ordered-only", label: "Ordered only" },
+            ]}
+            value={sp.compIncludeSRS ? "ordered-srs" : "ordered-only"}
+          />
+        </Row>
+        <Row note="Only English → 한국어 (production) answers can raise a word's star." title="Question direction">
+          <Segmented
+            label="Comprehensive Quiz direction"
+            onChange={(v) => updatePlan({ compDirection: v })}
+            options={DIRECTION_OPTIONS}
+            value={sp.compDirection}
+          />
+        </Row>
+        <Row
+          control={
+            <NumberInput
+              label="Starting group size"
+              max={50}
+              min={2}
+              onChange={(v) => updatePlan({ compBaseGroupSize: v })}
+              suffix="words"
+              value={sp.compBaseGroupSize}
+            />
+          }
+          note="How many words each initial group starts with in Part 1 (default 5)."
+          title="Starting group size"
+        />
+        <Row
+          control={
+            <Toggle
+              checked={sp.compCumulativeGrouping}
+              label="Cumulative grouping"
+              onChange={(v) => updatePlan({ compCumulativeGrouping: v })}
+            />
+          }
+          note="Merge passed groups into larger ones (e.g. 1–5, 6–10, 1–10, …, whole unit). Off, each group is practised separately."
+          title="Cumulative grouping"
+        />
+        <Row
+          control={
+            <Toggle
+              checked={sp.compPreserveOrder}
+              label="Keep book order in Part 1"
+              onChange={(v) => updatePlan({ compPreserveOrder: v })}
+            />
+          }
+          note="Present Part 1 words in the workbook's order. Off, each group shuffles."
+          title="Keep book order in Part 1"
+        />
+        <Row
+          control={
+            <Toggle
+              checked={sp.compRequirePerfectPass}
+              label="Require perfect group pass"
+              onChange={(v) => updatePlan({ compRequirePerfectPass: v })}
+            />
+          }
+          note="A group only advances once every word in it goes right cleanly. Off, you move through even after a miss."
+          title="Require perfect group pass"
+        />
+        {sp.compRequirePerfectPass ? (
+          <>
+            <Row
+              note="What happens when you miss a word inside a Part 1 group."
+              title="On a miss in Part 1"
+            >
+              <Segmented
+                label="Comprehensive Quiz miss policy"
+                onChange={(v) => updatePlan({ compRestartPolicy: v })}
+                options={RESTART_OPTIONS}
+                value={sp.compRestartPolicy}
+              />
+            </Row>
+            {sp.compRestartPolicy === "checkpoint" ? (
+              <>
+                <Row
+                  control={
+                    <NumberInput
+                      label="Checkpoint stretch size"
+                      max={25}
+                      min={2}
+                      onChange={(v) => updatePlan({ compCheckpointSegment: v })}
+                      suffix="words"
+                      value={sp.compCheckpointSegment}
+                    />
+                  }
+                  note="A miss sends you back to the start of the current stretch (default 5)."
+                  title="Checkpoint size"
+                />
+                <Row
+                  control={
+                    <NumberInput
+                      label="Minimum group size for checkpoints"
+                      max={50}
+                      min={2}
+                      onChange={(v) => updatePlan({ compCheckpointMinGroup: v })}
+                      suffix="words"
+                      value={sp.compCheckpointMinGroup}
+                    />
+                  }
+                  note="Groups smaller than this restart from word 1 (default 6)."
+                  title="Minimum group for checkpoints"
+                />
+              </>
+            ) : null}
+            {sp.compRestartPolicy === "step-back" ? (
+              <Row
+                control={
+                  <NumberInput
+                    label="Step back words"
+                    max={15}
+                    min={1}
+                    onChange={(v) => updatePlan({ compRestartStepBack: v })}
+                    suffix="words"
+                    value={sp.compRestartStepBack}
+                  />
+                }
+                note="How many words to step back after a miss."
+                title="Step back distance"
+              />
+            ) : null}
+            <Row
+              control={
+                <NumberInput
+                  label="Auto-pass after failed attempts"
+                  max={20}
+                  min={0}
+                  onChange={(v) => updatePlan({ compMaxGroupAttempts: v })}
+                  suffix="0 = off"
+                  value={sp.compMaxGroupAttempts}
+                />
+              }
+              note="Safeguard: automatically advance a group after this many failed attempts."
+              title="Max attempts per group"
+            />
+          </>
+        ) : null}
+        {sp.compIncludeSRS ? (
+          <>
+            <Row
+              control={
+                <NumberInput
+                  label="Right answers to retire in Part 2"
+                  max={5}
+                  min={1}
+                  onChange={(v) => updatePlan({ compSrsRetireAt: v })}
+                  suffix="rungs"
+                  value={sp.compSrsRetireAt}
+                />
+              }
+              note="How many spaced right answers a missed word needs to leave Part 2 (default 3)."
+              title="Part 2 retire rungs"
+            />
+            <Row
+              control={
+                <NumberInput
+                  label="Set aside for relearning after misses"
+                  max={10}
+                  min={0}
+                  onChange={(v) => updatePlan({ compRelearnAfterMisses: v })}
+                  suffix="0 = never"
+                  value={sp.compRelearnAfterMisses}
+                />
+              }
+              note="Let a stubborn word go and flag it for relearning after this many Part 2 misses (default 3)."
+              title="Relearn cutoff"
+            />
+          </>
+        ) : null}
+      </Section>
+
+      <Section title="Today's Tasks · Adaptive Review Quiz">
+        <Row
+          note="How the daily review runs over your selected words. Applies to new review runs."
+          title="Algorithm"
+        >
+          <Segmented
+            label="Adaptive Review algorithm"
+            onChange={(v) => updatePlan({ revMode: v })}
+            options={REVIEW_MODE_OPTIONS}
+            value={sp.revMode}
+          />
+        </Row>
+        <Row note="Base direction for review questions." title="Question direction">
+          <Segmented
+            label="Adaptive Review direction"
+            onChange={(v) => updatePlan({ revDirection: v })}
+            options={DIRECTION_OPTIONS}
+            value={sp.revDirection}
+          />
+        </Row>
+        <Row
+          control={
+            <NumberInput
+              label="Flipped question share"
+              max={100}
+              min={0}
+              onChange={(v) => updatePlan({ revFlippedPercent: v })}
+              step={5}
+              suffix="%"
+              value={sp.revFlippedPercent}
+            />
+          }
+          note="Share of review questions randomly flipped to the opposite direction (default 15%)."
+          title="Flipped questions"
+        />
+        <Row
+          control={
+            <NumberInput
+              label="Target words per review"
+              max={120}
+              min={10}
+              onChange={(v) => updatePlan({ revTargetWords: v })}
+              suffix="words"
+              value={sp.revTargetWords}
+            />
+          }
+          note="How many distinct words each review picks (default 55)."
+          title="Words per review"
+        >
+          <div className="mt-3 grid grid-cols-3 gap-3">
+            <label className="grid gap-1 text-muted-foreground text-xs">
+              <span>Weak / overdue</span>
+              <input
+                className="h-9 rounded-md border border-border bg-background px-2.5 text-foreground text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                max={120}
+                min={0}
+                onChange={(e) => updatePlan({ revWeakTarget: Math.max(0, Math.min(120, Math.round(Number(e.target.value)) || 0)) })}
+                type="number"
+                value={sp.revWeakTarget}
+              />
+            </label>
+            <label className="grid gap-1 text-muted-foreground text-xs">
+              <span>Developing</span>
+              <input
+                className="h-9 rounded-md border border-border bg-background px-2.5 text-foreground text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                max={120}
+                min={0}
+                onChange={(e) => updatePlan({ revDevelopingTarget: Math.max(0, Math.min(120, Math.round(Number(e.target.value)) || 0)) })}
+                type="number"
+                value={sp.revDevelopingTarget}
+              />
+            </label>
+            <label className="grid gap-1 text-muted-foreground text-xs">
+              <span>Mastered</span>
+              <input
+                className="h-9 rounded-md border border-border bg-background px-2.5 text-foreground text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                max={120}
+                min={0}
+                onChange={(e) => updatePlan({ revMasteredTarget: Math.max(0, Math.min(120, Math.round(Number(e.target.value)) || 0)) })}
+                type="number"
+                value={sp.revMasteredTarget}
+              />
+            </label>
+          </div>
+        </Row>
+        <Row
+          control={
+            <Toggle
+              checked={sp.revAdaptiveQuotas}
+              label="Adaptive tier quotas"
+              onChange={(v) => updatePlan({ revAdaptiveQuotas: v })}
+            />
+          }
+          note="Lean toward older words after a strong review and toward weaker ones after a rough review."
+          title="Adaptive tier quotas"
+        />
+        <Row
+          control={
+            <NumberInput
+              label="Max consecutive reviews"
+              max={10}
+              min={1}
+              onChange={(v) => updatePlan({ revMaxConsecutive: v })}
+              suffix="in a row"
+              value={sp.revMaxConsecutive}
+            />
+          }
+          note="A word picked this many reviews running sits the next one out (default 3)."
+          title="Cooldown after repeated picks"
+        />
+        {revHasPass ? (
+          <>
+            <Row
+              control={
+                <NumberInput
+                  label="Review Part 1 group size"
+                  max={50}
+                  min={0}
+                  onChange={(v) => updatePlan({ revBaseGroupSize: v })}
+                  suffix="0 = all"
+                  value={sp.revBaseGroupSize}
+                />
+              }
+              note="0 runs one straight pass through the whole review; set a number to split Part 1 into groups."
+              title="Part 1 group size"
+            />
+            {sp.revBaseGroupSize > 0 ? (
+              <Row
+                control={
+                  <Toggle
+                    checked={sp.revCumulativeGrouping}
+                    label="Cumulative grouping in review"
+                    onChange={(v) => updatePlan({ revCumulativeGrouping: v })}
+                  />
+                }
+                note="Merge review groups cumulatively like the Comprehensive Quiz."
+                title="Cumulative grouping"
+              />
+            ) : null}
+            <Row
+              control={
+                <Toggle
+                  checked={sp.revRequirePerfectPass}
+                  label="Require perfect pass in review"
+                  onChange={(v) => updatePlan({ revRequirePerfectPass: v })}
+                />
+              }
+              note="Off, misses don't rewind Part 1."
+              title="Require perfect Part 1 pass"
+            />
+            {sp.revRequirePerfectPass ? (
+              <>
+                <Row note="What happens on a miss during Part 1 of the review." title="On a miss in Part 1">
+                  <Segmented
+                    label="Adaptive Review miss policy"
+                    onChange={(v) => updatePlan({ revRestartPolicy: v })}
+                    options={RESTART_OPTIONS}
+                    value={sp.revRestartPolicy}
+                  />
+                </Row>
+                {sp.revRestartPolicy === "step-back" ? (
+                  <Row
+                    control={
+                      <NumberInput
+                        label="Review step back words"
+                        max={15}
+                        min={1}
+                        onChange={(v) => updatePlan({ revRestartStepBack: v })}
+                        suffix="words"
+                        value={sp.revRestartStepBack}
+                      />
+                    }
+                    note="How many words to step back on a miss (default 2)."
+                    title="Step back distance"
+                  />
+                ) : null}
+                {sp.revRestartPolicy === "checkpoint" ? (
+                  <Row
+                    control={
+                      <NumberInput
+                        label="Review checkpoint size"
+                        max={25}
+                        min={2}
+                        onChange={(v) => updatePlan({ revCheckpointSegment: v })}
+                        suffix="words"
+                        value={sp.revCheckpointSegment}
+                      />
+                    }
+                    note="Stretch size for checkpoints (default 5)."
+                    title="Checkpoint size"
+                  />
+                ) : null}
+                <Row
+                  control={
+                    <NumberInput
+                      label="Max attempts in review Part 1"
+                      max={20}
+                      min={0}
+                      onChange={(v) => updatePlan({ revMaxGroupAttempts: v })}
+                      suffix="0 = off"
+                      value={sp.revMaxGroupAttempts}
+                    />
+                  }
+                  note="Auto-advance Part 1 after this many misses/restarts."
+                  title="Max attempts"
+                />
+              </>
+            ) : null}
+          </>
+        ) : null}
+        {revHasSrs ? (
+          <>
+            <Row
+              control={
+                <NumberInput
+                  label="Right answers to retire in review spaced part"
+                  max={5}
+                  min={1}
+                  onChange={(v) => updatePlan({ revSrsRetireAt: v })}
+                  suffix="rungs"
+                  value={sp.revSrsRetireAt}
+                />
+              }
+              note="Right answers needed for a word to leave the spaced part (default 1)."
+              title="Spaced retire rungs"
+            />
+            <Row
+              control={
+                <NumberInput
+                  label="Review relearn cutoff"
+                  max={10}
+                  min={0}
+                  onChange={(v) => updatePlan({ revRelearnAfterMisses: v })}
+                  suffix="0 = never"
+                  value={sp.revRelearnAfterMisses}
+                />
+              }
+              note="Set a word aside for relearning after this many misses in the spaced part (default 0)."
+              title="Relearn cutoff"
+            />
+          </>
+        ) : null}
+      </Section>
+
+      <Section title="Today's Tasks · Schedule">
+        <Row
+          control={
+            <Toggle
+              checked={sp.allowMultipleStudyDays}
+              label="Allow multiple study days per day"
+              onChange={(v) => updatePlan({ allowMultipleStudyDays: v })}
+            />
+          }
+          note="Automatically open the next study day as soon as today's quizzes finish, without waiting for tomorrow."
+          title="Auto-advance to next study day"
+        />
+        <Row
+          control={
+            <button
+              className={SMALL_BUTTON}
+              disabled={planIsDefault}
+              onClick={() => update({ studyPlan: { ...DEFAULT_STUDY_PLAN_PREFS } })}
+              type="button"
+            >
+              Reset
+            </button>
+          }
+          note="Restore all Comprehensive Quiz, Adaptive Review, and Schedule options to their defaults."
+          title="Today's Tasks defaults"
+        />
       </Section>
 
       <Section title="Quiz colors">
