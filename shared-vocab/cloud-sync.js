@@ -136,10 +136,13 @@
     return Boolean(savedToken());
   }
 
-  function isAdmin() {
+  function userEmail() {
     const tok = savedToken();
-    const email = tok && tok.user && tok.user.email ? String(tok.user.email).toLowerCase() : "";
-    return email === ADMIN_EMAIL;
+    return tok && tok.user && tok.user.email ? String(tok.user.email).toLowerCase() : "";
+  }
+
+  function isAdmin() {
+    return userEmail() === ADMIN_EMAIL;
   }
 
   /* Clear all per-account progress and sync state from this browser so
@@ -498,7 +501,7 @@
 
   window.KoreanCloud = {
     configured, signIn, signOut, syncNow, session, client, hasSavedSession, privateAccess,
-    isAdmin, resetAccount,
+    isAdmin, userEmail, resetAccount,
     status: () => status
   };
 

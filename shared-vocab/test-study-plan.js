@@ -1087,6 +1087,25 @@ test("the unit cache keeps each unit's word ids", () => {
   assert.deepStrictEqual(StudyPlanStore.cachedUnits("plan", storage)[0].ids, ["a", "b"]);
 });
 
+test("Rio's profile uses a fresh Grammar Practice store without affecting Admin or vocab", () => {
+  const prevWindow = global.window;
+  const storage = memoryStorage();
+  try {
+    global.window = { KoreanCloud: { userEmail: () => "me@example.com" } };
+    assert.strictEqual(StudyPlanStore.keyOf("topik-i-guide-grammar-r3", storage), "korean.studyPlan:topik-i-guide-grammar-r4:v1");
+    assert.strictEqual(StudyPlanStore.keyOf("topik-i-guide-vocab", storage), "korean.studyPlan:topik-i-guide-vocab:v1");
+    StudyPlanStore.restartToday("topik-i-guide-vocab", "topik-i-guide-grammar-r3", storage);
+    assert(/^korean\.studyPlan:topik-i-guide-grammar-r4:[^:]+:v1$/.test(StudyPlanStore.keyOf("topik-i-guide-grammar-r3", storage)));
+
+    const adminStorage = memoryStorage();
+    global.window = { KoreanCloud: { userEmail: () => "admin@example.com" } };
+    assert.strictEqual(StudyPlanStore.keyOf("topik-i-guide-grammar-r3", adminStorage), "korean.studyPlan:topik-i-guide-grammar-r3:v1");
+  } finally {
+    if (prevWindow === undefined) delete global.window;
+    else global.window = prevWindow;
+  }
+});
+
 test("SpacedSession: a restored session continues identically", () => {
   const items = ids(12).map((id, i) => ({ id, item: id, box: i % 3 }));
   const original = SpacedSession.create({ items, retireAt: 3 });

@@ -55,19 +55,32 @@
   // One synced pointer switches both tracks together. Old devices can finish
   // syncing their previous runs without merging them into the new progress.
   const RESTART_KEY = PREFIX + "today-restart:v1";
+  // Per-account store resets: moves a single profile onto a fresh plan store
+  // across every synced device without touching other profiles or tracks.
+  const PROFILE_STORE_OVERRIDES = {
+    "me@example.com": { "topik-i-guide-grammar-r3": "topik-i-guide-grammar-r4" }
+  };
+  function resolvePlanId(planId) {
+    const email = typeof window !== "undefined" && window.KoreanCloud && typeof window.KoreanCloud.userEmail === "function"
+      ? window.KoreanCloud.userEmail()
+      : "";
+    const map = email ? PROFILE_STORE_OVERRIDES[email] : null;
+    return (map && map[planId]) || planId;
+  }
   function keyOf(planId, storage) {
+    const resolved = resolvePlanId(planId);
     let current;
     try { current = JSON.parse((storage || localStorage).getItem(RESTART_KEY) || "{}").current; }
     catch (_) { /* No saved restart. */ }
-    const suffix = current?.plans?.includes(planId) ? ":" + current.id : "";
-    return PREFIX + planId + suffix + ":v1";
+    const suffix = current?.plans?.includes(resolved) ? ":" + current.id : "";
+    return PREFIX + resolved + suffix + ":v1";
   }
 
   function restartToday(vocabId, grammarId, storage) {
     const store = storage || localStorage;
     const previous = JSON.parse(store.getItem(RESTART_KEY) || "{}").current;
     const current = {
-      plans: [vocabId, grammarId], id: token(), at: new Date().toISOString(),
+      plans: [resolvePlanId(vocabId), resolvePlanId(grammarId)], id: token(), at: new Date().toISOString(),
       n: Math.max(Date.now(), (Number(previous?.n) || 0) + 1)
     };
     store.setItem(RESTART_KEY, JSON.stringify({ current }));
