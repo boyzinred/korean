@@ -178,9 +178,8 @@
       allowMasteryDowngrades: true
     },
     /* Asked in English, answered in 한국어: a production answer, the only
-       kind the star rules let raise a star. A typed answer slower than
-       hesitantAfterMs starts out marked hesitant; the learner can unmark it. */
-    answer: { promptLang: "en", answerLang: "ko", hesitantAfterMs: 15000 },
+       kind the star rules let raise a star. */
+    answer: { promptLang: "en", answerLang: "ko" },
     /* A quiz kind asked the other way round, e.g.
        { review: { promptLang: "ko", answerLang: "en" } }. None by default. */
     directions: {}

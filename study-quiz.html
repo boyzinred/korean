@@ -1751,9 +1751,7 @@ html.has-quiz-popout .utility-controls { display: none; }
 .event-note.is-retry { background: var(--accent-soft); }
 .answer-buttons { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .next-row { gap: 10px; flex-wrap: wrap; }
-.hesitate[aria-pressed="true"] { color: var(--on-primary); background: var(--primary); --btn-bg: var(--primary); }
 .check-note { display: block; margin-top: 6px; font-size: .82rem; opacity: .8; }
-.hesitate-note { display: block; margin-top: 6px; font-size: .82rem; font-weight: 700; opacity: .8; }
 .task-notice {
   padding: 16px 18px;
   color: var(--foreground);
@@ -1845,7 +1843,6 @@ html.has-quiz-popout .utility-controls { display: none; }
               <div class="zone" id="zone"></div>
               <div class="feedback" id="feedback" aria-live="polite"></div>
               <div class="next-row">
-                <button class="btn secondary hesitate hidden" type="button" id="hesitate" aria-pressed="false">I hesitated (H)</button>
                 <button class="btn warning next hidden" type="button" id="next">Next word</button>
               </div>
             </div>
@@ -1868,7 +1865,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   <script src="./shared-vocab/answer-check.js?v=1.2.0"></script>
   <script src="./shared-vocab/study-memory.js?v=1.0.0"></script>
   <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
-  <script src="./shared-vocab/study-plan.js?v=3.5.0"></script>
+  <script src="./shared-vocab/study-plan.js?v=3.6.0"></script>
   <script src="./shared-vocab/study-plan-store.js?v=3.1.0"></script>
   <script>
   (() => {
@@ -2069,7 +2066,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       notice("<p>This quiz moved on in another tab or on another device, so this page has stopped saving rather than write over it.</p>"
         + '<p><button class="btn primary small" type="button" id="reloadTask">Pick up from there</button></p>');
       $("reloadTask").addEventListener("click", () => location.reload());
-      document.querySelectorAll("#zone input, #zone button, #next, #hesitate").forEach(node => { node.disabled = true; });
+      document.querySelectorAll("#zone input, #zone button, #next").forEach(node => { node.disabled = true; });
     }
 
     /* Another tab, or the sync bringing another device's answers down. */
@@ -2257,7 +2254,6 @@ html.has-quiz-popout .utility-controls { display: none; }
       $("feedback").className = "feedback";
       $("feedback").innerHTML = "";
       $("next").classList.add("hidden");
-      $("hesitate").classList.add("hidden");
       state.shownAt = Date.now();
     }
 
@@ -2413,19 +2409,8 @@ html.has-quiz-popout .utility-controls { display: none; }
         + (entry.usage ? '<br><small lang="ko">' + esc(entry.usage) + "</small>" : "");
     }
 
-    function setHesitant(on, auto) {
-      const button = $("hesitate");
-      state.result = on ? "w" : "s";
-      button.setAttribute("aria-pressed", on ? "true" : "false");
-      button.textContent = on ? "Hesitated ✓ (H)" : "I hesitated (H)";
-      const note = $("feedback").querySelector(".hesitate-note");
-      if (note) note.textContent = on
-        ? (auto ? "That took a while, so it counts as right but hesitant. Press H if you were sure." : "Counts as right but hesitant: it gets a little more practice.")
-        : "";
-    }
-
     /* how: "right", "wrong" or "unknown". Nothing is recorded until Next, so
-       the hesitation mark and Count as correct can still change it. */
+       Count as correct can still change it. */
     /* What the checker let go or caught, said under the feedback. */
     function checkNotes(how, notes) {
       if (!notes) return "";
@@ -2443,19 +2428,12 @@ html.has-quiz-popout .utility-controls { display: none; }
       state.ms = Date.now() - state.shownAt;
       ["answer", "check", "dontKnow"].forEach(id => { if ($(id)) $(id).disabled = true; });
       const feedback = $("feedback");
-      const hesitate = $("hesitate");
       if (how === "right") {
+        state.result = "s";
         feedback.className = "feedback good";
-        feedback.innerHTML = "<strong>맞아요!</strong>" + fullLine(entry) + checkNotes(how, notes) + '<span class="hesitate-note"></span>';
-        hesitate.classList.toggle("hidden", Boolean(state.retryId));
-        hesitate.disabled = false;
-        /* Only a typed answer's time says anything; writing and revealing
-           take as long as they take. A retry is practice: never hesitant. */
-        const slow = !state.retryId && state.mode === "typed" && config.answer.hesitantAfterMs && state.ms > config.answer.hesitantAfterMs;
-        setHesitant(Boolean(slow), true);
+        feedback.innerHTML = "<strong>맞아요!</strong>" + fullLine(entry) + checkNotes(how, notes);
       } else {
         state.result = "f";
-        hesitate.classList.add("hidden");
         feedback.className = "feedback bad";
         const typedMiss = how === "wrong";
         feedback.innerHTML = '<div class="feedback-head"><strong>' + (how === "unknown" ? (state.mode === "typed" ? "Here it is." : "Marked as missed.") : "아니에요.") + '</strong>'
@@ -2465,10 +2443,9 @@ html.has-quiz-popout .utility-controls { display: none; }
         const override = feedback.querySelector(".count-correct");
         if (override) override.addEventListener("click", () => {
           if (window.KoreanStudy) state.overridden = true;
+          state.result = "s";
           feedback.className = "feedback good";
-          feedback.innerHTML = "<strong>Counted as correct.</strong>" + fullLine(entry) + '<span class="hesitate-note"></span>';
-          hesitate.classList.toggle("hidden", Boolean(state.retryId));
-          setHesitant(false, false);
+          feedback.innerHTML = "<strong>Counted as correct.</strong>" + fullLine(entry);
           $("next").textContent = "Next word";
           $("next").focus({ preventScroll: true });
         });
@@ -2679,8 +2656,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         : run.scoreAt === "first" ? "each word's first answer, in Part 1"
         : "each word's one answer";
       const tiles = [
-        [outcome.strong.length, "Strong"],
-        [outcome.weak.length, "Hesitant"],
+        [outcome.strong.length + outcome.weak.length, "Strong"],
         [outcome.failed.length, "Missed"],
         /* One word is one question; repeats and restarts are practice. */
         [run.ids.length, "Questions"]
@@ -2690,7 +2666,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       let html = "<h4>" + esc(state.task.label) + " · " + esc(unitsLabel()) + " is done ✓</h4>"
         + "<p>Scored on " + measured + (run.answers > Object.keys(run.scored).length ? "; everything after it was practice" : "") + ". Completed " + esc(record.completedOn || "") + ".</p>"
         + '<div class="summary-grid">' + tiles.map(([n, label]) => '<div class="summary-tile"><strong>' + n + "</strong><small>" + label + "</small></div>").join("") + "</div>";
-      const line = part => part.strong.length + " strong · " + part.weak.length + " hesitant · " + part.failed.length + " missed of " + part.words;
+      const line = part => (part.strong.length + part.weak.length) + " strong · " + part.failed.length + " missed of " + part.words;
       if (outcome.byTier && Object.keys(outcome.byTier).length) {
         html += "<h4>By familiarity</h4>" + '<div class="unit-results">' + ReviewSelector.TIERS.map(tier => {
           const part = outcome.byTier[tier];
@@ -2715,7 +2691,6 @@ html.has-quiz-popout .utility-controls { display: none; }
       }
       if (outcome.relearn.length) html += "<h4>Set aside for relearning</h4><p>These kept slipping, so the quiz let them go rather than ask them forever. They stay flagged until a later quiz gets them right first time.</p>" + wordCards(outcome.relearn, true);
       if (outcome.failed.length) html += "<h4>" + (isReview() ? "Missed — these come back on a later day" : "Missed first time") + "</h4>" + wordCards(outcome.failed);
-      if (outcome.weak.length) html += "<h4>Right, but hesitant</h4>" + wordCards(outcome.weak);
 
       const list = starsState.list || [];
       if (list.length && starsState.state === "pending") {
@@ -2767,18 +2742,13 @@ html.has-quiz-popout .utility-controls { display: none; }
       button.click();
     }, true);
 
-    /* ---- keyboard: Enter moves on, H marks a hesitation ------------------- */
+    /* ---- keyboard: Enter moves on ----------------------------------------- */
     document.addEventListener("keydown", event => {
       if (!state.locked || state.conflict || $("live").classList.contains("hidden")) return;
       if (event.target && event.target.tagName === "BUTTON" && event.key === "Enter") return;
-      if (event.key === "Enter") { event.preventDefault(); next(); return; }
-      if ((event.key === "h" || event.key === "H" || event.key === "ㅗ") && !$("hesitate").classList.contains("hidden")) {
-        event.preventDefault();
-        setHesitant(state.result !== "w", false);
-      }
+      if (event.key === "Enter") { event.preventDefault(); next(); }
     });
     $("next").addEventListener("click", next);
-    $("hesitate").addEventListener("click", () => setHesitant(state.result !== "w", false));
 
     /* ---- starting -------------------------------------------------------------- */
     async function start() {
