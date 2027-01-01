@@ -131,7 +131,6 @@
         + '<span class="task-name">' + esc(name) + "</span>"
         + lines
         + '<span class="task-status">' + STATUS_TEXT[task.status] + (going ? " \u00b7 " + percent + "%" : "") + "</span>"
-        + (going && onHome ? '<span class="task-bar" role="progressbar" aria-label="' + esc(name) + ' progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + percent + '"><span style="width:' + percent + '%"></span></span>' : "")
         + "</div>"
         + '<a class="btn ' + (done ? "secondary" : "primary") + '" href="' + href + '" aria-label="' + esc(action + " " + name + ", " + label) + '">' + esc(action) + "</a>"
         + "</li>";
@@ -175,7 +174,6 @@
         + '<span class="task-unit">' + range + (task.to - task.from === 1 && first.label ? " \u00b7 " + esc(first.label) : "") + " \u00b7 " + plural((task.to - task.from) * 4, "grammar point", "grammar points") + "</span>"
         + '<span class="task-sub">' + (done && record.outcome ? Math.round((record.outcome.mean || 0) * 100) + "% score" + (record.outcome.within !== undefined ? " \u00b7 " + record.outcome.within + " of " + record.outcome.asked + " right within two tries" : "") : plural(asked || config.grammar.questions, "question", "questions") + " from the workbook, " + (threeTries ? "three tries each" : "one try each")) + "</span>"
         + '<span class="task-status">' + STATUS_TEXT[task.status] + (going ? " \u00b7 " + percent + "%" : "") + "</span>"
-        + (going && onHome ? '<span class="task-bar" role="progressbar" aria-label="' + name + ' progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + percent + '"><span style="width:' + percent + '%"></span></span>' : "")
         + "</div>"
         + '<a class="btn ' + (done ? "secondary" : "primary") + '" href="' + href + '" aria-label="' + esc(action + " " + name + ", " + range) + '">' + esc(action) + "</a>"
         + "</li>";

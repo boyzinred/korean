@@ -1706,13 +1706,25 @@ html.has-quiz-popout .utility-controls { display: none; }
 }
 .session-units strong { font-weight: 800; }
 .review-words { margin: 14px 0 0; }
-.review-words__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.review-words__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .review-words h5 { margin: 0; font-size: 1rem; font-weight: 800; }
-.review-words h6 { margin: 12px 0 6px; font-size: .82rem; font-weight: 800; opacity: .75; }
-.review-words__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: .9rem; }
-.review-words__list li { display: flex; flex-wrap: wrap; gap: 2px 8px; min-width: 0; overflow-wrap: anywhere; }
-.review-words .rw-ko { display: none; font-weight: 700; }
-.review-words.show-ko .rw-ko { display: inline; }
+.review-words h6 { margin: 14px 0 8px; font-size: .82rem; font-weight: 800; opacity: .75; }
+.review-words__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.review-words__list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+.review-words .rw-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; line-height: 1.3; }
+.review-words .rw-ko { font-size: 1rem; font-weight: 800; }
+.review-words .rw-ro { font-size: .78rem; font-weight: 600; opacity: .7; }
+.review-words .rw-en { font-size: .86rem; line-height: 1.35; opacity: .9; }
 .session-units span { opacity: .82; }
 .session-units .count { margin-left: auto; font-weight: 800; opacity: 1; }
 .phase-name { font-size: .86rem; font-weight: 800; }
@@ -2108,11 +2120,10 @@ html.has-quiz-popout .utility-controls { display: none; }
         state.pool.forEach(id => { const unit = state.unitOf[id]; byUnit[unit] = (byUnit[unit] || 0) + 1; });
         $("menuUnits").innerHTML = ReviewSelector.TIERS.map(tier => "<li><strong>" + esc(TIER_NAMES[tier]) + '</strong><span class="count">' + plural(counts[tier] || 0, "word", "words") + "</span></li>").join("")
           + "<li><strong>From</strong><span>" + state.units.filter(unit => byUnit[unit.id]).map(unit => "Unit " + unit.number + " (" + byUnit[unit.id] + ")").join(", ") + "</span></li>";
-        showReviewWords();
       } else {
-        $("menuWords").classList.add("hidden");
         $("menuUnits").innerHTML = state.units.map(unit => "<li><strong>Unit " + unit.number + "</strong><span>" + esc(unit.label) + '</span><span>new today</span><span class="count">' + plural(unit.ids.length, "word", "words") + "</span></li>").join("");
       }
+      showSessionWords();
       let saved = "";
       try { saved = localStorage.getItem(MODE_KEY) || ""; } catch (_) {}
       const preferred = (state.record && state.record.mode) || saved || "typed";
@@ -2120,10 +2131,8 @@ html.has-quiz-popout .utility-controls { display: none; }
       if (button) button.focus({ preventScroll: true });
     }
 
-    /* The review's words, by tier and then book order, before it starts:
-       the English you will be asked, with the 한국어 behind a toggle so the
-       list does not hand over the answers. */
-    function showReviewWords() {
+    /* Keep workbook order within each review tier or new unit. */
+    function showSessionWords() {
       const box = $("menuWords");
       const picks = (state.selection && state.selection.picks) || {};
       const order = new Map(state.collection.units.flatMap(unit => unit.ids).map((id, index) => [id, index]));
@@ -2136,19 +2145,14 @@ html.has-quiz-popout .utility-controls { display: none; }
       const row = id => {
         const entry = wordOf(id);
         if (!entry) return "";
-        return '<li><span class="rw-en">' + esc(entry.en) + '</span><span class="rw-ko" lang="ko">' + esc(entry.ko) + "</span></li>";
+        return '<li><span class="rw-top"><span class="rw-ko" lang="ko">' + esc(entry.ko) + "</span>"
+          + (entry.ro ? '<span class="rw-ro">' + esc(entry.ro) + "</span>" : "")
+          + '</span><span class="rw-en">' + esc(entry.en) + "</span></li>";
       };
-      box.innerHTML = '<div class="review-words__head"><h5>Words in this review</h5>'
-        + '<button class="btn secondary small" type="button" id="toggleKo" aria-pressed="false">Show 한국어</button></div>'
-        + groups.filter(group => group.ids.length).map(group => "<h6>" + esc(group.tier ? TIER_NAMES[group.tier] : "Other") + " · " + group.ids.length + "</h6>"
+      box.innerHTML = '<div class="review-words__head"><h5>Words in this ' + (isReview() ? "review" : "unit") + "</h5></div>"
+        + groups.filter(group => group.ids.length).map(group => (isReview() ? "<h6>" + esc(group.tier ? TIER_NAMES[group.tier] : "Other") + " · " + group.ids.length + "</h6>" : "")
           + '<ul class="review-words__list">' + group.ids.slice().sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0)).map(row).join("") + "</ul>").join("");
       box.classList.remove("hidden");
-      box.classList.remove("show-ko");
-      $("toggleKo").addEventListener("click", event => {
-        const on = box.classList.toggle("show-ko");
-        event.currentTarget.setAttribute("aria-pressed", on ? "true" : "false");
-        event.currentTarget.textContent = on ? "Hide 한국어" : "Show 한국어";
-      });
     }
 
     document.querySelectorAll("#menu .begin").forEach(button => {
