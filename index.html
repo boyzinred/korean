@@ -1150,6 +1150,7 @@ html[data-theme='dark'] {
 /* ---- Today's Tasks ---------------------------------------------------------
    The daily vocabulary quizzes (shared-vocab/study-plan.js), above the
    dashboard: one row per quiz on today's study day. */
+.today-tasks .task-item { cursor: pointer; }
 .today-tasks {
   display: grid;
   gap: 14px;
@@ -1542,6 +1543,15 @@ html[data-theme='dark'] {
     const MODE_LABELS = { typed: "typed", mc: "multiple choice", handwriting: "handwriting", order: "ordering" };
 
     const $ = id => document.getElementById(id);
+
+    $("todayPlans").addEventListener("click", event => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest("a, button, input, select, textarea, summary, [role='button']") || window.getSelection()?.toString()) return;
+      const quiz = event.target.closest(".task-item")?.querySelector("a.btn");
+      if (!quiz) return;
+      event.preventDefault();
+      quiz.click();
+    });
 
     /* ---- small helpers ---------------------------------------------------- */
     function load(key, fallback) {
