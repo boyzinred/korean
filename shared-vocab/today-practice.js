@@ -6,6 +6,8 @@
   const ro = text => esc(ReviewBanks.romanize(text));
   const host = $("todayTasks");
   const quiz = $("optionalQuiz");
+  const onHome = host.hasAttribute("data-href");
+  let requested = new URLSearchParams(location.search).get("practice");
   let collection, stars, context, active;
   const material = new Map();
   const title = { phrases:"Phrase translation", reading:"Reading comprehension" };
@@ -46,32 +48,39 @@
       draw();
     });
   }
+  function phraseSet(day, records) {
+    const unit = collection.units[day];
+    const compRecord = unit && records["d" + day + ":comprehensive:" + unit.id];
+    const known = DailyPractice.tested(records, day, collection.byId);
+    const items = records[key("phrases",day)]?.items || DailyPractice.phrases(known, day);
+    const ready = items.length >= 15 || (compRecord?.status === "done" && items.length > 0);
+    return { known, items, ready, compRecord };
+  }
+
   function render() {
     if (!collection || !context) return;
     const { day, repo, review, grammar } = context;
     const records = repo.tasks();
+    const today = phraseSet(day.index, records);
+    renderList(day, records, today);
+    if (onHome) return;
     const grammarRecords = Object.keys(StudyPlanStore.open(GrammarPilot.STORE).tasks()).map(GrammarDrill.parseTaskId);
     const comp = [], adaptive = [], phrases = [], reading = [];
     material.clear();
     const words = ids => ids.map(id => collection.byId.get(id)).filter(Boolean);
-    const readyDays = new Set();
     for (let i = 0; i <= day.index; i++) {
       const unit = collection.units[i];
-      const compRecord = unit && records["d" + i + ":comprehensive:" + unit.id];
+      const { known, items, ready, compRecord } = i === day.index ? today : phraseSet(i, records);
       const compWords = words(compRecord?.run?.ids || unit?.ids || []);
       if (compWords.length) comp.unshift(group(i, "Unit " + (i + 1), compWords.length + " words", () => table(compWords,true)));
       const task = day.tasks.find(t => t.algorithm === "review");
       const selection = records["d" + i + ":review"]?.selection || (i === day.index && task ? review(task) : null);
       const reviewWords = words(selection?.ids || []);
       if (reviewWords.length) adaptive.unshift(group(i, "Adaptive review", reviewWords.length + " words", () => table(reviewWords,true)));
-      const known = DailyPractice.tested(records, i, collection.byId);
       const phraseKey = key("phrases",i), readingKey = key("reading",i);
-      const items = records[phraseKey]?.items || DailyPractice.phrases(known, i);
       material.set(phraseKey, items);
-      const ready = items.length >= 15 || (compRecord?.status === "done" && items.length > 0);
       if (ready) {
         phrases.unshift(group(i, "Ordered", items.length + " phrases", () => table(items) + button("phrases", i, "Practise phrases")));
-        readyDays.add(i);
       }
       const grammarTask = grammarRecords.find(t => t?.day === i);
       const grammarDay = grammarTask?.from ?? (i === day.index ? grammar?.from : null) ?? Math.min(i,1);
@@ -93,17 +102,26 @@
     bank("phrase","Phrase Bank",phrases,"Your first set appears once you’ve answered enough words in the Comprehensive Quiz.");
     bank("reading","Reading Bank",reading);
     $("studyBanks").hidden = false;
+    if (requested === "reading" || (requested === "phrases" && today.ready)) {
+      show(requested, day.index);
+      requested = null;
+    }
+  }
+
+  function renderList(day, records, today) {
     $("optionalTasks").hidden = false;
     $("optionalList").innerHTML = Object.keys(title).map(mode => {
       const id = key(mode,day.index);
       const record = records[id];
       const done = record?.status === "done";
-      const ready = mode === "reading" || readyDays.has(day.index);
+      const ready = mode === "reading" || today.ready;
       const description = mode === "reading" ? "5 short texts · 10 questions" : ready ?
-        material.get(id).length + " phrases · Ordered repetition" : "Answer more words in the Comprehensive Quiz to unlock 15 phrases.";
+        today.items.length + " phrases · Ordered repetition" : "Answer more words in the Comprehensive Quiz to unlock 15 phrases.";
+      const label = done ? "Practise again" : record ? "Continue" : "Start";
+      const action = onHome ? '<a class="btn primary" href="./today-tasks.html?practice=' + mode + '">' + label + '</a>' : button(mode,day.index,label);
       return '<li class="task-item' + (done ? ' is-done' : '') + '"><span class="task-check">' + (done ? '✓' : '') +
         '</span><div><span class="task-name">' + title[mode] + '</span><span class="task-sub">' + description + '</span></div>' +
-        (ready ? button(mode,day.index,done ? "Practise again" : record ? "Continue" : "Start") : '<span class="task-status">Locked</span>') + '</li>';
+        (ready ? action : '<span class="task-status">Locked</span>') + '</li>';
     }).join("");
   }
 
@@ -198,7 +216,7 @@
       next.focus();
     }
   }
-  $("studyBanks").addEventListener("click", launch);
+  $("studyBanks")?.addEventListener("click", launch);
   $("optionalTasks").addEventListener("click", launch);
   function launch(event) {
     const trigger = event.target.closest("[data-practice]");

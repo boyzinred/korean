@@ -209,7 +209,7 @@
       } else if (day.index >= list.length) {
         html += '<p class="today-note">Every unit is learnt — from here each study day is just the review.</p>';
       }
-      if (!onHome) todaySection.dispatchEvent(new CustomEvent("study-day", {
+      todaySection.dispatchEvent(new CustomEvent("study-day", {
         detail: { day, plan, repo, grammar, review: task => reviewSelection(plan, task, repo, list, date) }
       }));
       html += runningLow(plan, day, list, grammarNow, date);
