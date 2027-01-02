@@ -7,7 +7,7 @@
   <script src="./shared-vocab/cloud-config.js?v=1.1.0"></script>
   <script src="./shared-vocab/cloud-sync.js?v=1.8.0"></script>
   <script src="./shared-vocab/study-log.js?v=1.1.0"></script>
-  <script src="./shared-vocab/bank-edits.js?v=2.1.0"></script>
+  <script src="./shared-vocab/bank-edits.js?v=2.2.0"></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1175,7 +1175,7 @@ html[data-theme='dark'] {
 .dashboard .dash-title { color: var(--surface-text); }
 </style>
   <link rel="stylesheet" href="./shared-vocab/today-tasks.css?v=1" />
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.2" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.3" />
 </head>
 <body id="top">
   <header class="site-header">
@@ -1721,7 +1721,7 @@ html[data-theme='dark'] {
     }
 
     async function loadBanks() {
-      if (!banksScript) banksScript = loadScript("./shared-vocab/review-banks.js?v=1.4.0");
+      if (!banksScript) banksScript = loadScript("./shared-vocab/review-banks.js?v=1.5.0");
       await banksScript;
       const configs = window.ReviewBanks.BANKS.filter(bank =>
         state.prefs.pages.includes(bank.id) && !state.banks.has(bank.id));

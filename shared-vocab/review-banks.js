@@ -26,7 +26,7 @@
     ReviewBanks.BANKS                     the banks, in the order the review lists them
     ReviewBanks.extract(html)             the marked code of a page, joined
     ReviewBanks.build(bank, html, opts)   -> { words, modes }
-        words  [{ id, ko, en, ro, usage, koAlts }]
+        words  [{ id, ko, en, ro, usage, example, koAlts }]
         modes  [{ id, label, groups: [{ id, label, ids }] }]
         opts.window    the object the marked code sees as `window`
         opts.Function  the Function constructor to run it with
@@ -57,11 +57,31 @@
     };
   }
 
+  // Keep the first example with its own translation, separate from usage notes.
+  function exampleFor(word) {
+    if (word.sentence) return [word.sentence, word.sentenceEn];
+    if (word.exKo) return [word.exKo, word.exEn];
+    const sense = word.senses?.find(s => s.ex?.length);
+    return word.ex || word.example || word.examples?.[0] || sense?.ex[0];
+  }
+
+  function feedbackNote(word, esc) {
+    const [ko, en] = exampleFor(word) || [];
+    const note = word.usage && word.usage !== ko ? "<br><small>" + esc(word.usage) + "</small>" : "";
+    if (!ko) return note;
+    return note + '<div class="vocab-example"><span class="example-label">Example</span>'
+      + '<span lang="ko">' + esc(ko) + '</span>'
+      + '<span lang="ko-Latn">' + esc(romanize(ko)) + '</span>'
+      + (en ? '<span lang="en">' + esc(en) + '</span>' : "")
+      + '</div>';
+  }
+
   const plain = word => ({
     id: word.id,
     ko: word.ko,
     en: word.en,
     usage: word.usage || "",
+    example: exampleFor(word),
     /* The part of speech, where the bank has one (shown above the word in
        the quizzes). */
     pos: word.pos || ""
@@ -119,7 +139,7 @@
       starKey: "koreanTueWedFamiliarity:v1",
       exports: STANDARD,
       shape: standard,
-      word: word => Object.assign(plain(word), { usage: word.sentence || "" })
+      word: plain
     },
     {
       id: "moon-korean",
@@ -128,7 +148,7 @@
       starKey: "koreanMoonKoreanFamiliarity:v1",
       exports: STANDARD,
       shape: standard,
-      word: word => Object.assign(plain(word), { usage: word.sentence || "" })
+      word: plain
     },
     {
       id: "moon",
@@ -308,5 +328,5 @@
   const cloud = typeof window !== "undefined" ? window.KoreanCloud : null;
   const VISIBLE = BANKS.filter(bank => (!bank.private || !cloud || cloud.privateAccess()) && (!bank.hidden || !inBrowser));
 
-  return { BANKS: VISIBLE, ALL: BANKS, extract, build, romanize };
+  return { BANKS: VISIBLE, ALL: BANKS, extract, build, romanize, feedbackNote };
 }));

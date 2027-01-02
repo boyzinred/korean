@@ -51,13 +51,23 @@
   const SPECS = {
     "tue-wed": {
       noun: "word",
-      fields: [ko, en, { key: "sentence", label: "Example sentence", lang: "ko" }],
-      reset: { sentence: "", shown: "", usage: "" }
+      fields: [ko, en,
+        { key: "sentence", label: "Example sentence", lang: "ko" },
+        { key: "sentenceEn", label: "Example translation", lang: "en" }],
+      reset: { sentence: "", sentenceEn: "", shown: "", usage: "" },
+      derive: (entry, changed) => {
+        if (changed.includes("sentence") && !changed.includes("sentenceEn")) entry.sentenceEn = "";
+      }
     },
     "moon-korean": {
       noun: "word",
-      fields: [ko, en, { key: "sentence", label: "Example sentence", lang: "ko" }],
-      reset: { sentence: "", shown: "", usage: "" }
+      fields: [ko, en,
+        { key: "sentence", label: "Example sentence", lang: "ko" },
+        { key: "sentenceEn", label: "Example translation", lang: "en" }],
+      reset: { sentence: "", sentenceEn: "", shown: "", usage: "" },
+      derive: (entry, changed) => {
+        if (changed.includes("sentence") && !changed.includes("sentenceEn")) entry.sentenceEn = "";
+      }
     },
     moon: {
       noun: "word",
