@@ -1753,14 +1753,14 @@ html.has-quiz-popout .utility-controls { display: none; }
               <div class="exercise-menu-grid">
                 <label>Repetition algorithm
                   <select class="menu-run">
-                    <option value="regular" selected>Random &mdash; a fixed number of times, shuffled</option>
+                    <option value="regular" selected>Regular — a fixed number of times</option>
                     <option value="ordered">Ordered &mdash; in order, five words at a time</option>
                     <option value="spaced">Spaced &mdash; until each word sticks</option>
                   </select>
                 </label>
+                <label class="exercise-option"><input type="checkbox" class="menu-shuffle" checked><span>Shuffle</span></label>
                 <label>Order of words
                   <select class="menu-order">
-                    <option value="shuffled" selected>Shuffled &mdash; random order</option>
                     <option value="forward">In order &mdash; first to last</option>
                     <option value="reverse">Reverse &mdash; last to first</option>
                   </select>
@@ -2599,7 +2599,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         groups: [...vEl.querySelectorAll(".vocab-group:checked")].map(input => input.value),
         stars: tickedStars(vEl),
         run: ["spaced", "ordered"].includes($v(".menu-run").value) ? $v(".menu-run").value : "regular",
-        order: ($v(".menu-order") && ["shuffled", "forward", "reverse"].includes($v(".menu-order").value)) ? $v(".menu-order").value : "shuffled",
+        order: $v(".menu-run").value === "regular" && $v(".menu-shuffle").checked ? "shuffled" : $v(".menu-order").value,
         repeat: $v(".menu-repeat").checked,
         mode: "typed",
         passes: Math.max(1, Math.min(5, Number($v(".menu-passes").value) || 1)),
@@ -2838,8 +2838,9 @@ html.has-quiz-popout .utility-controls { display: none; }
         control.closest("label").style.opacity = fixedLength ? ".45" : "";
       });
       const orderCtrl = $v(".menu-order");
+      $v(".menu-shuffle").closest("label").hidden = fixedLength;
       if (orderCtrl) {
-        orderCtrl.disabled = spaced;
+        orderCtrl.disabled = spaced || settings.order === "shuffled";
         orderCtrl.closest("label").style.opacity = spaced ? ".45" : "";
       }
       if (settings.run === "ordered") {
@@ -2859,7 +2860,7 @@ html.has-quiz-popout .utility-controls { display: none; }
           + "<li>Only an answer in 한국어 can raise a star. Length and the retry switch sit this one out.</li>"
           + "<li>Star changes are listed at the end, to confirm or reject.</li>"
           + "</ul>"
-        : "Every word is asked the same number of times, in a shuffled order. Stars follow the spaced run's rules — ★★ never missed, ★★★ clean on a later day, a miss takes a rung off, only an answer in 한국어 raises one — and are shown at the end to confirm or reject.";
+        : "Every word is asked the same number of times, in your chosen order. Stars follow the spaced run's rules — ★★ never missed, ★★★ clean on a later day, a miss takes a rung off, only an answer in 한국어 raises one — and are shown at the end to confirm or reject.";
     }
 
     function paintPoolNote() {
@@ -3069,7 +3070,6 @@ html.has-quiz-popout .utility-controls { display: none; }
       }
       if (settings.run === "ordered") {
         const orderedPool = settings.order === "reverse" ? pool.slice().reverse()
-          : settings.order === "shuffled" ? shuffled(pool)
           : pool;
         vocabState.ordered = window.OrderedSession.create({
           items: orderedPool.map(entry => ({ id: entry.id, item: entry }))

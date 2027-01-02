@@ -1811,14 +1811,14 @@ html.has-quiz-popout .utility-controls { display: none; }
               <div class="exercise-menu-grid">
                 <label>Repetition algorithm
                   <select class="menu-run">
-                    <option value="regular" selected>Random &mdash; a fixed number of times, shuffled</option>
+                    <option value="regular" selected>Regular — a fixed number of times</option>
                     <option value="ordered">Ordered &mdash; in order, five words at a time</option>
                     <option value="spaced">Spaced &mdash; until each word sticks</option>
                   </select>
                 </label>
+                <label class="exercise-option"><input type="checkbox" class="menu-shuffle" checked><span>Shuffle</span></label>
                 <label>Order of words
                   <select class="menu-order">
-                    <option value="shuffled" selected>Shuffled &mdash; random order</option>
                     <option value="forward">In order &mdash; first to last</option>
                     <option value="reverse">Reverse &mdash; last to first</option>
                   </select>
@@ -1977,10 +1977,11 @@ html.has-quiz-popout .utility-controls { display: none; }
               <div class="exercise-menu-grid">
                 <label>Repetition algorithm
                   <select class="menu-run">
-                    <option value="regular" selected>Random &mdash; shuffled</option>
+                    <option value="regular" selected>Regular — a fixed number of times</option>
                     <option value="ordered">Ordered &mdash; unit order</option>
                   </select>
                 </label>
+                <label class="exercise-option"><input type="checkbox" class="menu-shuffle" checked><span>Shuffle</span></label>
                 <label>Length
                   <select class="menu-length" data-ui-advanced>
                     <option value="0" selected>Every question once</option>
@@ -2912,7 +2913,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         groups: [...vEl.querySelectorAll(".vocab-group:checked")].map(input => input.value),
         stars: tickedStars(vEl),
         run: ["spaced", "ordered"].includes($v(".menu-run").value) ? $v(".menu-run").value : "regular",
-        order: ($v(".menu-order") && ["shuffled", "forward", "reverse"].includes($v(".menu-order").value)) ? $v(".menu-order").value : "shuffled",
+        order: $v(".menu-run").value === "regular" && $v(".menu-shuffle").checked ? "shuffled" : $v(".menu-order").value,
         repeat: $v(".menu-repeat").checked,
         mode: "typed",
         passes: Math.max(1, Math.min(5, Number($v(".menu-passes").value) || 1)),
@@ -3151,8 +3152,9 @@ html.has-quiz-popout .utility-controls { display: none; }
         control.closest("label").style.opacity = fixedLength ? ".45" : "";
       });
       const orderCtrl = $v(".menu-order");
+      $v(".menu-shuffle").closest("label").hidden = fixedLength;
       if (orderCtrl) {
-        orderCtrl.disabled = spaced;
+        orderCtrl.disabled = spaced || settings.order === "shuffled";
         orderCtrl.closest("label").style.opacity = spaced ? ".45" : "";
       }
       if (settings.run === "ordered") {
@@ -3172,7 +3174,7 @@ html.has-quiz-popout .utility-controls { display: none; }
           + "<li>Only an answer in 한국어 can raise a star. Length and the retry switch sit this one out.</li>"
           + "<li>Star changes are listed at the end, to confirm or reject.</li>"
           + "</ul>"
-        : "Every word is asked the same number of times, in a shuffled order. Stars follow the spaced run's rules — ★★ never missed, ★★★ clean on a later day, a miss takes a rung off, only an answer in 한국어 raises one — and are shown at the end to confirm or reject.";
+        : "Every word is asked the same number of times, in your chosen order. Stars follow the spaced run's rules — ★★ never missed, ★★★ clean on a later day, a miss takes a rung off, only an answer in 한국어 raises one — and are shown at the end to confirm or reject.";
     }
 
     function paintPoolNote() {
@@ -3382,7 +3384,6 @@ html.has-quiz-popout .utility-controls { display: none; }
       }
       if (settings.run === "ordered") {
         const orderedPool = settings.order === "reverse" ? pool.slice().reverse()
-          : settings.order === "shuffled" ? shuffled(pool)
           : pool;
         vocabState.ordered = window.OrderedSession.create({
           items: orderedPool.map(entry => ({ id: entry.id, item: entry }))
@@ -4289,6 +4290,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       return {
         kinds, groups, stars,
         translate: trInput ? trInput.value : "off",
+        shuffle: $q(".menu-shuffle").checked,
         run: ($q(".menu-run") && $q(".menu-run").value) || "regular",
         length: Number($q(".menu-length").value) || 0,
         repeat: $q(".menu-repeat").checked
@@ -4307,6 +4309,7 @@ html.has-quiz-popout .utility-controls { display: none; }
     }
     function paintPoolNote() {
       const settings = readSettings();
+      $q(".menu-shuffle").closest("label").hidden = settings.run !== "regular";
       const isTr = settings.translate === "easy" || settings.translate === "hard";
       const kindsField = document.getElementById("grammarKindGrid").closest("fieldset");
       if (kindsField) kindsField.classList.toggle("hidden", isTr);
@@ -4315,7 +4318,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       const asked = settings.length ? Math.min(settings.length, size) : size;
       note.textContent = (!isTr && !settings.kinds.length) ? "Tick at least one kind of question."
         : !settings.groups.length ? "Tick at least one grammar point."
-        : size ? plural(size, "question", "questions") + (isTr ? " generated on the fly (" + settings.translate + " translation)" : " in your selection") + (asked < size ? "; " + asked + " will be asked, picked at random." : ", each asked once.")
+        : size ? plural(size, "question", "questions") + (isTr ? " generated on the fly (" + settings.translate + " translation)" : " in your selection") + (asked < size ? "; " + asked + " will be asked." : ", each asked once.")
         : "Nothing in your selection at the ticked star levels.";
       $q(".begin").disabled = !size;
     }
@@ -4388,7 +4391,7 @@ html.has-quiz-popout .utility-controls { display: none; }
 
     function start() {
       const settings = readSettings();
-      let questions = settings.run === "ordered" ? pool(settings) : shuffled(pool(settings));
+      let questions = settings.run === "ordered" || !settings.shuffle ? pool(settings) : shuffled(pool(settings));
       if (!questions.length) { paintPoolNote(); return; }
       if (settings.length) questions = questions.slice(0, settings.length);
       state = {

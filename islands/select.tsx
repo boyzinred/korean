@@ -309,8 +309,15 @@ export function enhanceSelects(root: ParentNode = document) {
     entries.forEach((entry) => {
       const select = entry.target as HTMLSelectElement;
       if (select.offsetWidth > 0 && eligible(select)) {
-        sizes.unobserve(select);
-        enhance(select);
+        // A newly visible field can resize the other fields in its menu.
+        // Replace it outside the observer's layout pass.
+        requestAnimationFrame(() => {
+          if (!select.isConnected || !eligible(select)) return;
+          if (select.offsetWidth > 0) {
+            sizes.unobserve(select);
+            enhance(select);
+          }
+        });
       }
     });
   });

@@ -209,8 +209,9 @@
       } else if (day.index >= list.length) {
         html += '<p class="today-note">Every unit is learnt — from here each study day is just the review.</p>';
       }
-      if (grammarNow) html += '<div class="today-note">Review lessons · ' + GrammarPilot.units.map((unit, i) =>
-        '<a class="lesson-link" href="./grammar-quiz.html?day=' + (i + 1) + '">Day ' + (i + 1) + ' · ' + esc(unit.name) + '</a>').join(' &nbsp; / &nbsp; ') + '</div>';
+      if (!onHome) todaySection.dispatchEvent(new CustomEvent("study-day", {
+        detail: { day, plan, repo, grammar, review: task => reviewSelection(plan, task, repo, list, date) }
+      }));
       html += runningLow(plan, day, list, grammarNow, date);
       return html + "</div>";
     }

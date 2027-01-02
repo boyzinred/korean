@@ -168,6 +168,13 @@ function buildAdvanced(menu: HTMLElement) {
     });
   };
   moveGridSelect('select.menu-run, select[id^="menu-mode-"]', "Repetition algorithm", "ui-repetition");
+  const shuffle = menu.querySelector<HTMLInputElement>("input.menu-shuffle")?.closest("label");
+  if (shuffle) {
+    const grid = document.createElement("div");
+    grid.className = "group-grid";
+    grid.append(shuffle);
+    body.querySelector(".ui-repetition")?.append(grid);
+  }
   moveGridSelect('select.menu-order, select[id^="menu-order-"]', "Order of words", "ui-word-order");
   moveGridSelect('select.menu-passes, select.menu-length[data-ui-advanced], select[id^="menu-multiplier-"]', "Length", "ui-length-field");
 
@@ -311,9 +318,14 @@ function syncRomanization(menu: HTMLElement) {
 /* Order of words applies only to Regular and Ordered repetition. */
 function syncWordOrder(menu: HTMLElement) {
   const set = menu.querySelector<HTMLElement>(".ui-word-order");
-  if (!set) return;
   const run = menu.querySelector<HTMLSelectElement>('select.menu-run, select[id^="menu-mode-"]');
-  const hide = Boolean(run && run.value !== "regular" && run.value !== "ordered");
+  const shuffle = menu.querySelector<HTMLInputElement>("input.menu-shuffle");
+  if (shuffle && run) {
+    const label = shuffle.closest(".group-grid") as HTMLElement | null;
+    if (label && label.hidden !== (run.value !== "regular")) label.hidden = run.value !== "regular";
+  }
+  if (!set) return;
+  const hide = Boolean(run && (run.value === "spaced" || (run.value === "regular" && shuffle?.checked)));
   if (set.hidden !== hide) set.hidden = hide;
 }
 
@@ -472,17 +484,6 @@ export function tidyMenus(root: ParentNode = document) {
       buildStart(menu);
       syncSettings(menu);
       menu.addEventListener("change", settingChanged);
-      const runSelect = menu.querySelector<HTMLSelectElement>('select.menu-run, select[id^="menu-mode-"]');
-      const orderSelect = menu.querySelector<HTMLSelectElement>('select.menu-order, select[id^="menu-order-"]');
-      if (runSelect && orderSelect) {
-        runSelect.addEventListener("change", () => {
-          if (runSelect.value === "ordered" && orderSelect.value === "shuffled") {
-            orderSelect.value = "forward";
-            orderSelect.dispatchEvent(new Event("change", { bubbles: true }));
-          }
-          syncWordOrder(menu);
-        });
-      }
       let frame = 0;
       const again = () => {
         cancelAnimationFrame(frame);

@@ -3400,12 +3400,12 @@ html.has-quiz-popout .utility-controls { display: none; }
           ${familiarityBlock(id)}
           <div class="exercise-menu-grid">
             <label>Repetition algorithm<select id="menu-mode-${id}">
-              <option value="regular">Random — a fixed number of times, shuffled</option>
+              <option value="regular">Regular — a fixed number of times</option>
               <option value="ordered">Ordered — in order, five words at a time</option>
               <option value="spaced">Spaced — until each word sticks</option>
             </select></label>
+            <label class="exercise-option"><input type="checkbox" id="menu-shuffle-${id}" class="menu-shuffle" checked><span>Shuffle</span></label>
             <label>Order of words<select id="menu-order-${id}">
-              <option value="shuffled" selected>Shuffled — random order</option>
               <option value="forward">In order — first to last</option>
               <option value="reverse">Reverse — last to first</option>
             </select></label>
@@ -3547,8 +3547,10 @@ html.has-quiz-popout .utility-controls { display: none; }
         control.disabled = fixedLength;
         control.closest("label").style.opacity = fixedLength ? ".45" : "";
       });
+      const shuffleBox = document.getElementById(`menu-shuffle-${exerciseId}`);
+      shuffleBox.closest("label").hidden = fixedLength;
       if (orderCtrl) {
-        orderCtrl.disabled = spaced;
+        orderCtrl.disabled = spaced || (!fixedLength && shuffleBox.checked);
         orderCtrl.closest("label").style.opacity = spaced ? ".45" : "";
       }
       if (runMode(exerciseId) === "ordered") {
@@ -3568,7 +3570,7 @@ html.has-quiz-popout .utility-controls { display: none; }
             <li>Only an answer in Korean can raise a star. Repetitions and the retry switch sit this one out.</li>
             <li>Star changes are listed at the end, to confirm or reject.</li>
           </ul>`
-        : "Every word is asked the same number of times, in the order the run shuffled them into. Stars follow the spaced run's rules — ★★ never missed, ★★★ clean on a later day, a miss takes a rung off, only an answer in Korean raises one — and are shown at the end to confirm or reject.";
+        : "Every word is asked the same number of times, in your chosen order. Stars follow the spaced run's rules — ★★ never missed, ★★★ clean on a later day, a miss takes a rung off, only an answer in Korean raises one — and are shown at the end to confirm or reject.";
     }
 
     function refreshCount(exerciseId) {
@@ -3704,7 +3706,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       const exercise = EXERCISES.find(e => e.id === exerciseId);
       const mode = runMode(exerciseId);
       const orderEl = document.getElementById(`menu-order-${exerciseId}`);
-      const wordOrder = (orderEl && ["shuffled", "forward", "reverse"].includes(orderEl.value)) ? orderEl.value : "shuffled";
+      const wordOrder = mode === "regular" && document.getElementById(`menu-shuffle-${exerciseId}`).checked ? "shuffled" : orderEl.value;
       const selected = selectedItems(exerciseId);
       let words = (mode === "spaced" || wordOrder === "shuffled")
         ? shuffle(selected)

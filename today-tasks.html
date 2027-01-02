@@ -212,6 +212,48 @@ h2 { font-size: 1.15rem; letter-spacing: -.025em; }
   .header-inner, .page-main { width: calc(100% - 16px); }
   .metric strong { font-size: 1.15rem; }
 }
+#optionalList, #studyBanks > details { margin-top:12px; }
+#studyBanks > details { border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--dash-card); }
+#studyBanks summary { cursor:pointer; font-weight:700; }
+#studyBanks > details > summary { padding:14px 16px; }
+#studyBanks > details > div { margin:0 14px 14px; }
+#studyBanks article, #optionalQuiz blockquote, #optionalQuiz .feedback {
+  margin:12px 0; padding:16px; background:var(--surface-muted); border-radius:var(--radius-md); line-height:1.6;
+}
+#studyBanks article { margin:12px; }
+#studyBanks .vocab-category > div > .btn { margin:0 12px 12px; }
+#studyBanks h3, #optionalQuiz h3 { margin:0; font-size:1rem; }
+#studyBanks article p, #studyBanks article details, #studyBanks td details { font-size:.83rem; }
+.study-sentence { display:grid; gap:3px; margin:12px 0; line-height:1.5; overflow-wrap:anywhere; }
+.study-sentence small { opacity:.78; }
+:is(#studyBanks,#optionalQuiz) .table-wrap { overflow:auto; }
+:is(#studyBanks,#optionalQuiz) table { width:100%; border-collapse:collapse; text-align:left; font-size:.83rem; }
+:is(#studyBanks,#optionalQuiz) :is(th,td) { padding:10px; border-bottom:1px solid var(--border); }
+:is(#studyBanks,#optionalQuiz) td[lang=ko] { font-weight:700; word-break:keep-all; }
+#optionalQuiz, #optionalTasks { scroll-margin-top:84px; }
+#practiceBody { margin:18px 0 0; display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+#practiceBody .btn { justify-self:start; white-space:normal; height:auto; }
+#practiceBody .reading-options, #practiceBody form, #practiceBody .feedback-head { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+#practiceBody input { flex:1 1 250px; min-width:0; padding:12px; font:inherit; background:var(--surface-muted); color:inherit; border:1px solid var(--border); border-radius:var(--radius-md); }
+#practiceBody blockquote { margin:0; font-size:1.14rem; word-break:keep-all; border-left:5px solid var(--primary); }
+#practiceBody .feedback { color:var(--surface-text); border-left:5px solid var(--secondary); }
+#practiceBody .feedback.bad { border-color:var(--accent); }
+#studyBanks .vocab-category-count { margin-left:12px; white-space:nowrap; font-size:.78rem; }
+#optionalQuiz .btn:not(.primary) { border:1px solid var(--border); background:var(--dash-card); }
+#practiceBody .reading-options button { padding:12px 18px; min-height:48px; }
+#practiceBody .reading-options button.chosen { opacity:1; border-color:currentColor; }
+#practiceBody .reading-options button:hover:not(:disabled) { background:var(--surface-muted); }
+#nextOptional { margin-top:12px; }
+@media(max-width:680px) {
+  #optionalList .task-item { grid-template-columns:auto minmax(0,1fr); }
+  #optionalList .task-item > :last-child { grid-column:2; justify-self:start; }
+  #studyBanks > details > div { margin:0 6px 6px; }
+  :is(#studyBanks,#optionalQuiz) thead { display:none; }
+  :is(#studyBanks,#optionalQuiz) :is(tbody,tr,td) { display:block; }
+  :is(#studyBanks,#optionalQuiz) td { padding:2px 8px; border:0; overflow-wrap:anywhere; }
+  :is(#studyBanks,#optionalQuiz) tr { padding:8px 0; border-bottom:1px solid var(--border); }
+  #practiceBody .reading-options button { width:100%; }
+}
   </style>
   <link rel="stylesheet" href="./shared-vocab/today-tasks.css?v=1" />
   <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.5" />
@@ -231,6 +273,19 @@ h2 { font-size: 1.15rem; letter-spacing: -.025em; }
       <div class="head"><h1>Today's Tasks</h1><span class="today-day" id="todayDay"></span></div>
       <div id="todayPlans" aria-live="polite"></div>
       <p id="message" role="status">Loading your study plan…</p>
+    </section>
+    <section id="optionalTasks" hidden>
+      <div class="head"><h2>Optional tasks</h2><span class="today-note">These don’t affect daily progress.</span></div>
+      <ul class="task-list" id="optionalList"></ul>
+    </section>
+    <section id="optionalQuiz" hidden aria-live="polite"></section>
+    <section id="studyBanks" hidden>
+      <div class="head"><h2>Study banks</h2></div>
+      <details id="compBank"></details>
+      <details id="adaptiveBank"></details>
+      <details id="grammarBank"></details>
+      <details id="phraseBank"></details>
+      <details id="readingBank"></details>
     </section>
     <section id="progress" hidden>
       <div class="head"><h2>Your progress</h2><a href="#customize">Customize ↓</a></div>
@@ -327,7 +382,7 @@ h2 { font-size: 1.15rem; letter-spacing: -.025em; }
         const sum = key => seen.reduce((n, record) => n + (Number(record[key]) || 0), 0);
         const questions = Object.entries(scores).filter(([id]) => /^[a-z0-9]+-\d+-(V|X|DL|[A-G])/.test(id));
         const first = questions.filter(([, record]) => record.tries === 1).length;
-        const tasks = [...Object.values(vocab.tasks()), ...Object.values(grammar.tasks())];
+        const tasks = [...Object.entries(vocab.tasks()).filter(([id]) => !id.startsWith("optional:")).map(([,task]) => task), ...Object.values(grammar.tasks())];
         const metrics = [
           ["Words practised", seen.length + " / " + ids.length.toLocaleString(), ids.filter(id => level(id) === 3).length + " at ★★★"],
           ["Vocabulary accuracy", percent(sum("right"), sum("seen")), sum("right") + " of " + sum("seen") + " scored answers"],
@@ -350,6 +405,9 @@ h2 { font-size: 1.15rem; letter-spacing: -.025em; }
     });
   })();
   </script>
-  <script src="./shared-vocab/today-tasks.js?v=6"></script>
+  <script src="./shared-vocab/ordered-session.js?v=1.0.0"></script>
+  <script src="./shared-vocab/daily-practice.js?v=1"></script>
+  <script src="./shared-vocab/today-practice.js?v=1"></script>
+  <script src="./shared-vocab/today-tasks.js?v=7"></script>
 </body>
 </html>
