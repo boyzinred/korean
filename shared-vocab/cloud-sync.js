@@ -63,6 +63,11 @@
   const LAST_SYNC_KEY = "korean.cloudSync.last.v1";
   const USER_KEY = "korean.cloudSync.user.v1";
   const ADMIN_EMAIL = "admin@example.com";
+  const DEFAULT_PROFILE_NAMES = {
+    "admin@example.com": "Admin",
+    "arel@example.com": "Arel"
+  };
+  const PRIVATE_EMAILS = new Set([ADMIN_EMAIL, "arel@example.com"]);
   const PAGE_SIZE = 1000;
   const PUSH_CHUNK = 500;
 
@@ -167,12 +172,12 @@
      home page, the dashboard and the review and sends anyone else away from
      them; it does not encrypt them, so it keeps them out of sight rather
      than secret. */
-  const PRIVATE_NAMES = new Set(["rio", "admin"]);
+  const PRIVATE_NAMES = new Set(["rio", "admin", "arel"]);
   function privateAccess() {
     if (!configured || !hasSavedSession()) return false;
     const prefs = load("korean.dashboard.v1", {}) || {};
     if (typeof prefs.name === "string" && PRIVATE_NAMES.has(prefs.name.trim().toLowerCase())) return true;
-    return isAdmin();
+    return PRIVATE_EMAILS.has(userEmail());
   }
 
   function client() {
@@ -450,17 +455,20 @@
     for (const email of emails) {
       const { data, error } = await supa.auth.signInWithPassword({ email, password });
       if (!error) {
+        const normalizedEmail = String(email || "").toLowerCase();
+        const defaultEmail = String(config.email || "").toLowerCase();
         const uid = data && data.user && data.user.id ? data.user.id : "";
         const prevUid = load(USER_KEY, "");
-        if ((prevUid && uid && prevUid !== uid) || (!prevUid && email === ADMIN_EMAIL)) {
+        if ((prevUid && uid && prevUid !== uid) || (!prevUid && normalizedEmail !== defaultEmail)) {
           clearAccountData();
         }
         if (uid) save(USER_KEY, uid);
         await syncNow();
-        if (email === ADMIN_EMAIL) {
+        const defaultName = DEFAULT_PROFILE_NAMES[normalizedEmail];
+        if (defaultName) {
           const prefs = load("korean.dashboard.v1", {}) || {};
           if (!prefs.name) {
-            save("korean.dashboard.v1", Object.assign({}, prefs, { name: "Admin" }));
+            save("korean.dashboard.v1", Object.assign({}, prefs, { name: defaultName }));
             await syncNow();
           }
         }
