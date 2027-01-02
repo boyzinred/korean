@@ -1590,8 +1590,7 @@ input:disabled, select:disabled { color: var(--on-muted); background: var(--mute
       try {
         await window.KoreanCloud.signIn(passcode.value);
         passcode.value = "";
-        say("");
-        await paint();
+        window.location.replace("./index.html");
       } catch (error) {
         say(/invalid/i.test(error.message) ? "That passcode is not right." : error.message, true);
         passcode.select();
