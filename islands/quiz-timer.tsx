@@ -55,6 +55,20 @@ function isContainerActive(container: HTMLElement | null): boolean {
   return container.offsetParent !== null;
 }
 
+function isTypingEvent(event: Event, host: HTMLElement): boolean {
+  const target = event.target;
+  if (target instanceof Node && host.contains(target)) return false;
+  if (event.type === "input" || event.type === "compositionstart" || event.type === "compositionupdate") {
+    return true;
+  }
+  if (event.type === "keydown") {
+    const ke = event as KeyboardEvent;
+    if (ke.ctrlKey || ke.metaKey || ke.altKey) return false;
+    return ke.key.length === 1 || ke.key === "Process" || ke.key === "Backspace" || ke.key === "Delete";
+  }
+  return false;
+}
+
 function QuizTimer({ host }: { host: HTMLElement }) {
   const [settings] = useSettings();
   const storageKey = useRef<string | null>(taskStorageKey());
@@ -89,7 +103,15 @@ function QuizTimer({ host }: { host: HTMLElement }) {
       if (event.type === "pointermove" && now - lastMoveStamp < 400) return;
       if (event.type === "pointermove") lastMoveStamp = now;
       lastActivityRef.current = now;
-      setIdlePaused(false);
+      setIdlePaused((wasIdle) => {
+        if (wasIdle) lastTickRef.current = now;
+        return false;
+      });
+      if (manualPausedRef.current && isTypingEvent(event, host)) {
+        manualPausedRef.current = false;
+        lastTickRef.current = now;
+        setManualPaused(false);
+      }
     };
 
     const onVisibility = () => {
@@ -107,8 +129,17 @@ function QuizTimer({ host }: { host: HTMLElement }) {
       writeStoredElapsed(storageKey.current, elapsedRef.current);
     };
 
-    const events = ["pointerdown", "pointermove", "keydown", "input", "touchstart", "wheel"];
-    events.forEach((ev) => window.addEventListener(ev, onActivity, { passive: true }));
+    const events = [
+      "pointerdown",
+      "pointermove",
+      "keydown",
+      "input",
+      "compositionstart",
+      "compositionupdate",
+      "touchstart",
+      "wheel",
+    ];
+    events.forEach((ev) => window.addEventListener(ev, onActivity, { passive: true, capture: true }));
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", onPageHide);
 
@@ -152,7 +183,7 @@ function QuizTimer({ host }: { host: HTMLElement }) {
 
     return () => {
       window.clearInterval(id);
-      events.forEach((ev) => window.removeEventListener(ev, onActivity));
+      events.forEach((ev) => window.removeEventListener(ev, onActivity, true));
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageHide);
       writeStoredElapsed(storageKey.current, elapsedRef.current);
@@ -163,7 +194,7 @@ function QuizTimer({ host }: { host: HTMLElement }) {
 
   const paused = manualPaused || idlePaused;
   const label = manualPaused
-    ? "Timer paused — click to resume"
+    ? "Timer paused — start typing or click to resume"
     : idlePaused
       ? `Auto-paused after ${settings.timerIdleSeconds}s of inactivity — interact or click to resume`
       : `Active quiz time (auto-pauses after ${settings.timerIdleSeconds}s idle) — click to pause`;
