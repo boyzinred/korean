@@ -2200,7 +2200,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   <script src="./shared-vocab/word-notes.js?v=1.0.0"></script>
   <script src="./shared-vocab/topik-i-notes.js?v=1.0.0"></script>
   <script src="./shared-vocab/topik-i-expressions.js?v=1.0.0"></script>
-  <script src="./shared-vocab/review-banks.js?v=1.5.0"></script>
+  <script src="./shared-vocab/review-banks.js?v=1.6.0"></script>
   <script src="./shared-vocab/spaced-session.js?v=1.3.0"></script>
   <script src="./shared-vocab/ordered-session.js?v=1.0.0"></script>
   <script src="./shared-vocab/handwriting-pad.js?v=1.1.0"></script>
@@ -4163,7 +4163,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         }
       }
 
-      const example = noteFor(item)?.example;
+      const example = noteFor(item.word || item)?.example;
       if (example) feedback.insertAdjacentHTML("beforeend", ReviewBanks.feedbackNote({ ex: [example.ko, example.en] }, esc));
 
       if (state.mode !== "regular") state.pending = correct;

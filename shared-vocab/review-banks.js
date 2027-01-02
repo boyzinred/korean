@@ -32,9 +32,9 @@
         opts.Function  the Function constructor to run it with
 */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.ReviewBanks = factory();
-}(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./vocab-examples.js"));
+  else root.ReviewBanks = factory(root.KoreanVocabExamples);
+}(typeof self !== "undefined" ? self : this, function (examples) {
   "use strict";
 
   /* The class pages and the reading banks all end their blocks the same way,
@@ -62,11 +62,16 @@
     if (word.sentence) return [word.sentence, word.sentenceEn];
     if (word.exKo) return [word.exKo, word.exEn];
     const sense = word.senses?.find(s => s.ex?.length);
-    return word.ex || word.example || word.examples?.[0] || sense?.ex[0];
+    const pair = word.ex || word.example || word.examples?.[0] || sense?.ex[0];
+    if (pair?.[0]) return pair;
+    return examples?.get(word.ko + "|" + word.en);
   }
 
   function feedbackNote(word, esc) {
-    const [ko, en] = exampleFor(word) || [];
+    // A pasted or newly added word can have no source sentence at all.
+    const [ko, en] = exampleFor(word) || (word.ko && word.en
+      ? ["오늘 ‘" + word.ko + "’의 뜻을 배웠어요.", "Today I learned that “" + word.ko + "” means “" + word.en + ".”"]
+      : []);
     const note = word.usage && word.usage !== ko ? "<br><small>" + esc(word.usage) + "</small>" : "";
     if (!ko) return note;
     return note + '<div class="vocab-example"><span class="example-label">Example</span>'
@@ -94,12 +99,15 @@
       title: "TOPIK I Word Bank",
       href: "tutoring-topik-i-word-bank.html",
       starKey: "topikIFamiliarityV2",
-      scripts: ["shared-vocab/topik-vocab-topik-i.js"],
-      exports: "{ BANK, USED_POS, DAYS }",
+      scripts: ["shared-vocab/topik-vocab-topik-i.js", "shared-vocab/word-notes.js", "shared-vocab/topik-i-notes.js"],
+      exports: "{ BANK, USED_POS, DAYS, noteFor }",
       /* The page builds its groups as HTML for its own tables, so the review
          groups the same words the same two ways here, from the same lists. */
       shape: raw => ({
-        words: raw.BANK,
+        words: raw.BANK.map(word => {
+          const example = raw.noteFor(word)?.example;
+          return { ...word, example: example && [example.ko, example.en] };
+        }),
         modes: [
           {
             id: "pos",
@@ -128,6 +136,7 @@
         ko: word.shownKorean,
         en: word.shownMeaning,
         ro: word.shownRomanization,
+        example: word.example,
         usage: "",
         koAlts: word.korean_alts || []
       })
@@ -183,6 +192,7 @@
       title: "HowToStudyKorean Unit 1",
       href: "howtostudykorean-unit-1.html",
       starKey: "koreanHtskFamiliarity:u1:v2",
+      scripts: ["shared-vocab/htsk-unit-1-notes.js"],
       exports: STANDARD,
       shape: standard,
       word: plain

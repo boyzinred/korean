@@ -42,6 +42,12 @@ for (const bank of ReviewBanks.BANKS) {
   const { words, modes } = result;
   if (!words.length) problems.push(bank.href + ": no words");
   words.forEach(word => {
+    const [ko, en] = word.example || [];
+    const html = ReviewBanks.feedbackNote(word, String);
+    if (!ko || !en || !html.includes('class="vocab-example"') ||
+        ![ko, ReviewBanks.romanize(ko), en].every(line => html.includes(">" + line + "</span>"))) {
+      problems.push(bank.href + ": " + word.id + " needs a complete example");
+    }
     if (!word.ko || !word.en) problems.push(bank.href + ": " + word.id + " is missing Korean or English");
   });
   if (!modes.length) problems.push(bank.href + ": no groupings");

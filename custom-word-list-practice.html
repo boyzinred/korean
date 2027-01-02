@@ -1442,6 +1442,9 @@ html.has-quiz-popout .utility-controls { display: none; }
     <a class="utility-button top" href="#top" aria-label="Back to top">&uarr;</a>
   </div>
 
+  <script src="./shared-vocab/vocab-examples.js?v=1.0.0"></script>
+  <script src="./shared-vocab/review-banks.js?v=1.6.0"></script>
+  <script src="./shared-vocab/word-notes.js?v=1.0.0"></script>
   <script src="./shared-vocab/topik-vocab-1500.js?v=1.0.0"></script>
   <script>
   (() => {
@@ -2344,6 +2347,10 @@ html.has-quiz-popout .utility-controls { display: none; }
         }
       }
 
+      const example = BANK_BY_KOREAN.get(item.korean)?.length === 1
+        ? window.KoreanWordNotes.noteForKorean(item.korean)?.example : null;
+      const entry = { ko: item.korean, en: item.meaning, ex: example && [example.ko, example.en] };
+      feedback.insertAdjacentHTML("beforeend", ReviewBanks.feedbackNote(entry, esc));
       document.getElementById(`score-${exerciseId}`).textContent = `Score: ${state.score}`;
       const input = document.getElementById(`input-${exerciseId}`);
       input.readOnly = true;

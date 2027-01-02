@@ -1888,7 +1888,8 @@ html.has-quiz-popout .utility-controls { display: none; }
     <button class="utility-button nav" type="button" data-section-nav="next" aria-label="Next section" title="Next section">↓</button>
   </div>
 
-  <script src="./shared-vocab/review-banks.js?v=1.5.0"></script>
+  <script src="./shared-vocab/vocab-examples.js?v=1.0.0"></script>
+  <script src="./shared-vocab/review-banks.js?v=1.6.0"></script>
   <script src="./shared-vocab/spaced-session.js?v=1.3.0"></script>
   <script src="./shared-vocab/ordered-session.js?v=1.0.0"></script>
   <script src="./shared-vocab/handwriting-pad.js?v=1.1.0"></script>
@@ -4232,7 +4233,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       if (!item.field || item.field === "translation") {
         return esc(item.ko) + " · " + esc(romanize(item.ko)) + " · " + esc(item.en);
       }
-      if (item.field === "example") return esc(item.hint) + ReviewBanks.feedbackNote({ ex: [item.ko, item.en] }, esc);
+      if (item.field === "example") return esc(item.hint);
       if (item.field === "usage") return "<strong>" + esc(item.ko) + "</strong> · " + esc(item.us);
       const from = item.hint ? "<br><small>From " + esc(item.hint) + "</small>" : "";
       return esc(item.ko) + "<br>" + esc(item.en) + from;
@@ -4475,7 +4476,9 @@ html.has-quiz-popout .utility-controls { display: none; }
       }
 
       const full = describe(entry);
-      const note = ReviewBanks.feedbackNote(entry, esc);
+      const note = entry.field === "example"
+        ? ReviewBanks.feedbackNote({ ex: [entry.ko, entry.en] }, esc)
+        : ReviewBanks.feedbackNote(entry.word || entry, esc);
       const feedback = $v(".feedback");
       feedback.className = "feedback " + (correct ? "good" : "bad");
       const handwritten = settings.mode !== "typed";
@@ -4490,7 +4493,7 @@ html.has-quiz-popout .utility-controls { display: none; }
            Count as correct takes it if yours said the same thing. */
         feedback.innerHTML = head + "The book: <em>" + esc(wordIn(entry, direction.answerLang)) + "</em>"
           + (given ? "<br><small>You wrote: " + esc(given) + "</small>" : "")
-          + (entry.field === "example" ? ReviewBanks.feedbackNote({ ex: [entry.ko, entry.en] }, esc) : "")
+          + note
           + (entry.hint ? "<br><small>From " + esc(entry.hint) + "</small>" : "")
           + (retry ? "<br><small>This one comes straight back — try it again without looking.</small>" : "");
       } else if (handwritten || compared) {
