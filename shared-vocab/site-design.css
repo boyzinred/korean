@@ -1085,7 +1085,6 @@ main .exercise-menu .ui-translate-mode .exercise-option:has(input:focus-visible)
   margin-top: .65em;
   padding-top: .65em;
   border-top: 1px solid color-mix(in srgb, currentColor 32%, transparent);
-  font-size: max(16px, .83em);
   line-height: 1.4;
   font-weight: 500;
   overflow-wrap: anywhere;
@@ -1097,4 +1096,4 @@ main .exercise-menu .ui-translate-mode .exercise-option:has(input:focus-visible)
   text-transform: uppercase;
 }
 .vocab-example [lang="ko"] { font-weight: 700; word-break: keep-all; }
-.vocab-example [lang="ko-Latn"] { font-size: .92em; opacity: .85; }
+.vocab-example [lang="ko-Latn"] { opacity: .85; }

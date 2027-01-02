@@ -1663,7 +1663,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   .end-confirm-actions .btn { flex: 1 1 0; }
 }
   </style>
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.3" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.4" />
 </head>
 <body id="top">
 
@@ -3735,8 +3735,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         feedback.innerHTML = head + full
           + note;
       } else if (shown) {
-        feedback.innerHTML = head + "Answer: <em>"
-          + esc(wordIn(entry, direction.answerLang)) + "</em>. "
+        feedback.innerHTML = head + "<em hidden>" + esc(wordIn(entry, direction.answerLang)) + "</em>"
           + full + note
           + (retry ? "<br><small>Answer it yourself to move on.</small>" : "");
       } else {
