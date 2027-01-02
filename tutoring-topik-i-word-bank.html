@@ -2007,7 +2007,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   .end-confirm-actions .restart-top-btn { flex: 1 1 0; }
 }
 </style>
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.4" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.5" />
 </head>
 <body id="top">
   <header class="site-header">
@@ -4389,8 +4389,8 @@ html.has-quiz-popout .utility-controls { display: none; }
             : "<p>No star moves.</p>")
           + `<p>${state.stars.clean} of ${proposals.length} words carried clean${dated ? ` — ${dated} that keep their stars are dated today, toward ★★★ on a later day` : ""}. Only an answer given in Korean can raise a star; only a miss can lower one, by a rung. Stars you set by hand move too.</p>`
           + `<div class="finish-actions star-change-actions">`
-          + `<button class="primary-btn" type="button" data-stars="${exerciseId}" data-keep="1">Confirm these changes</button>`
-          + `<button class="secondary-btn" type="button" data-stars="${exerciseId}" data-keep="0">Reject these changes</button>`
+          + `<button class="primary-btn confirm-stars" type="button" data-stars="${exerciseId}" data-keep="1">Confirm these changes</button>`
+          + `<button class="secondary-btn reject-stars" type="button" data-stars="${exerciseId}" data-keep="0">Reject these changes</button>`
           + `</div></div>`;
       }
 

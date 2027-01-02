@@ -243,6 +243,11 @@ details.quiz-section:not([open]) > summary::after,
 .finish.has-receipt .summary-grid { display: none; }
 .finish-receipt { display: flex; justify-content: center; padding: 6px 0 4px; }
 .particle-host { display: inline-flex; }
+html.ui-no-quiz-motion .particle-host canvas { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .particle-host canvas { display: none; }
+  .particle-host .animate-spin { animation: none; }
+}
 
 /* The test setup's options, laid out like Kokonut's cart: a row per option
    with its name on the left and an Add pill on the right that turns into a
@@ -725,7 +730,11 @@ main .exercise-menu-actions .ui-export-menu { order: 3; margin-left: auto; displ
 .exercise.is-popout > .exercise-body { width: min(1320px, calc(100% - 40px)) !important; padding-inline: 0 !important; }
 .exercise.is-popout .ui-deck-ghost { display: none !important; }
 .exercise.is-popout .ui-deck { margin: var(--gap-2) 0; }
-.exercise.is-popout .quiz-card { box-shadow: none; }
+.exercise.is-popout .quiz-card {
+  box-shadow: none;
+  grid-auto-rows: max-content;
+  align-content: center;
+}
 .exercise.is-popout .runtime-bar,
 .exercise.is-popout.popout-results > .popout-exit-bar {
   display: flex !important;
@@ -851,9 +860,19 @@ html.ui-no-quiz-motion :is(.exercise, .finish, .quiz-card) {
 .quiz-card[data-ui-fit] .prompt { margin-top: 2px; margin-bottom: 4px; }
 .quiz-card[data-ui-fit] .feedback { padding: 10px 14px; }
 .quiz-card[data-ui-fit] .feedback .ui-diff { margin: 6px 0 4px; }
-.quiz-card[data-ui-fit="1"] .prompt { zoom: .82; }
-.quiz-card[data-ui-fit="2"] .prompt { zoom: .66; }
-.quiz-card[data-ui-fit="3"] .prompt { zoom: .54; }
+/* Scale the type in normal flow so the grid measures the full prompt,
+   including wrapped lines and the part of speech, at every fit level. */
+.quiz-card[data-ui-fit="1"] { --prompt-scale: .82; }
+.quiz-card[data-ui-fit="2"] { --prompt-scale: .66; }
+.quiz-card[data-ui-fit="3"] { --prompt-scale: .54; }
+.quiz-card[data-ui-fit] .prompt,
+.exercise.is-popout .quiz-card[data-ui-fit] .prompt {
+  --prompt-size: clamp(1.15rem, 2.2vw, 1.6rem);
+  font-size: max(1rem, calc(var(--prompt-size) * var(--ko-size, 1) * var(--prompt-scale)));
+  overflow-wrap: anywhere;
+}
+.exercise.is-popout .quiz-card[data-ui-fit] .prompt { --prompt-size: clamp(2.1rem, 9vw, 3.6rem); }
+.exercise.is-popout .quiz-card[data-ui-fit] .prompt.is-long { --prompt-size: clamp(1.35rem, 5.5vw, 2.2rem); }
 .quiz-card[data-ui-fit="2"] .answer-input,
 .quiz-card[data-ui-fit="3"] .answer-input { min-height: 46px; font-size: max(16px, 1.15rem); }
 .quiz-card:is([data-ui-fit="2"], [data-ui-fit="3"]) .feedback { font-size: .86rem; line-height: 1.45; }
@@ -862,10 +881,6 @@ html.ui-no-quiz-motion :is(.exercise, .finish, .quiz-card) {
 .quiz-card:is([data-ui-fit="2"], [data-ui-fit="3"]) .next-row .btn { min-height: 44px; }
 .quiz-card[data-ui-fit="3"] .feedback small:not(.check-note) { display: none; }
 .quiz-card[data-ui-fit="3"] .hw-pad { height: 160px; }
-/* The part of speech keeps its size while the word shrinks. */
-.quiz-card[data-ui-fit="1"] .prompt[data-pos]::before { font-size: calc(max(.62rem, 12px) / .82); }
-.quiz-card[data-ui-fit="2"] .prompt[data-pos]::before { font-size: calc(max(.62rem, 12px) / .66); }
-.quiz-card[data-ui-fit="3"] .prompt[data-pos]::before { font-size: calc(max(.62rem, 12px) / .54); }
 /* Choices and a reading passage tighten with the rest. */
 .quiz-card[data-ui-fit] .choice-list { gap: 6px; }
 .quiz-card[data-ui-fit] .choice { min-height: 40px; padding-top: 6px; padding-bottom: 6px; line-height: 1.45; }

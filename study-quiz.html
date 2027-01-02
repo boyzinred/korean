@@ -1765,7 +1765,7 @@ html.has-quiz-popout .utility-controls { display: none; }
   .next-row .btn { width: 100%; }
 }
   </style>
-  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.4" />
+  <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.5" />
 </head>
 <body id="top">
 
@@ -2685,8 +2685,8 @@ html.has-quiz-popout .utility-controls { display: none; }
             return '<li><span class="star-change-word" lang="ko">' + esc(entry ? entry.ko : p.id) + '</span><span class="star-change-en">' + esc(entry ? entry.en : "")
               + '</span><span class="star-change-move">' + stars(p.from) + " → " + stars(p.to) + "</span></li>";
           }).join("")
-          + '</ul><div class="finish-actions star-change-actions"><button class="btn positive" type="button" id="starsYes">Confirm these changes</button>'
-          + '<button class="btn secondary" type="button" id="starsNo">Reject these changes</button></div></div>';
+          + '</ul><div class="finish-actions star-change-actions"><button class="btn positive confirm-stars" type="button" id="starsYes">Confirm these changes</button>'
+          + '<button class="btn secondary reject-stars" type="button" id="starsNo">Reject these changes</button></div></div>';
       } else if (list.length) {
         html += "<p>Star changes: " + (starsState.state === "confirmed" ? "confirmed." : "rejected.") + "</p>";
       }
