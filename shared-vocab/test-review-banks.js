@@ -42,6 +42,9 @@ for (const bank of ReviewBanks.BANKS) {
   const { words, modes } = result;
   if (!words.length) problems.push(bank.href + ": no words");
   words.forEach(word => {
+    if (bank.id.startsWith("topik-") && word.pos === "verb" && !/^to (?!to )/.test(word.en)) {
+      problems.push(bank.href + ": " + word.id + " needs an infinitive gloss");
+    }
     const [ko, en] = word.example || [];
     const html = ReviewBanks.feedbackNote(word, String);
     if (!ko || !en || !html.includes('class="vocab-example"') ||

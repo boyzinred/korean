@@ -64,7 +64,9 @@
     const sense = word.senses?.find(s => s.ex?.length);
     const pair = word.ex || word.example || word.examples?.[0] || sense?.ex[0];
     if (pair?.[0]) return pair;
-    return examples?.get(word.ko + "|" + word.en);
+    // Supplemental examples use the bare gloss. Keep the sense of homographs.
+    const gloss = word.pos === "verb" ? word.en.replace(/^to /, "") : word.en;
+    return examples?.get(word.ko + "|" + word.en) || examples?.get(word.ko + "|" + gloss);
   }
 
   function feedbackNote(word, esc) {
