@@ -1863,13 +1863,13 @@ html[data-theme='dark'] {
        average and each question's last outcome (grammar-quiz.html
        applyMemory). Titles come from the study log's items. */
     const GRAMMAR_PLAN_ID = "topik-i-guide-grammar";
-    const GRAMMAR_POINTS = 256;
+    const GRAMMAR_POINTS = 7;
     const POINT_RE = /^[a-z0-9]+-g\d+$/;
     const SEC_RE = /^[a-z0-9]+-\d+-(V|X|DL|[A-G])/;
-    const SEC_LABELS = { V: "Vocabulary examples", X: "Grammar examples", DL: "Dialogues", A: "A · pick the word", B: "B · complete the sentence", C: "C · underlined meaning", D: "D · write the form", E: "E · same meaning", F: "F · the form that fits", G: "G · read and answer" };
+    const SEC_LABELS = { C: "Choose the sentence", X: "Translate into Korean" };
     function grammarStats() {
       if (!window.StudyPlanStore) return null;
-      const records = StudyPlanStore.open(window.GrammarDrill ? GrammarDrill.STORE : GRAMMAR_PLAN_ID).words();
+      const records = StudyPlanStore.open(window.GrammarPilot ? GrammarPilot.STORE : GRAMMAR_PLAN_ID).words();
       const points = [];
       const bySec = new Map();
       Object.keys(records).forEach(id => {
@@ -1882,11 +1882,11 @@ html[data-theme='dark'] {
         if (Number(record.tries) === 1) tally.right += 1;
       });
       const strong = points.filter(point => point.avg >= 0.8).length;
-      const titles = new Map(state.items.filter(item => item.page === GRAMMAR_PLAN_ID).map(item => [item.item_id, item]));
+      const titles = window.GrammarPilot?.byId || new Map();
       const weak = points.filter(point => point.avg < 0.8)
         .sort((a, b) => a.avg - b.avg || b.n - a.n)
         .slice(0, 8)
-        .map(point => Object.assign({}, point, { ko: (titles.get(point.id) || {}).ko || point.id, en: (titles.get(point.id) || {}).en || "" }));
+        .map(point => Object.assign({}, point, { ko: (titles.get(point.id) || {}).title || point.id, en: (titles.get(point.id) || {}).meaning || "" }));
       const questions = [...bySec.values()].reduce((sum, t) => sum + t.questions, 0);
       return { practised: points.length, strong, weak, bySec, questions };
     }
@@ -1902,7 +1902,7 @@ html[data-theme='dark'] {
       const day = stats.byExercise.get("grammar");
       const order = Object.keys(SEC_LABELS).filter(sec => g.bySec.has(sec)).map(sec => [sec, g.bySec.get(sec)]);
       box.innerHTML = '<p class="muted" style="margin:0 0 12px">' + plural(g.practised, "grammar point", "grammar points") + " practised of " + GRAMMAR_POINTS
-        + " · " + fmtInt(g.strong) + " strong (80%+) · " + plural(g.questions, "workbook question", "workbook questions") + " asked so far"
+        + " · " + fmtInt(g.strong) + " strong (80%+) · " + plural(g.questions, "question", "questions") + " asked so far"
         + (day && day.questions ? " · in this range " + plural(day.questions, "question", "questions") + ", " + fmtPct(day.right, day.questions) + " right first try" : "") + ".</p>"
         + "<h4 style=\"margin:0 0 6px\">By exercise <span class=\"muted\" style=\"font-weight:400\">· right on the first try, last time asked</span></h4>"
         + breakList(order, sec => SEC_LABELS[sec] || sec)
@@ -2585,6 +2585,7 @@ html[data-theme='dark'] {
   <script src="./shared-vocab/study-plan.js?v=3.8.0"></script>
   <script src="./shared-vocab/study-plan-store.js?v=3.3.0"></script>
   <script src="./shared-vocab/grammar-drill.js?v=2.2.0"></script>
-  <script src="./shared-vocab/today-tasks.js?v=5"></script>
+  <script src="./shared-vocab/grammar-pilot.js?v=1"></script>
+  <script src="./shared-vocab/today-tasks.js?v=6"></script>
 </body>
 </html>

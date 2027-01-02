@@ -1851,7 +1851,28 @@ html.has-quiz-popout .utility-controls { display: none; }
   .lesson-topic h2 { margin: 4px 0; font-size: 1.1rem; }
   #lesson p, .lesson-notes small { font-size: .72rem; line-height: 1.35; }
 }
-  </style>
+  #zone .choice-text { font-size:clamp(17px, 2vw, 26px); word-break:keep-all; overflow-wrap:anywhere; }
+@media (max-width:680px) {
+  #live .ui-diff-line { display:grid; grid-template-columns:auto 1fr; gap:0 6px; font-size:17px; padding:6px 10px; }
+  #live .ui-diff-line span:last-child { grid-column:1/-1; }
+  #live .ui-diff-label { font-size:14px; }
+  #live .feedback { font-size:17px; overflow-wrap:anywhere; }
+  #live .feedback-head { flex-wrap:wrap; }
+  #live .prompt { font-size:24px; line-height:1.3; }
+}
+#quiz #promptLabel { text-transform: none; letter-spacing: normal; font-size: .9rem; line-height: 1.5; }
+#promptLabel span { display:block; opacity:.75; font-size:.85em; }
+.word-help { text-align:center; margin:0 auto 12px; font-size:.85rem; }
+.word-help summary, .answer-explanation summary { cursor:pointer; font-weight:700; }
+.word-help div { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:8px; }
+.word-help span { background:var(--surface-muted); padding:5px 10px; border-radius:var(--radius-md); }
+.word-help .used { opacity:.65; text-decoration:line-through; }
+.word-help .used::before { content:"✓ "; }
+#feedback .model-answer { display:grid; gap:3px; margin:10px 0; line-height:1.4; }
+#feedback .model-answer small { display:block; font-size:.95em; }
+#feedback .model-answer [lang="ko-Latn"], #lesson [lang="ko-Latn"] { opacity:.78; }
+#feedback .model-answer p { margin:8px 0 0; padding-top:8px; border-top:1px solid currentColor; font-size:.85em; }
+</style>
   <link rel="stylesheet" href="./shared-vocab/site-design.css?v=1.11.5" />
 </head>
 <body id="top">
@@ -1880,7 +1901,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         <article class="exercise" id="quiz">
           <div class="exercise-head">
             <div class="exercise-head-copy">
-              <span class="exercise-kicker" id="quizKicker">TOPIK I · Complete Guide grammar</span>
+              <span class="exercise-kicker" id="quizKicker">Korean Grammar in Use · Beginning</span>
               <h3 id="quizTitle">Loading…</h3>
               <p id="quizParts"></p>
             </div>
@@ -1952,27 +1973,21 @@ html.has-quiz-popout .utility-controls { display: none; }
   <script src="./shared-vocab/review-selector.js?v=1.0.0"></script>
   <script src="./shared-vocab/study-plan.js?v=3.8.0"></script>
   <script src="./shared-vocab/study-plan-store.js?v=3.3.0"></script>
-  <script src="./shared-vocab/topik-i-guide-ab.js?v=1.0.0"></script>
   <script src="./shared-vocab/grammar-drill.js?v=2.2.0"></script>
-  <script src="./shared-vocab/korean-grammar.js?v=1.0.0"></script>
-  <script src="./shared-vocab/topik-vocab-topik-i.js?v=1.0.1"></script>
-  <script src="./shared-vocab/grammar-breakdown.js?v=1.0.0"></script>
+  <script src="./shared-vocab/grammar-pilot.js?v=1"></script>
   <script>
   (() => {
     "use strict";
 
     /* -----------------------------------------------------------------------
        TODAY'S GRAMMAR PRACTICE
-       grammar-quiz.html?task=p<k>:d<day>:<from>-<to>, opened from Today's
-       Tasks: 30 of the examples and written exercises of the task's Complete
-       Guide units, each exercise type its share, in the workbook's order
-       (shared-vocab/grammar-drill.js pickSession). A run keeps the
+       Two guided lessons with a fixed question order. A run keeps the
        questions' ids; its record lives in the grammar plan's store
-       (korean.studyPlan:<GrammarDrill.STORE>:v1, synced like the vocabulary
+       (korean.studyPlan:<GrammarPilot.STORE>:v1, synced like the vocabulary
        plan's), so Pause, a closed tab or another device picks up on the very
        question — and try — you were on.
 
-       Each question has three tries. A wrong try gets a hint from how the
+       Each question has one or three tries. A wrong try gets a hint from how the
        answer differs (grammar-drill.js check / hintText, choiceHints);
        spacing alone gets a note and costs no try; after the third, the
        answer. Right within two tries retires a question; otherwise it comes
@@ -1983,22 +1998,21 @@ html.has-quiz-popout .utility-controls { display: none; }
        on show), first: { id: { tries (0 = missed), right, score, given } },
        retired: [ids], done }. Each question's first time up is its measured
        one; a grammar point's questions' scores go into its record, and each
-       question's into its own (the next sessions pick the least practised).
+       question's into its own.
     ----------------------------------------------------------------------- */
     const $ = id => document.getElementById(id);
     const params = new URLSearchParams(location.search);
     const taskId = params.get("task") || "";
+    const pilot = window.GrammarPilot;
     const GD = window.GrammarDrill;
-    const VOCAB_PLAN = StudyPlan.planById("topik-i-guide-vocab");
+    const review = !taskId;
     const GRAMMAR_PLAN = "topik-i-guide-grammar";
-    const GRAMMAR_PAGE = "topik-i-complete-guide-grammar.html";
-    const VOCAB_PAGE = "topik-i-complete-guide-vocab.html";
     const MODE_KEY = "korean.grammarQuizMode";
     const DONT_KNOW_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘I" : "Ctrl+I";
-    /* Its own store (GD.STORE); answers still log under the grammar page. */
-    const repo = StudyPlanStore.open(GD.STORE);
+    /* Its own store (pilot.STORE); answers still log under the grammar page. */
+    const repo = StudyPlanStore.open(pilot.STORE);
     const state = {
-      task: null, record: null, seen: null, run: null, grammar: null, items: [], pool: [], byId: new Map(), known: new Set(),
+      task: null, record: null, seen: null, run: null, grammar: null, items: [], pool: [], byId: new Map(),
       mode: "typed", locked: false, shownAt: 0, result: null, pad: null, logRun: {}, asked: {}
     };
 
@@ -2007,15 +2021,6 @@ html.has-quiz-popout .utility-controls { display: none; }
     }
     const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
     const today = () => StudyPlan.localDate();
-    function loadScript(src) {
-      return new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "./" + src;
-        script.onload = resolve;
-        script.onerror = () => reject(new Error("could not load " + src));
-        document.head.appendChild(script);
-      });
-    }
     function notice(html) {
       $("loading").classList.add("hidden");
       const box = $("notice");
@@ -2023,14 +2028,9 @@ html.has-quiz-popout .utility-controls { display: none; }
       box.classList.remove("hidden");
       $("quizTitle").textContent = "Grammar Practice";
     }
-    const page = url => fetch("./" + url, { cache: "no-cache" }).then(response => {
-      if (!response.ok) throw new Error(response.status + " " + response.statusText);
-      return response.text();
-    });
-
     const itemAt = index => state.items[index] || null;
     const pointOf = item => (item && item.point ? state.grammar.byId.get(item.point) : null);
-    const unitsLabel = task => task.to - task.from > 1 ? "Units " + (task.from + 1) + "–" + task.to : "Unit " + task.to;
+    const unitsLabel = task => "Day " + task.to + " · " + pilot.units[task.from].name;
     const isTyped = item => item.type === "typed";
     /* The try state of the question on show, kept in the run so a reload
        resumes on the same try. */
@@ -2043,6 +2043,7 @@ html.has-quiz-popout .utility-controls { display: none; }
 
     /* ---- saving ---------------------------------------------------------- */
     function save(record) {
+      if (review) { state.record = record; $("saved").textContent = "Review only"; return true; }
       const result = repo.saveTask(state.task.id, record, state.seen);
       if (result.conflict) {
         notice("<p>This quiz moved on in another tab or on another device. Reload to carry on from there.</p>"
@@ -2079,11 +2080,12 @@ html.has-quiz-popout .utility-controls { display: none; }
       const task = state.task;
       $("quizTitle").textContent = "Grammar Practice · " + unitsLabel(task);
       $("heroMeta").innerHTML = '<span class="task-chip">' + esc(unitsLabel(task)) + "</span>"
-        + '<span class="task-chip">' + plural(state.items.length, "question", "questions") + " of " + state.pool.length + "</span>"
-        + (task.catchUp ? '<span class="task-chip">Catching up</span>' : "");
-      $("quizParts").textContent = units().map(unit => unit.bookKo + " · " + String(unit.n).padStart(2, "0") + ". " + unit.ko).join(" · ");
+        + '<span class="task-chip">' + state.items.length + ' questions</span>';
+      $("quizParts").textContent = units()[0].ko;
+      if (review) $("heroKicker").textContent = "Lesson review · Progress won’t be saved";
     }
 
+    const sentence = (ko, en) => '<strong lang="ko">' + esc(ko) + '</strong><small lang="ko-Latn">' + esc(ReviewBanks.romanize(ko)) + '</small><small>' + esc(en) + '</small>';
     const lesson = $("lesson");
     let slides = [], slide = 0, step = 0;
 
@@ -2099,12 +2101,12 @@ html.has-quiz-popout .utility-controls { display: none; }
             <span class="lesson-label"></span>
             <h2 lang="ko">${esc(point.title)}</h2>
             <p>${esc(point.meaning)}</p>
-            <div class="lesson-steps"><span></span><span></span><span></span><span></span></div>
+            <div class="lesson-steps"><span></span><span></span><span></span></div>
           </div>
           <div class="lesson-notes">
             <div><span class="lesson-label">How it works</span><p>${esc(point.form)}</p></div>
-            <div><span class="lesson-label">Example</span><p><strong lang="ko">${esc(point.ex[0])}</strong><small>${esc(point.ex[1])}</small></p></div>
-            <div><span class="lesson-label">Conversation</span><p lang="ko">${point.dialogue.map(esc).join("<br>")}</p></div>
+            <div><span class="lesson-label">Example 1</span><p>${sentence(...point.ex)}</p></div>
+            <div><span class="lesson-label">Example 2</span><p>${sentence(...point.second)}</p></div>
             <div><span class="lesson-label">Compare</span><p>${esc(point.compare)}</p></div>
           </div>
         </div>`).join("");
@@ -2131,26 +2133,26 @@ html.has-quiz-popout .utility-controls { display: none; }
     }
 
     function paintLesson() {
-      $("phaseName").textContent = "Unit " + (slides[slide].unitIndex + 1) + " · Grammar point " + (slide + 1) + " of " + slides.length;
+      $("phaseName").textContent = "Day " + (slides[slide].unitIndex + 1) + " · Grammar point " + (slide + 1) + " of " + slides.length;
       $("quizScore").textContent = "Lesson";
       const pages = $("lessonSheet").children;
       for (let i = 0; i < pages.length; i++) pages[i].setAttribute("aria-hidden", String(i !== slide));
       const page = pages[slide];
-      page.querySelector(".lesson-label").textContent = "Step " + (step + 1) + " of 4";
+      page.querySelector(".lesson-label").textContent = "Step " + (step + 1) + " of 3";
       page.querySelectorAll(".lesson-steps span").forEach((bar, i) => bar.classList.toggle("shown", i <= step));
-      page.querySelectorAll(".lesson-notes > div").forEach((note, i) => note.setAttribute("aria-hidden", String(i > step)));
+      page.querySelectorAll(".lesson-notes > div").forEach((note, i) => note.setAttribute("aria-hidden", String(i > step + 1)));
       $("lessonBack").disabled = !slide && !step;
       const next = $("lessonNext");
-      next.textContent = step < 3 ? "Next →" : slide < slides.length - 1 ? "Next point →" : hasAnswers() ? "Quiz setup →" : "First question →";
+      next.textContent = step < 2 ? "Next →" : slide < slides.length - 1 ? "Next point →" : hasAnswers() ? "Quiz setup →" : "First question →";
       next.focus({ preventScroll: true });
     }
 
     function moveLesson(delta) {
-      const position = (slide * 4) + step + delta;
+      const position = (slide * 3) + step + delta;
       if (position < 0) return;
-      if (position >= slides.length * 4) return closeLesson();
-      slide = Math.floor(position / 4);
-      step = position % 4;
+      if (position >= slides.length * 3) return closeLesson();
+      slide = Math.floor(position / 3);
+      step = position % 3;
       paintLesson();
     }
 
@@ -2171,14 +2173,13 @@ html.has-quiz-popout .utility-controls { display: none; }
     function showMenu() {
       $("loading").classList.add("hidden");
       const run = state.run;
-      $("menuNote").textContent = (state.task.catchUp ? "Grammar Practice is catching up with the vocabulary, so today covers two units. " : "")
-        + (run ? "Under way: " + run.retired.length + " of " + run.ids.length + " questions done."
-          : plural(state.items.length, "question", "questions") + " of the units' " + state.pool.length + ", each exercise its share, the least practised first. " + (tries() > 1 ? "Three tries each, with a hint after a miss; anything not right within two tries comes back." : "One try each; a miss shows the answer and comes back later."));
+      $("menuNote").textContent = run ? run.retired.length + " of " + run.ids.length + " complete" :
+        "Start with " + units()[0].points.length * 2 + " examples, then choose 5 sentences and translate 8." + (state.task.from ? " Finish with 4 translations from Day 1." : "");
       $("menuPoints").innerHTML = units().map(unit =>
-        '<div><h5>Grammar points · <span lang="ko">' + esc(unit.bookKo + " · " + String(unit.n).padStart(2, "0") + ". " + unit.ko) + "</span></h5>"
+        '<div><h5>' + esc(unit.ko) + '</h5>'
         + '<div class="word-list">' + unit.points.map(point =>
           '<div class="word-card"><span class="word-ko" lang="ko">' + esc(point.title) + '</span>'
-          + '<span class="word-en">' + esc(point.meaning) + "</span></div>").join("") + "</div></div>").join("");
+          + '<span class="word-en">' + esc(point.meaning) + "</span><small>" + esc(repo.word(point.id)?.stage || "Learning") + "</small></div>").join("") + "</div></div>").join("");
       $("menu").classList.remove("hidden");
       $("quizScore").textContent = run ? "Under way" : "Not started";
       let saved = "typed";
@@ -2221,7 +2222,7 @@ html.has-quiz-popout .utility-controls { display: none; }
         state.run = newRun();
         if (!checkpoint()) { state.run = null; return; }
       }
-      if (window.KoreanStudy) window.KoreanStudy.start(state.logRun);
+      if (!review && window.KoreanStudy) window.KoreanStudy.start(state.logRun);
       $("menu").classList.add("hidden");
       $("live").classList.remove("hidden");
       if (!state.run.queue.length || state.run.done) { finish(); return; }
@@ -2243,20 +2244,6 @@ html.has-quiz-popout .utility-controls { display: none; }
       $("quizScore").textContent = done + " / " + total;
     }
 
-    const unitOf = item => state.grammar.units[item.unit];
-    function underline(text, under) {
-      const at = under ? text.indexOf(under) : -1;
-      if (at < 0) return esc(text);
-      return esc(text.slice(0, at)) + "<u>" + esc(under) + "</u>" + esc(text.slice(at + under.length));
-    }
-    /* What a question asks, without where it's from. */
-    const ASK = {
-      V: { ko: "한국어로 쓰십시오.", en: "Write it in 한국어" },
-      X: { ko: "한국어로 쓰십시오.", en: "Write it in 한국어" },
-      DL: { ko: "빈칸에 알맞은 말을 쓰십시오.", en: "Fill in the blank" }
-    };
-    const lines = text => String(text).split("\n").map(line => esc(line).replace("____", '<span class="gap">____</span>')).join("<br>");
-
     function showQuestion() {
       dropPad();
       while (state.run.queue.length && !itemAt(state.run.queue[0])) state.run.queue.shift();
@@ -2265,60 +2252,44 @@ html.has-quiz-popout .utility-controls { display: none; }
       state.result = null;
       state.shownAt = Date.now();
       const item = itemAt(state.run.queue[0]);
-      const unit = unitOf(item);
-      const section = GD.SECTIONS[item.sec] || { ko: "", en: "" };
-      const again = state.run.first[item.id] !== undefined;
+      const instruction = isTyped(item) && state.mode === "speaking"
+        ? { en:"Say it in polite Korean (요)", ko:"한국어로 말하세요." } : pilot.sections[item.sec];
       const now = current();
-      /* Only what to do: the unit, the exercise it comes from and its key
-         word or grammar wait for the breakdown. */
-      $("phaseName").textContent = ASK[item.sec] ? ASK[item.sec].en : section.en;
-      $("groupNote").textContent = now.tries ? "Try " + (now.tries + 1) + " of " + tries()
-        : again ? "Back again: right within two tries and it's done." : "";
+      $("phaseName").textContent = state.run.first[item.id] ? "Try again" :
+        pointOf(item).unitIndex < item.unit ? "Day 1 review" : isTyped(item) ? "Translation" : "Sentence choice";
+      $("groupNote").textContent = now.tries ? "Try " + (now.tries + 1) + " of " + tries() : "";
       $("eventNote").textContent = "";
-      $("promptLabel").innerHTML = '<span lang="ko">' + esc(ASK[item.sec] ? ASK[item.sec].ko : section.ko) + "</span>";
-      const prompt = $("prompt");
-      delete prompt.dataset.pos;
-      let html;
-      if (item.sec === "V" || item.sec === "X") {
-        prompt.lang = "en";
-        html = esc(item.prompt);
-      } else if (item.sec === "A") {
-        prompt.lang = "en";
-        html = esc(item.prompt);
-      } else {
-        prompt.lang = "ko";
-        html = item.under ? underline(item.prompt, item.under) : lines(item.prompt);
-      }
-      prompt.innerHTML = html;
-      prompt.classList.toggle("is-long", item.prompt.length > 24 || item.sec === "DL");
+      $("promptLabel").innerHTML = esc(instruction.en) + ' <span lang="ko">' + esc(instruction.ko) + '</span>';
+      $("prompt").textContent = item.prompt;
+      $("prompt").classList.toggle("is-long", item.prompt.length > 24);
       paintProgress();
       const zone = $("zone");
       if (!isTyped(item)) showChoices(zone, item);
       else if (state.mode === "handwriting") showHandwritingPad(zone, item);
       else if (state.mode === "speaking") showSpeakingPrompt(zone, item);
       else showTyped(zone, item);
+      zone.closest(".quiz-card")?.removeAttribute("data-ui-answered");
       $("feedback").className = "feedback";
       $("feedback").innerHTML = "";
       $("next").classList.add("hidden");
       if (now.hint) showHint(now);
     }
 
-    /* The passage (G) and the word bank (B) go above the answer. */
     function extras(item) {
-      let html = "";
-      if (item.passage) html += '<div class="practice-passage" lang="ko">' + esc(item.passage).replace(/ (나|가|남자|여자|[AB]):/g, "<br>$1:").replace(/^<br>/, "") + "</div>";
-      if (item.bank) html += '<p class="practice-bank" lang="ko"><span class="practice-bank-label">보기</span> ' + item.bank.map(esc).join(" · ") + "</p>";
-      return html;
+      if (!isTyped(item)) return "";
+      return '<details class="word-help"><summary>Vocabulary help · 단어</summary><div>' +
+        item.parts.filter(part => part.base).map(part =>
+          '<span data-used-word="' + esc(part.text) + '">' + esc(part.base + " · " + part.en) + '</span>').join("") + '</div></details>';
     }
 
     function showChoices(zone, item) {
-      const circled = ["①", "②", "③", "④"];
+      const circled = ["①", "②", "③"];
       const ruled = current().ruled;
-      zone.innerHTML = extras(item) + '<div class="choice-list' + (item.choices.length > 4 ? " choice-grid" : "") + '">'
+      zone.innerHTML = '<div class="choice-list">'
         + item.choices.map((choice, i) => '<button class="choice' + (ruled.includes(i) ? " ruled" : "") + '" type="button" data-choice="' + i + '"' + (ruled.includes(i) ? " disabled" : "") + ">"
-          + '<span class="choice-letter">' + (item.choices.length > 4 ? item.keys[i] : circled[i]) + "</span>"
+          + '<span class="choice-letter">' + circled[i] + "</span>"
           + '<span class="choice-text" lang="ko">' + esc(choice) + "</span></button>").join("")
-        + '</div><p class="enter-hint">Click, or press ' + (item.choices.length > 4 ? "A–" + item.keys[item.keys.length - 1] : "1–4") + ".</p>";
+        + '</div><p class="enter-hint">Click, or press ' + "1–" + item.choices.length + ".</p>";
       zone.querySelectorAll("[data-choice]").forEach(button => button.addEventListener("click", () => choose(Number(button.dataset.choice))));
     }
     /* A wrong pick is crossed out and a hint shows; the third wrong pick
@@ -2345,7 +2316,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       now.ruled.push(index);
       const button = $("zone").querySelector('[data-choice="' + index + '"]');
       if (button) { button.classList.add("ruled"); button.disabled = true; }
-      const hints = GD.choiceHints(item, pointOf(item));
+      const hints = [pointOf(item).meaning, pointOf(item).form];
       now.hint = [hints[Math.min(now.tries, hints.length) - 1]];
       showHint(now);
       checkpoint();
@@ -2354,7 +2325,7 @@ html.has-quiz-popout .utility-controls { display: none; }
     function showTyped(zone, item) {
       zone.innerHTML = extras(item) + '<div class="answer-row">'
         + '<label class="sr-only" for="answer">Your answer</label>'
-        + '<input class="answer-input" id="answer" type="text" data-answer-lang="ko" lang="ko" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (item.sec === "V" || item.sec === "X" ? "The sentence in 한국어" : "The missing part") + '">'
+        + '<input class="answer-input" id="answer" type="text" data-answer-lang="ko" lang="ko" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your Korean sentence">'
         + '<div class="answer-buttons"><button class="btn primary submit" type="button" id="check">Check</button>'
         + '<button class="btn secondary" type="button" id="dontKnow" title="I don’t know (' + DONT_KNOW_KEY + ')" aria-keyshortcuts="Meta+I Control+I">I don’t know</button></div></div>'
         + '<p class="enter-hint" id="enterHint" aria-live="polite">Press Enter twice to check.</p>';
@@ -2362,6 +2333,14 @@ html.has-quiz-popout .utility-controls { display: none; }
       const hint = $("enterHint");
       const now = current();
       if (now.given) input.value = now.given;
+      function markUsed() {
+        const text = input.value.replace(/\s/g, "");
+        zone.querySelectorAll("[data-used-word]").forEach(el => {
+          el.classList.toggle("used", text.includes(el.dataset.usedWord));
+        });
+      }
+      input.addEventListener("input", markUsed);
+      markUsed();
       let armed = false;
       const disarm = () => { armed = false; hint.classList.remove("armed"); hint.textContent = "Press Enter twice to check."; };
       const submit = () => {
@@ -2394,7 +2373,7 @@ html.has-quiz-popout .utility-controls { display: none; }
     function grade(given) {
       const item = itemAt(state.run.queue[0]);
       const now = current();
-      const result = GD.check(given, item.answer, state.known);
+      const result = pilot.grade(item, given);
       now.given = given;
       if (result.verdict === "spacing") {
         now.hint = ["Only the spacing is off: " + result.note.join("; ") + ". This doesn't use up a try."];
@@ -2406,9 +2385,9 @@ html.has-quiz-popout .utility-controls { display: none; }
       now.tries += 1;
       const right = result.verdict === "right";
       logTry(item, right, given);
-      if (right) { lock({ how: "right", tries: now.tries, given, reordered: result.reordered }); return; }
+      if (right) { lock({ how: "right", tries: now.tries, given, alternative: result.answer !== item.answer }); return; }
       if (now.tries >= tries()) { lock({ how: "wrong", tries: now.tries, given }); return; }
-      now.hint = GD.hintText(result, now.tries);
+      now.hint = [now.tries === 1 ? pointOf(item).meaning : pointOf(item).form];
       showHint(now);
       checkpoint();
     }
@@ -2422,13 +2401,14 @@ html.has-quiz-popout .utility-controls { display: none; }
       feedback.className = "feedback hint";
       const head = now.spacing ? "Nearly — just the spacing." : "Not yet. " + plural(left, "try", "tries") + " left.";
       feedback.innerHTML = '<div class="feedback-head"><strong>' + esc(head) + "</strong>"
-        + (isTyped(item) && !now.spacing ? '<button class="btn secondary count-correct" type="button">My answer is right →</button>' : "")
+        + (isTyped(item) && !now.spacing ? '<button class="btn secondary count-correct" type="button">Count as correct →</button>' : "")
         + "</div>"
         + '<ul class="hint-list">' + (now.hint || []).map(line => "<li>" + esc(line).replace(/“([^”]*)”/g, '“<span lang="ko">$1</span>”') + "</li>").join("") + "</ul>";
+      compareTyped(item, now.given, true);
       const override = feedback.querySelector(".count-correct");
       if (override) override.addEventListener("click", () => {
         if (state.locked) return;
-        lock({ how: "right", tries: Math.max(1, now.tries), given: now.given || "", overridden: true });
+        overrideAnswer(now.given);
       });
       $("groupNote").textContent = "Try " + (now.tries + 1) + " of " + tries() + (state.run.first[item.id] !== undefined ? " · back again: right within two tries and it's done" : "");
       const input = $("answer");
@@ -2516,74 +2496,32 @@ html.has-quiz-popout .utility-controls { display: none; }
       button.focus({ preventScroll: true });
     }
 
-    /* The breakdown under the verdict (grammar-breakdown.js): the whole
-       sentence and its English, the grammar it uses, each word taken apart,
-       the word order, the workbook's note, and where it's from. */
-    const ko = text => '<span lang="ko">' + esc(text) + "</span>";
-    function breakdown(item, shown) {
-      if (!state.breakdown) return "";
-      let b;
-      try {
-        b = state.breakdown.explain(item, { point: pointOf(item), unit: unitOf(item), section: (GD.SECTIONS[item.sec] || {}).ko });
-      } catch (error) {
-        console.warn("[breakdown]", error);
-        return "";
-      }
-      const english = item.sec === "V" || item.sec === "X" ? item.en : item.sec === "DL" ? "" : item.sec !== "A" && item.en ? item.en : "";
-      let html = '<div class="breakdown">';
-      /* (Not again when "Answer:" has just shown it.) */
-      if (b.sentence !== shown) html += '<p class="bd-sentence">' + ko(b.sentence) + "</p>";
-      if (english) html += '<p class="bd-en">' + esc(english) + "</p>";
-      if (item.sec === "DL" && item.ko) html += '<p class="bd-line">' + ko(item.ko.replaceAll("\n", " / ")) + "</p>";
-      if (b.grammar.length) {
-        html += '<p class="bd-head">Grammar</p><ul class="bd-list">' + b.grammar.map(g =>
-          "<li>" + '<b lang="ko">' + esc(g.name) + "</b>" + (g.say ? " — " + esc(g.say) : "") + "</li>").join("") + "</ul>";
-      }
-      const words = b.words.filter(w => w.kind !== "other" || b.words.length > 1);
-      if (words.length) {
-        html += '<p class="bd-head">Word by word</p><ul class="bd-list">' + words.map(w => {
-          let line = '<b lang="ko">' + esc(w.word) + "</b> ";
-          if (w.kind === "verb" || w.kind === "adjective") {
-            line += "= " + ko(w.head) + (w.gloss ? " (" + esc(w.gloss) + ")" : "") + " + " + ko(w.ending.name) + ": " + esc(w.ending.say)
-              + (w.how ? '<span class="bd-how">' + esc(w.how) + "</span>" : "");
-          } else if (w.kind === "copula") {
-            line += "= " + ko(w.head) + (w.gloss ? " (" + esc(w.gloss) + ")" : "")
-              + (w.particles ? w.particles.map(p => " + " + ko(p.p) + " (" + esc(p.say) + ")").join("") : "")
-              + " + " + ko(w.ending.name) + ": " + esc(w.ending.say);
-          } else if (w.particles && w.particles.length) {
-            line += "= " + ko(w.head) + (w.gloss ? " (" + esc(w.gloss) + ")" : "")
-              + w.particles.map(p => " + " + ko(p.p) + ": " + esc(p.say)).join("");
-          } else if (w.gloss) {
-            line += "= " + esc(w.gloss);
-          } else return "";
-          return "<li>" + line + "</li>";
-        }).filter(Boolean).join("") + "</ul>";
-      }
-      if (b.order && b.order.parts.length > 1) {
-        html += '<p class="bd-head">Word order</p><p class="bd-order">' + b.order.parts.map(p =>
-          ko(p.text) + (p.role ? ' <i>' + esc(p.role) + "</i>" : "")).join(' <span aria-hidden="true">→</span> ')
-          + '<span class="bd-how">' + esc(b.order.note) + "</span></p>";
-      }
-      if (b.why) html += '<p class="bd-head">Workbook note</p><p class="bd-why">' + esc(b.why) + "</p>";
-      if (item.passageEn) html += '<p class="bd-why">' + esc(item.passageEn) + "</p>";
-      if (b.source) html += '<p class="bd-source">From ' + esc(b.source) + "</p>";
-      return html + "</div>";
+    function compareTyped(item, given, retry) {
+      if (!isTyped(item) || !given || state.mode !== "typed") return;
+      const head = $("feedback").querySelector(".feedback-head");
+      head.dataset.compare = item.answer;
+      head.dataset.given = given;
+      if (retry) head.dataset.retry = "true";
     }
 
-    /* The question's last word. how: "right", "wrong" (three tries),
-       "unknown" (I don't know) or "missed" (self-marked); tries: the try it
-       ended on. Right within KEEP_WITHIN tries retires it; anything else
-       brings it back later. */
+    function overrideAnswer(given) {
+      if (!review && window.KoreanStudy && state.lastLogId) {
+        window.KoreanStudy.amend(state.lastLogId, { correct:true, overridden:true });
+      }
+      lock({ how:"right", tries:1, given, overridden:true });
+    }
+
     function lock(result) {
       const item = itemAt(state.run.queue[0]);
       state.locked = true;
       state.result = result;
       ["answer", "check", "dontKnow"].forEach(id => { if ($(id)) $(id).disabled = true; });
       const feedback = $("feedback");
-      const explanation = breakdown(item, result.how !== "right" && !result.choice ? item.answer : "");
-      const line = explanation && !StudyPlan.configFor(VOCAB_PLAN).grammar.expandBreakdown
-        ? '<details class="answer-explanation"><summary>Answer breakdown</summary>' + explanation + '</details>'
-        : explanation;
+      const line = '<div class="model-answer">' + sentence(item.answer + ".", item.prompt) +
+        '<p>' + esc(pointOf(item).form) + '</p></div>' +
+        '<details class="answer-explanation"' + (StudyPlan.configFor(StudyPlan.planById("topik-i-guide-vocab")).grammar.expandBreakdown ? " open" : "") +
+        '><summary>Answer breakdown</summary>' + item.parts.map(part =>
+          '<div><b lang="ko">' + esc(part.text) + '</b> · ' + esc(part.gloss) + '</div>').join("") + '</details>';
       const keeps = result.how === "right" && result.tries <= GD.KEEP_WITHIN;
       $("groupNote").textContent = "";
       if (result.how === "right") {
@@ -2593,7 +2531,7 @@ html.has-quiz-popout .utility-controls { display: none; }
           : result.tries === 2 ? "맞아요! Right on the second try."
           : "맞아요 — on the third try, so it comes back once more.";
         feedback.innerHTML = "<strong>" + esc(when) + "</strong>"
-          + (result.reordered ? '<small class="check-note">Your word order works too. The workbook has: <span lang="ko">' + esc(item.answer) + "</span></small>" : "")
+          + (result.alternative ? '<small class="check-note">Your version works too.</small>' : "")
           + line;
       } else {
         feedback.className = "feedback bad";
@@ -2602,19 +2540,9 @@ html.has-quiz-popout .utility-controls { display: none; }
           : tries() > 1 ? "아니에요 — three tries." : "아니에요.";
         feedback.innerHTML = '<div class="feedback-head"><strong>' + head + '</strong>'
           + '<button class="btn secondary count-correct" type="button">Count as correct →</button></div>'
-          + (result.choice ? "" : 'Answer: <em lang="ko">' + esc(item.answer) + "</em>")
-          + (result.given && !result.choice ? "<br><small>You wrote: " + esc(result.given) + "</small>" : "")
           + line;
-        const countCorrect = feedback.querySelector(".count-correct");
-        if (countCorrect) {
-          countCorrect.addEventListener("click", () => {
-            state.result = { how: "right", tries: 1, given: result.given || "", overridden: true };
-            if (window.KoreanStudy && state.lastLogId) {
-              window.KoreanStudy.amend(state.lastLogId, { correct: true, overridden: true });
-            }
-            next();
-          });
-        }
+        compareTyped(item, result.given, false);
+        feedback.querySelector(".count-correct").addEventListener("click", () => overrideAnswer(result.given));
       }
       const next = $("next");
       next.classList.remove("hidden");
@@ -2627,14 +2555,14 @@ html.has-quiz-popout .utility-controls { display: none; }
        Grammar Practice's questions, first tries and misses. */
     function logTry(item, right, given) {
       state.asked[item.id] = (state.asked[item.id] || 0) + 1;
-      if (!window.KoreanStudy) return;
+      if (review || !window.KoreanStudy) return;
       const point = pointOf(item);
       state.lastLogId = window.KoreanStudy.answer(state.logRun, {
         page: GRAMMAR_PLAN, exercise: "grammar", item: point ? point.id : item.id,
         ko: point ? point.title : item.answer, en: point ? point.meaning || "" : item.prompt,
         correct: right,
         attempt: state.asked[item.id],
-        given: given || "", mode: isTyped(item) ? state.mode : "mc", dir: item.sec === "V" || item.sec === "X" || item.sec === "A" ? "en>ko" : "ko>ko",
+        given: given || "", mode: isTyped(item) ? state.mode : "mc", dir: "en>ko",
         run: "grammar",
         extra: { plan: GRAMMAR_PLAN, task: state.task.id, sec: item.sec, question: item.id, try: current().tries }
       });
@@ -2679,13 +2607,13 @@ html.has-quiz-popout .utility-controls { display: none; }
         $("dontKnow").click();
         return;
       }
-      /* A choice question: 1–4, or the bank's letters. */
+      /* Number shortcuts for the three sentence choices. */
       if (state.locked || !state.run || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.target && event.target.closest && event.target.closest("input, textarea")) return;
       const item = itemAt(state.run.queue[0]);
       if (!item || isTyped(item)) return;
       const key = event.key.toUpperCase();
-      const index = item.choices.length > 4 ? item.keys.indexOf(key) : ["1", "2", "3", "4"].indexOf(key);
+      const index = ["1", "2", "3"].indexOf(key);
       if (index >= 0) { event.preventDefault(); choose(index); }
     });
 
@@ -2715,17 +2643,22 @@ html.has-quiz-popout .utility-controls { display: none; }
     }
 
     /* Once a quiz: each point's record (the mean of its questions' first
-       scores) and each question's, which the next sessions' pick reads. */
+       scores) and each question's. */
     function applyMemory() {
       const record = state.record;
-      if (!record || record.applied) return;
+      if (review || !record || record.applied) return;
       const run = record.run;
       const outcome = outcomeOf(run);
       const on = record.completedOn || today();
       Object.keys(outcome.byPoint).forEach(id => {
         const scores = outcome.byPoint[id].scores;
         const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
-        repo.setWord(id, GD.remember(repo.word(id), mean, on));
+        const old = repo.word(id);
+        const memory = GD.remember(old, mean, on);
+        const productive = state.items.filter(item => item.point === id && isTyped(item) && run.first[item.id]?.right);
+        memory.produced = (old?.produced || 0) + productive.length;
+        memory.stage = memory.produced >= 2 && memory.avg >= .8 ? "Mastered" : memory.produced ? "Practising" : "Learning";
+        repo.setWord(id, memory);
       });
       const questions = {};
       Object.keys(run.first || {}).forEach(id => {
@@ -2751,7 +2684,7 @@ html.has-quiz-popout .utility-controls { display: none; }
       });
       if (!saved) return;
       applyMemory();
-      if (window.KoreanStudy) window.KoreanStudy.flush();
+      if (!review && window.KoreanStudy) window.KoreanStudy.flush();
       showResults();
     }
 
@@ -2769,66 +2702,45 @@ html.has-quiz-popout .utility-controls { display: none; }
         [Math.max(0, run.asks - outcome.asked), "Came back"],
         [Math.round(outcome.mean * 100) + "%", "Score"]
       ];
-      const sections = Object.keys(GD.SECTIONS).filter(sec => outcome.bySec[sec]);
-      const weak = Object.keys(outcome.byPoint)
+      const sections = Object.keys(pilot.sections).filter(sec => outcome.bySec[sec]);
+      const points = Object.keys(outcome.byPoint)
         .map(id => ({ point: state.grammar.byId.get(id), entry: outcome.byPoint[id] }))
-        .filter(({ point, entry }) => point && entry.right < entry.scores.length)
+        .filter(({ point }) => point)
         .sort((a, b) => a.entry.right / a.entry.scores.length - b.entry.right / b.entry.scores.length);
       let html = "<h4>Grammar Practice · " + esc(unitsLabel(state.task)) + " complete</h4>"
         + "<p>Scored on each question's first time up: full marks on the first try, less on the second and third. Completed " + esc(state.record.completedOn || "") + ".</p>"
         + '<div class="summary-grid">' + tiles.map(([n, label]) => '<div class="summary-tile"><strong>' + esc(n) + "</strong><small>" + label + "</small></div>").join("") + "</div>";
       if (sections.length) {
         html += "<h4>By exercise</h4>" + '<div class="word-list">' + sections.map(sec =>
-          '<div class="word-card"><span class="word-ko" lang="ko">' + esc(GD.SECTIONS[sec].ko) + "</span>"
+          '<div class="word-card"><span class="word-ko" lang="ko">' + esc(pilot.sections[sec].ko) + "</span>"
           + '<span class="word-ro">' + outcome.bySec[sec].right + " of " + outcome.bySec[sec].asked + " right first try</span>"
-          + '<span class="word-en">' + esc(GD.SECTIONS[sec].en) + "</span></div>").join("") + "</div>";
+          + '<span class="word-en">' + esc(pilot.sections[sec].en) + "</span></div>").join("") + "</div>";
       }
-      if (weak.length) {
-        html += "<h4>Grammar to review</h4>" + '<div class="word-list">' + weak.map(({ point, entry }) =>
+      if (points.length) {
+        html += "<h4>Grammar points</h4>" + '<div class="word-list">' + points.map(({ point, entry }) =>
           '<div class="word-card"><span class="word-ko" lang="ko">' + esc(point.title) + '</span>'
-          + '<span class="word-ro">' + entry.right + " of " + entry.scores.length + " right first try</span>"
+          + '<span class="word-ro">' + (review ? "" : esc(repo.word(point.id)?.stage || "Learning") + " · ") + entry.right + " of " + entry.scores.length + " right first try</span>"
           + '<span class="word-en">' + esc(point.meaning) + "</span></div>").join("") + "</div>";
       }
       html += '<div class="finish-actions"><a class="btn primary" href="./today-tasks.html">Back to Today’s Tasks</a>'
-        + '<a class="btn secondary" href="./' + GRAMMAR_PAGE + '">Open the grammar notes</a></div>';
+        + pilot.units.map((unit, i) => '<a class="btn secondary" href="./grammar-quiz.html?day=' + (i + 1) + '">Review Day ' + (i + 1) + ' · ' + esc(unit.name) + '</a>').join("") + '</div>';
       $("finish").innerHTML = html;
       $("finish").classList.remove("hidden");
     }
 
     /* ---- starting --------------------------------------------------------- */
-    async function start() {
-      const parsed = GD.parseTaskId(taskId);
-      if (!parsed) { notice('<p>No such Grammar Practice task.</p><p><a class="btn secondary small" href="./today-tasks.html">Today’s Tasks</a></p>'); return; }
-      try {
-        const [grammarHtml, vocabHtml] = await Promise.all([
-          page(GRAMMAR_PAGE),
-          page(VOCAB_PAGE),
-          /* The TOPIK I material is private: this fails without access. */
-          StudyPlanStore.collection(VOCAB_PLAN, { ReviewBanks: window.ReviewBanks, fetch: (url, init) => fetch(url, init), window, loadScript })
-        ]);
-        state.grammar = GD.parse(grammarHtml);
-        const words = GD.parseWords(vocabHtml);
-        const all = GD.practiceItems(state.grammar, parsed.from, parsed.to, words, window.TopikIGuideAB || {});
-        state.pool = all;
-        state.byId = new Map(all.map(item => [item.id, item]));
-        /* The vocabulary's words, to tell a noun and its particle from a
-           verb's ending when judging word order. */
-        words.forEach(word => String(word.ko || "").split(/[\/,]/).forEach(form => {
-          const bare = form.replace(/\([^)]*\)/g, "").trim();
-          if (bare) state.known.add(bare);
-        }));
-        if (window.GrammarBreakdown && window.KoreanGrammar) {
-          state.breakdown = window.GrammarBreakdown.create({ words, bank: window.TopikVocab ? window.TopikVocab.WORDS : [], KoreanGrammar: window.KoreanGrammar });
-        }
-      } catch (error) {
-        const hidden = error && error.message === "not-available";
-        notice("<p>" + (hidden ? "The TOPIK I material is private. Sign in to open this quiz." : "The practice would not load: " + esc(error && error.message)) + "</p>"
-          + '<p><a class="btn secondary small" href="./' + (hidden ? "login.html" : "index.html") + '">' + (hidden ? "Sign in" : "Home") + "</a></p>");
+    function start() {
+      const day = Number(params.get("day") || 1);
+      const parsed = review ? { from:day - 1, to:day } : GD.parseTaskId(taskId);
+      if (!parsed || !pilot.units[parsed.from] || parsed.to !== parsed.from + 1) {
+        notice('<p>Open the current lesson from <a href="./today-tasks.html">Today’s Tasks</a>.</p>');
         return;
       }
-
-      const record = repo.task(taskId);
-      state.task = Object.assign({}, parsed, { id: taskId, catchUp: parsed.to - parsed.from > 1 });
+      state.grammar = pilot;
+      state.pool = pilot.units[parsed.from].items;
+      state.byId = new Map(state.pool.map(item => [item.id, item]));
+      const record = review ? null : repo.task(taskId);
+      state.task = { ...parsed, id:taskId };
       state.record = record;
       state.seen = repo.versionOf(record);
       if (record && record.status === "done" && record.run && record.run.ids) {
@@ -2840,11 +2752,12 @@ html.has-quiz-popout .utility-controls { display: none; }
       }
       state.run = record && record.run && record.run.v === 3 && !record.run.done ? record.run : null;
       if (state.run) adopt(state.run);
-      else state.items = GD.pickSession(state.pool, repo.words(), taskId, StudyPlan.configFor(VOCAB_PLAN).grammar.questions);
+      else state.items = state.pool;
       paintHeader();
       if (record && record.mode) state.mode = record.mode;
       $("reviewLesson").classList.toggle("hidden", !hasAnswers());
       showMenu();
+      if (review) openLesson();
     }
 
     start();

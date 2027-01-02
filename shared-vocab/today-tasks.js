@@ -137,29 +137,23 @@
     }
     const CONFIG_TARGET = plan => StudyPlan.configFor(plan).adaptiveReview.targetUniqueWords;
 
-    /* The Grammar Practice that goes with a vocabulary plan
-       (grammar-quiz.html, shared-vocab/grammar-drill.js): the workbooks'
-       examples and exercises, its own track, its own store, one task a day
-       beside the vocabulary's, two units a day until it has caught up with
-       the vocabulary's unit for the day. -> { task, left, … } */
+    /* The two beginner lessons run alongside the current vocabulary day. */
     const GRAMMAR_FOR = { "topik-i-guide-vocab": "topik-i-guide-grammar" };
     function grammarTask(plan, day, list) {
       const grammarPlan = GRAMMAR_FOR[plan.id];
       if (!grammarPlan || !window.GrammarDrill || !list.length) return null;
-      /* Its own store (GrammarDrill.STORE): a fresh start, 2026-12-03. */
-      const repo = StudyPlanStore.open(GrammarDrill.STORE || grammarPlan);
-      return GrammarDrill.today({
-        unitCount: list.length, records: repo.tasks(),
+      const repo = StudyPlanStore.open(GrammarPilot.STORE);
+      return GrammarPilot.today({
+        records: repo.tasks(),
         vocabDay: day.index, today: StudyPlan.localDate()
       });
     }
-    function grammarRow(plan, task, list, config) {
+    function grammarRow(task) {
       const record = task.record || {};
       const done = task.status === "completed";
       const going = task.status === "in-progress";
       const percent = going ? Math.max(record.n ? 1 : 0, Math.floor((Number(record.p) || 0) * 100)) : 0;
-      const first = list[task.from] || { number: task.from + 1, label: "" };
-      const range = task.to - task.from > 1 ? "Units " + (task.from + 1) + "\u2013" + task.to : "Unit " + task.to;
+      const unit = GrammarPilot.units[task.from];
       const name = "Grammar Practice";
       const action = done ? "Results" : going ? "Continue" : "Start";
       const href = "./grammar-quiz.html?task=" + encodeURIComponent(task.id);
@@ -170,12 +164,12 @@
         + '<span class="task-check" aria-hidden="true">' + (done ? "\u2713" : "") + "</span>"
         + "<div>"
         + '<span class="task-name">' + name + "</span>"
-        + '<span class="task-sub">TOPIK I \u00b7 Complete Guide workbooks' + (task.catchUp ? " \u00b7 catching up, two units today" : "") + "</span>"
-        + '<span class="task-unit">' + range + (task.to - task.from === 1 && first.label ? " \u00b7 " + esc(first.label) : "") + " \u00b7 " + plural((task.to - task.from) * 4, "grammar point", "grammar points") + "</span>"
-        + '<span class="task-sub">' + (done && record.outcome ? Math.round((record.outcome.mean || 0) * 100) + "% score" + (record.outcome.within !== undefined ? " \u00b7 " + record.outcome.within + " of " + record.outcome.asked + " right within two tries" : "") : plural(asked || config.grammar.questions, "question", "questions") + " from the workbook, " + (threeTries ? "three tries each" : "one try each")) + "</span>"
+        + '<span class="task-sub">Korean Grammar in Use · Beginning</span>'
+        + '<span class="task-unit">Day ' + task.to + ' · ' + esc(unit.name + " · " + unit.ko) + '</span>'
+        + '<span class="task-sub">' + (done && record.outcome ? Math.round((record.outcome.mean || 0) * 100) + "% score" + (record.outcome.within !== undefined ? " \u00b7 " + record.outcome.within + " of " + record.outcome.asked + " right within two tries" : "") : plural(asked || unit.items.length, "question", "questions") + " · " + (threeTries ? "three tries each" : "one try each")) + "</span>"
         + '<span class="task-status">' + STATUS_TEXT[task.status] + (going ? " \u00b7 " + percent + "%" : "") + "</span>"
         + "</div>"
-        + '<a class="btn ' + (done ? "secondary" : "primary") + '" href="' + href + '" aria-label="' + esc(action + " " + name + ", " + range) + '">' + esc(action) + "</a>"
+        + '<a class="btn ' + (done ? "secondary" : "primary") + '" href="' + href + '" aria-label="' + esc(action + " " + name + ", Day " + task.to) + '">' + esc(action) + "</a>"
         + "</li>";
     }
 
@@ -200,7 +194,7 @@
         + '<p class="today-summary"><span>Progress: ' + doneCount + " / " + allTasks + " completed</span>"
         + '<span class="today-meter" role="progressbar" aria-label="Today’s tasks completed" aria-valuemin="0" aria-valuemax="' + allTasks + '" aria-valuenow="' + doneCount + '"><span style="width:' + share + '%"></span></span></p>'
         + '<ol class="task-list">' + day.tasks.map(task => taskRow(plan, task, repo, date)).join("")
-        + (grammar ? grammarRow(plan, grammar, list, config) : "") + "</ol>";
+        + (grammar ? grammarRow(grammar) : "") + "</ol>";
       const allDone = day.complete && (!grammar || grammar.status === "completed");
       if (!allDone && doneCount < allTasks) {
         const left = allTasks - doneCount;
@@ -215,6 +209,8 @@
       } else if (day.index >= list.length) {
         html += '<p class="today-note">Every unit is learnt — from here each study day is just the review.</p>';
       }
+      if (grammarNow) html += '<div class="today-note">Review lessons · ' + GrammarPilot.units.map((unit, i) =>
+        '<a class="lesson-link" href="./grammar-quiz.html?day=' + (i + 1) + '">Day ' + (i + 1) + ' · ' + esc(unit.name) + '</a>').join(' &nbsp; / &nbsp; ') + '</div>';
       html += runningLow(plan, day, list, grammarNow, date);
       return html + "</div>";
     }
@@ -225,7 +221,7 @@
     function runningLow(plan, day, list, grammarNow, date) {
       const learnt = Math.min(day.index, list.length) + (day.complete && day.index < list.length ? 1 : 0);
       const vocabLeft = Math.max(0, list.length - learnt);
-      const grammarLeft = grammarNow ? grammarNow.left : null;
+      const grammarLeft = grammarNow?.left ?? null;
       const lowest = Math.min(vocabLeft, grammarLeft === null ? Infinity : grammarLeft);
       if (lowest > GrammarDrill.RUNNING_LOW) return "";
       const parts = [plural(vocabLeft, "new vocabulary unit", "new vocabulary units") + " left"];

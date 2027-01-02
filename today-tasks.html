@@ -272,6 +272,7 @@ h2 { font-size: 1.15rem; letter-spacing: -.025em; }
   <script src="./shared-vocab/study-plan.js?v=3.8.0"></script>
   <script src="./shared-vocab/study-plan-store.js?v=3.3.0"></script>
   <script src="./shared-vocab/grammar-drill.js?v=2.2.0"></script>
+  <script src="./shared-vocab/grammar-pilot.js?v=1"></script>
   <script>
   (() => {
     const $ = id => document.getElementById(id);
@@ -297,7 +298,7 @@ h2 { font-size: 1.15rem; letter-spacing: -.025em; }
       event.preventDefault();
       if (!dialog.open || !matches() || $("confirmRestart").disabled) return;
       try {
-        StudyPlanStore.restartToday(plan.id, GrammarDrill.STORE);
+        StudyPlanStore.restartToday(plan.id, GrammarPilot.STORE);
       } catch {
         $("restartError").textContent = "Couldn’t save the restart. Check browser storage and try again.";
         return;
@@ -317,7 +318,7 @@ h2 { font-size: 1.15rem; letter-spacing: -.025em; }
       const ids = [...new Set(collection.units.flatMap(unit => unit.ids))];
       function refresh() {
         const vocab = StudyPlanStore.open(plan.id);
-        const grammar = StudyPlanStore.open(GrammarDrill.STORE);
+        const grammar = StudyPlanStore.open(GrammarPilot.STORE);
         const records = vocab.words(), scores = grammar.words();
         const today = StudyPlan.localDate(), config = StudyPlan.configFor(plan);
         const level = stars();
@@ -349,6 +350,6 @@ h2 { font-size: 1.15rem; letter-spacing: -.025em; }
     });
   })();
   </script>
-  <script src="./shared-vocab/today-tasks.js?v=5"></script>
+  <script src="./shared-vocab/today-tasks.js?v=6"></script>
 </body>
 </html>

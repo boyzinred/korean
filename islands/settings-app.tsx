@@ -858,12 +858,7 @@ export function TaskSettings() {
         ) : null}
       </TaskGroup>
 
-      <TaskGroup title="Grammar Practice" summary={`${sp.grammarQuestions} questions · ${settings.threeTries ? "Three tries" : "One try"}`}>
-        <Row title="Questions per session" note="New sessions use up to this many questions, balanced across exercise types. A session you resume keeps its original questions.">
-          <Segmented label="Questions per session" value={sp.grammarQuestions}
-            options={[5, 10, 15, 20, 30, 45, 60].map(value => ({ value, label: String(value) }))}
-            onChange={grammarQuestions => updatePlan({ grammarQuestions })} />
-        </Row>
+      <TaskGroup title="Grammar Practice" summary={`13 + 17 questions · ${settings.threeTries ? "Three tries" : "One try"}`}>
         <Row title="Three tries" note="Show hints before revealing the answer. This also changes the Three tries setting for other quizzes."
           control={<Toggle label="Three tries for grammar and other quizzes" checked={settings.threeTries} onChange={threeTries => update({ threeTries })} />} />
         <Row title="Expand answer breakdowns" note="Show the full explanation after each answer. Turn this off to open explanations on demand."

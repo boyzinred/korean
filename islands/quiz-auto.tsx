@@ -325,7 +325,17 @@ function diffHtml(given: string, answer: string) {
 
 export function diffAnswers(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>(".feedback").forEach((feedback) => {
-    /* data-no-diff: the page explains the answer its own way (Grammar Practice's breakdown). */
+    const head = feedback.querySelector<HTMLElement>(".feedback-head[data-compare]");
+    if (head?.dataset.compare && head.dataset.given && !feedback.querySelector(".ui-diff")) {
+      const holder = document.createElement("div");
+      holder.innerHTML = diffHtml(head.dataset.given.slice(0, 500), head.dataset.compare);
+      if (head.dataset.retry) {
+        // Highlight mistakes without giving away the missing letters.
+        holder.querySelectorAll("ins").forEach(el => { el.textContent = "□".repeat(el.textContent?.length || 1); });
+      }
+      head.after(holder.firstElementChild!);
+      return;
+    }
     if (feedback.querySelector(".ui-diff") || !missed(feedback) || feedback.classList.contains("ui-idk") || feedback.hasAttribute("data-no-diff")) return;
     const answer = feedback.querySelector("em")?.textContent?.trim() ?? "";
     const wrote = Array.from(feedback.querySelectorAll("small")).find((el) => /^You wrote:/.test(el.textContent || ""));
